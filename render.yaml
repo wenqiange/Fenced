@@ -19,12 +19,12 @@ services:
         value: production
       - key: DATABASE_URL
         sync: false
-      - key: SUPABASE_URL
-        value: https://czhiphpuyexdnzqtqdyf.supabase.co
-      - key: SUPABASE_PUBLISHABLE_KEY
-        value: sb_publishable_A3xD1VtKQUAIIBKa4UHD_g_nh-gQqE-
+      - key: NEON_AUTH_BASE_URL
+        value: https://ep-sparkling-star-bhw2ztzk.neonauth.c-10.eu-central-1.aws.neon.tech/fenced/auth
       - key: API_PUBLIC_URL
         value: https://fenced-api.onrender.com
+      - key: ALLOWED_ORIGINS
+        value: https://fenced-web.onrender.com,http://localhost:8081,http://localhost:19006,http://localhost:3000,http://localhost:5173
       - key: AI_ENABLED
         value: "false"
       - key: CRON_SECRET
@@ -45,11 +45,9 @@ services:
         value: "22"
       - key: EXPO_PUBLIC_API_URL
         value: https://fenced-api.onrender.com
-      # Publishable key: public by design, safe to commit.
-      - key: EXPO_PUBLIC_SUPABASE_URL
-        value: https://czhiphpuyexdnzqtqdyf.supabase.co
-      - key: EXPO_PUBLIC_SUPABASE_ANON_KEY
-        value: sb_publishable_A3xD1VtKQUAIIBKa4UHD_g_nh-gQqE-
+      # Public Neon Auth base URL: safe to commit.
+      - key: EXPO_PUBLIC_NEON_AUTH_URL
+        value: https://ep-sparkling-star-bhw2ztzk.neonauth.c-10.eu-central-1.aws.neon.tech/fenced/auth
     routes:
       # expo-router is a SPA: every path serves index.html.
       - type: rewrite

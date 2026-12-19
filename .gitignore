@@ -16,3 +16,4 @@ android
 .graphify/
 .graphifyignore
 _to_delete/
+.neon

@@ -34,6 +34,12 @@ import { processRetentionEnforcement } from "./jobs/retention-enforcement";
 const APP_RETURN_URL =
   process.env.APP_OAUTH_RETURN_URL ?? "fenced://calendar-connected";
 
+/**
+ * Fixed app scheme target for Neon Auth native social OAuth bounce.
+ * Never read from request parameters to prevent open redirects.
+ */
+const AUTH_NATIVE_RETURN_URL = "fenced://sso-callback";
+
 const app = new Hono<{ Variables: AppVariables }>();
 
 /**
@@ -45,6 +51,7 @@ const app = new Hono<{ Variables: AppVariables }>();
 function redactPath(path: string): string {
   if (path.startsWith("/calendar/feed/")) return "/calendar/feed/<redacted>";
   if (path.startsWith("/oauth/")) return `${path.split("?")[0]} <params redacted>`;
+  if (path.startsWith("/auth/")) return `${path.split("?")[0]} <params redacted>`;
   return path;
 }
 
@@ -74,6 +81,7 @@ app.use(
             "http://localhost:8081",
             "http://localhost:5173",
             "http://localhost:19006",
+            "https://fenced-web.onrender.com",
           ];
       if (allowed.includes(origin) || allowed.includes("*")) {
         return origin;
@@ -88,6 +96,7 @@ app.use("/trpc/*", rateLimit({ name: "trpc", windowMs: 60 * 1000, max: 100 }));
 // A feed token is guessable only by brute force, so cap the attempt rate.
 // Calendar clients poll roughly hourly, so 30/min is generous for real use.
 app.use("/calendar/feed/*", rateLimit({ name: "feed", windowMs: 60 * 1000, max: 30 }));
+app.use("/auth/*", rateLimit({ name: "auth", windowMs: 60 * 1000, max: 30 }));
 app.use("/oauth/*", rateLimit({ name: "oauth", windowMs: 60 * 1000, max: 20 }));
 app.use("/webhooks/*", rateLimit({ name: "webhooks", windowMs: 60 * 1000, max: 60 }));
 
@@ -262,6 +271,26 @@ app.post("/webhooks/vpc", async (c) => {
     userId,
     needsGuardianConsent: !isGranted,
   });
+});
+
+/**
+ * Native OAuth bounce for Neon Auth social sign-in.
+ *
+ * Neon Auth requires an http(s) trusted domain for `callbackURL` and rejects
+ * custom schemes like `fenced://`. After Google OAuth completes, Neon Auth
+ * redirects here with `?neon_auth_session_verifier=...`; we 302 strictly to
+ * the app's fixed `fenced://sso-callback` scheme forwarding only the verifier
+ * (no open redirect), which closes `openAuthSessionAsync` in the mobile app.
+ */
+app.get("/auth/native-return", (c) => {
+  const verifier = c.req.query("neon_auth_session_verifier")?.trim();
+  if (!verifier) {
+    const error = c.req.query("error")?.slice(0, 100);
+    const query = error ? `?${new URLSearchParams({ error })}` : "";
+    return c.redirect(`${AUTH_NATIVE_RETURN_URL}${query}`, 302);
+  }
+  const params = new URLSearchParams({ neon_auth_session_verifier: verifier });
+  return c.redirect(`${AUTH_NATIVE_RETURN_URL}?${params.toString()}`, 302);
 });
 
 /**

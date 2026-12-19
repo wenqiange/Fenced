@@ -17,12 +17,12 @@
     "@fenced/ical": "workspace:*",
     "@fenced/policy": "workspace:*",
     "@hono/node-server": "^1.14.0",
-    "@supabase/supabase-js": "^2.119.0",
     "@trpc/server": "^11.0.0",
     "ai": "^4.3.0",
     "dotenv": "^16.5.0",
     "drizzle-orm": "^0.44.0",
     "hono": "^4.7.0",
+    "jose": "^6.0.11",
     "postgres": "^3.4.7",
     "superjson": "^2.2.0",
     "zod": "^3.25.0"

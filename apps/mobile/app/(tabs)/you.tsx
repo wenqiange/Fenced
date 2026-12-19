@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -199,7 +199,7 @@ export default function YouScreen() {
             <Text style={styles.profileName}>{displayName}</Text>
             <Text style={styles.profileMeta}>
               {signedIn ? "Signed in" : "Not signed in"}
-              {auth.mode === "supabase" ? " · Supabase" : " · Dev"}
+              {auth.mode === "neon" ? " · Neon Auth" : " · Dev"}
               {" · "}
               {onboarding.completed ? "Setup complete" : "Setup in progress"}
               {onboarding.practiceMode ? " · Practice mode" : ""}
@@ -218,9 +218,10 @@ export default function YouScreen() {
           <Pressable
             style={styles.signOut}
             onPress={() => {
-              void auth.signOut().then(() => {
-                router.replace("/(onboarding)/auth");
-              });
+              void auth
+                .signOut()
+                .then(() => router.replace("/(onboarding)/auth"))
+                .catch(() => Alert.alert("Couldn't sign out", "Check your connection and try again."));
             }}
           >
             <Text style={styles.signOutText}>Sign out</Text>

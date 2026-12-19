@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { AgeBand, AssuranceMethod, type AgeBand as AgeBandT } from "@fenced/core";
 import { requiresParentalConsent } from "@fenced/policy";
@@ -358,26 +358,53 @@ export const userRouter = router({
     };
   }),
 
-  deleteAccount: authedProcedure.mutation(async ({ ctx }) => {
+  // Signed-in, not authed: a login with no profile row must still be deletable.
+  deleteAccount: signedInProcedure.mutation(async ({ ctx }) => {
     await ctx.db.transaction(async (tx) => {
-      await tx.delete(consentEvents).where(eq(consentEvents.userId, ctx.userId));
-      // Calendar links first: dropping the connection is what stops any
-      // further sync from touching a provider account we are about to forget.
-      await tx
-        .delete(calendarSyncTombstones)
-        .where(eq(calendarSyncTombstones.userId, ctx.userId));
-      await tx.delete(calendarFeeds).where(eq(calendarFeeds.userId, ctx.userId));
-      await tx
-        .delete(calendarConnections)
-        .where(eq(calendarConnections.userId, ctx.userId));
-      await tx.delete(calendarEvents).where(eq(calendarEvents.userId, ctx.userId));
-      await tx.delete(sessions).where(eq(sessions.userId, ctx.userId));
-      await tx.delete(fencedHours).where(eq(fencedHours.userId, ctx.userId));
-      await tx.delete(tasks).where(eq(tasks.userId, ctx.userId));
-      await tx.delete(projects).where(eq(projects.userId, ctx.userId));
-      await tx.delete(fences).where(eq(fences.userId, ctx.userId));
-      await tx.delete(streaks).where(eq(streaks.userId, ctx.userId));
-      await tx.delete(users).where(eq(users.id, ctx.userId));
+      if (ctx.userId) {
+        await tx.delete(consentEvents).where(eq(consentEvents.userId, ctx.userId));
+        // Calendar links first: dropping the connection is what stops any
+        // further sync from touching a provider account we are about to forget.
+        await tx
+          .delete(calendarSyncTombstones)
+          .where(eq(calendarSyncTombstones.userId, ctx.userId));
+        await tx.delete(calendarFeeds).where(eq(calendarFeeds.userId, ctx.userId));
+        await tx
+          .delete(calendarConnections)
+          .where(eq(calendarConnections.userId, ctx.userId));
+        await tx.delete(calendarEvents).where(eq(calendarEvents.userId, ctx.userId));
+        await tx.delete(sessions).where(eq(sessions.userId, ctx.userId));
+        await tx.delete(fencedHours).where(eq(fencedHours.userId, ctx.userId));
+        await tx.delete(tasks).where(eq(tasks.userId, ctx.userId));
+        await tx.delete(projects).where(eq(projects.userId, ctx.userId));
+        await tx.delete(fences).where(eq(fences.userId, ctx.userId));
+        await tx.delete(streaks).where(eq(streaks.userId, ctx.userId));
+        await tx.delete(users).where(eq(users.id, ctx.userId));
+      }
+
+      // Also delete the Managed Neon Auth user (cascade deletes sessions and
+      // accounts in the `neon_auth` schema on the same database). Skip non-UUID
+      // dev ids and databases without the `neon_auth` schema.
+      if (
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          ctx.authId
+        )
+      ) {
+        const regRows = await tx.execute(
+          sql`SELECT to_regclass('neon_auth."user"') AS reg`
+        );
+        const hasNeonAuthUserTable = Boolean(
+          (regRows as unknown as Array<{ reg?: string | null }>)[0]?.reg
+        );
+        if (!hasNeonAuthUserTable && process.env.NODE_ENV === "production") {
+          throw new Error("neon_auth user table not found; refusing partial deletion");
+        }
+        if (hasNeonAuthUserTable) {
+          await tx.execute(
+            sql`DELETE FROM neon_auth."user" WHERE id = ${ctx.authId}::uuid`
+          );
+        }
+      }
     });
     return { success: true };
   }),

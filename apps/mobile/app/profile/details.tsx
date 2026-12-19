@@ -51,7 +51,11 @@ export default function ProfileDetailsScreen() {
           </View>
           <Text style={styles.profileName}>{displayName}</Text>
           <Text style={styles.profileMeta}>
-            {auth.isSignedIn ? "Signed in with Supabase" : "Dev Scaffolding User"}
+            {auth.isSignedIn
+              ? auth.mode === "neon"
+                ? "Signed in with Neon Auth"
+                : "Dev Scaffolding User"
+              : "Not signed in"}
           </Text>
         </View>
 
@@ -80,7 +84,7 @@ export default function ProfileDetailsScreen() {
           <View style={styles.list}>
             <View style={[styles.row, styles.rowBorder]}>
               <Text style={styles.label}>Auth Provider</Text>
-              <Text style={styles.val}>{auth.mode === "supabase" ? "Supabase" : "Dev Auth"}</Text>
+              <Text style={styles.val}>{auth.mode === "neon" ? "Neon Auth" : "Dev Auth"}</Text>
             </View>
             <View style={[styles.row, styles.rowBorder]}>
               <Text style={styles.label}>Age Band</Text>

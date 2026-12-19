@@ -8,7 +8,7 @@ function createDb() {
   if (!url) {
     throw new Error("DATABASE_URL is not set");
   }
-  // prepare: false is safer with Supabase poolers; fine on direct too
+  // prepare: false is safer with Neon/PgBouncer transaction poolers; fine on direct too
   const client = postgres(url, { prepare: false, max: 10 });
   return drizzle(client, { schema });
 }

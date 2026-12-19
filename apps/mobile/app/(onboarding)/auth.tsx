@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { useAuth, isSupabaseConfigured } from "../../src/lib/auth";
+import { useAuth, isNeonAuthConfigured } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import {
   ensureProfileAfterAuth,
@@ -51,7 +51,7 @@ function DevAuthScreen() {
         <Text style={styles.brand}>Fenced</Text>
         <Text style={styles.title}>Sign in to continue</Text>
         <Text style={styles.subtitle}>
-          Supabase keys aren&apos;t set — continue with local dev sign-in for now.
+          Neon Auth isn&apos;t configured — continue with local dev sign-in for now.
         </Text>
 
         <Pressable
@@ -67,14 +67,14 @@ function DevAuthScreen() {
         </Pressable>
 
         <Text style={styles.devHint}>
-          Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to enable real auth.
+          Set EXPO_PUBLIC_NEON_AUTH_URL to enable real auth.
         </Text>
       </View>
     </SafeAreaView>
   );
 }
 
-function SupabaseAuthScreen() {
+function NeonAuthScreen() {
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const auth = useAuth();
@@ -256,7 +256,7 @@ function SupabaseAuthScreen() {
 }
 
 export default function AuthScreen() {
-  return isSupabaseConfigured() ? <SupabaseAuthScreen /> : <DevAuthScreen />;
+  return isNeonAuthConfigured() ? <NeonAuthScreen /> : <DevAuthScreen />;
 }
 
 const createStyles = (t: ThemeColors) =>

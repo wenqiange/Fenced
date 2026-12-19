@@ -36,24 +36,20 @@ export default function DeleteAccountScreen() {
     if (auth.isSignedIn) {
       try {
         await api.user.deleteAccount.mutate();
-      } catch (err) {
-        // Only "no server profile yet" (never synced) means nothing to delete
-        // there. An expired session must not be mistaken for that.
-        const noProfile = (err as { message?: string })?.message === "Complete profile setup first";
-        if (!noProfile) {
-          setDeleting(false);
-          Alert.alert(
-            "Couldn't delete your account",
-            "We couldn't reach the server, so nothing was deleted. Check your connection and try again.",
-          );
-          return;
-        }
+      } catch {
+        setDeleting(false);
+        Alert.alert(
+          "Couldn't delete your account",
+          "We couldn't reach the server, so nothing was deleted. Check your connection and try again.",
+        );
+        return;
       }
     }
     await stopAmbient(0);
     await resetAppState();
     await resetOnboarding();
-    await auth.signOut();
+    // The account is already gone; a failed sign-out only leaves a dead cookie.
+    await auth.signOut().catch(() => {});
     setDeleting(false);
     router.replace("/(onboarding)");
   };

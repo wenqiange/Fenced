@@ -21,7 +21,7 @@ const t = initTRPC.context<TRPCContext>().create({
 export const router = t.router;
 export const publicProcedure = t.procedure;
 
-/** Signed in with Supabase/dev token, profile may not exist yet. */
+/** Signed in with Neon Auth/dev token, profile may not exist yet. */
 export const signedInProcedure = t.procedure.use(async ({ ctx, next }) => {
   if (!ctx.authId) {
     throw new TRPCError({ code: "UNAUTHORIZED" });

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { View, ActivityIndicator, StyleSheet, Platform, Text } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { View, ActivityIndicator, StyleSheet, Platform, Text, Pressable } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useAuth, exchangeCodeForSession } from "../src/lib/auth";
+import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
 import { ensureProfileAfterAuth } from "../src/lib/sync/profile";
 import { completeOnboarding, getOnboardingState } from "../src/lib/onboarding-state";
@@ -12,8 +12,13 @@ WebBrowser.maybeCompleteAuthSession();
 export default function SSOCallbackScreen() {
   const auth = useAuth();
   const api = useApi();
-  const params = useLocalSearchParams<{ code?: string; error_description?: string }>();
+  const params = useLocalSearchParams<{
+    neon_auth_session_verifier?: string;
+    error?: string;
+    error_description?: string;
+  }>();
   const [error, setError] = useState<string | null>(null);
+  const attemptedVerifierRef = useRef<string | null>(null);
 
   useEffect(() => {
     WebBrowser.maybeCompleteAuthSession();
@@ -40,31 +45,63 @@ export default function SSOCallbackScreen() {
   }, [auth.isLoaded, auth.isSignedIn, auth.user, api]);
 
   useEffect(() => {
-    if (Platform.OS === "web") {
-      const searchParams =
-        typeof window !== "undefined"
-          ? new URLSearchParams(window.location.search)
-          : null;
-      const code = params.code || searchParams?.get("code");
-      const err = params.error_description || searchParams?.get("error_description");
+    const searchParams =
+      Platform.OS === "web" && typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const verifier =
+      params.neon_auth_session_verifier ||
+      searchParams?.get("neon_auth_session_verifier");
+    const err =
+      params.error_description ||
+      params.error ||
+      searchParams?.get("error_description") ||
+      searchParams?.get("error");
 
-      if (err) {
-        setError(err);
-        return;
-      }
-
-      if (code && !auth.isSignedIn) {
-        exchangeCodeForSession(code).catch((e: any) => {
-          console.warn("[sso-callback] exchangeCodeForSession:", e?.message);
-        });
-      }
+    if (err) {
+      setError(err);
+      return;
     }
-  }, [auth.isSignedIn, params.code]);
+
+    if (verifier && !auth.isSignedIn) {
+      if (attemptedVerifierRef.current === verifier) return;
+      attemptedVerifierRef.current = verifier;
+      auth
+        .exchangeSessionVerifier(verifier)
+        .then((user) => {
+          if (!user) {
+            setError("Sign-in could not be completed. Please try again.");
+          }
+        })
+        .catch((e: unknown) => {
+          const msg = e instanceof Error ? e.message : "Failed to complete sign-in";
+          console.warn("[sso-callback] exchangeSessionVerifier:", msg);
+          setError(msg);
+        });
+    } else if (auth.isLoaded && !auth.isSignedIn && !verifier && !attemptedVerifierRef.current) {
+      setError("Sign-in could not be completed. Please try again.");
+    }
+  }, [
+    auth,
+    auth.isLoaded,
+    auth.isSignedIn,
+    params.error,
+    params.error_description,
+    params.neon_auth_session_verifier,
+  ]);
 
   return (
     <View style={styles.container}>
       {error ? (
-        <Text style={styles.errorText}>{error}</Text>
+        <>
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable
+            style={styles.retryBtn}
+            onPress={() => router.replace("/(onboarding)/auth")}
+          >
+            <Text style={styles.retryText}>Back to sign in</Text>
+          </Pressable>
+        </>
       ) : (
         <ActivityIndicator size="large" color="#6366f1" />
       )}
@@ -79,11 +116,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#0d0f12",
     padding: 24,
+    gap: 16,
   },
   errorText: {
     color: "#ef4444",
     fontSize: 16,
     textAlign: "center",
     lineHeight: 22,
+  },
+  retryBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: "#6366f1",
+  },
+  retryText: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "600",
   },
 });
