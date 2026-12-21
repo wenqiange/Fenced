@@ -101,8 +101,12 @@ export default function SessionSheetScreen() {
   const durationOptions = useMemo(() => {
     const base = [...SINGLE_DURATIONS];
     if (selectedEstimate != null && selectedEstimate > 0 && !base.includes(selectedEstimate)) base.push(selectedEstimate);
+    // The running duration stays selectable even when its source goes away —
+    // deselecting a 50-minute task must not orphan the chip its value came
+    // from and leave an unselected session running.
+    if (minutes > 0 && !base.includes(minutes)) base.push(minutes);
     return base.sort((a, b) => a - b);
-  }, [selectedEstimate]);
+  }, [selectedEstimate, minutes]);
   // Picking a task in the picker snaps the duration to its estimate.
   useEffect(() => {
     if (task?.estimateMinutes) setMinutes(task.estimateMinutes);
