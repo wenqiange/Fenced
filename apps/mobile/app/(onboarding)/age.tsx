@@ -5,10 +5,11 @@ import { router } from "expo-router";
 import { getLocales } from "expo-localization";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { AnimatedPressable, BottomSheetModal, Button, Txt } from "../../src/components/ui";
+import { useTranslation } from "../../src/lib/i18n";
+import { formatDate, formatLocaleTag } from "../../src/lib/i18n/format";
 import { applyAgeAssurance } from "../../src/lib/onboarding-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
-const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: "short" }));
 const thisYear = new Date().getFullYear();
 // Neutral age screen: every decade is offered the same way, nothing is
 // preselected and nothing hints at an "expected" answer.
@@ -24,7 +25,7 @@ const COUNTRIES = [
 function countryName(code: string): string {
   try {
     const Names = (Intl as unknown as { DisplayNames?: new (l: string[], o: { type: string }) => { of(c: string): string } }).DisplayNames;
-    if (Names) return new Names([getLocales()[0]?.languageTag ?? "en"], { type: "region" }).of(code) ?? code;
+    if (Names) return new Names([formatLocaleTag()], { type: "region" }).of(code) ?? code;
   } catch {
     /* Hermes without DisplayNames: show the code */
   }
@@ -42,6 +43,7 @@ function detectCountry(): string {
 }
 
 export default function AgeScreen() {
+  const { t: tr } = useTranslation(["onboarding", "common"]);
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const [month, setMonth] = useState<number | null>(null);
@@ -51,6 +53,7 @@ export default function AgeScreen() {
   const [picker, setPicker] = useState(false);
   const [query, setQuery] = useState("");
 
+  const months = Array.from({ length: 12 }, (_, i) => formatDate(new Date(2000, i, 1), { month: "short" }));
   const years = useMemo(
     () => (decade == null ? [] : Array.from({ length: 10 }, (_, i) => decade + i).filter((y) => y <= thisYear)),
     [decade],
@@ -72,28 +75,28 @@ export default function AgeScreen() {
     <SafeAreaView style={s.container}>
       <ScrollView contentContainerStyle={s.scroll}>
         <Txt variant="label" tone="accent">
-          Almost ready
+          {tr("age.kicker")}
         </Txt>
         <Txt variant="title1" style={{ marginTop: 8 }} accessibilityRole="header">
-          So we can set Fenced up correctly for you
+          {tr("age.title")}
         </Txt>
         <Txt variant="body" tone="muted" style={{ marginTop: 8 }}>
-          The month and year you were born. We use it once to choose the right defaults, then forget it — it's never stored or sent.
+          {tr("age.body")}
         </Txt>
 
         <Txt variant="label" tone="muted" style={s.label}>
-          Month
+          {tr("age.month")}
         </Txt>
-        <View style={s.grid} accessibilityRole="radiogroup" accessibilityLabel="Birth month">
-          {MONTHS.map((m, i) => (
+        <View style={s.grid} accessibilityRole="radiogroup" accessibilityLabel={tr("age.monthA11y")}>
+          {months.map((m, i) => (
             <Cell key={m} label={m} selected={month === i + 1} onPress={() => setMonth(i + 1)} cols={4} />
           ))}
         </View>
 
         <Txt variant="label" tone="muted" style={s.label}>
-          Year
+          {tr("age.year")}
         </Txt>
-        <View style={s.grid} accessibilityRole="radiogroup" accessibilityLabel="Birth decade">
+        <View style={s.grid} accessibilityRole="radiogroup" accessibilityLabel={tr("age.decadeA11y")}>
           {DECADES.map((d) => (
             <Cell
               key={d}
@@ -108,7 +111,7 @@ export default function AgeScreen() {
           ))}
         </View>
         {decade != null && (
-          <View style={[s.grid, { marginTop: 10 }]} accessibilityRole="radiogroup" accessibilityLabel="Birth year">
+          <View style={[s.grid, { marginTop: 10 }]} accessibilityRole="radiogroup" accessibilityLabel={tr("age.yearA11y")}>
             {years.map((y) => (
               <Cell key={y} label={String(y)} selected={year === y} onPress={() => setYear(y)} cols={5} />
             ))}
@@ -116,33 +119,33 @@ export default function AgeScreen() {
         )}
 
         <Txt variant="label" tone="muted" style={s.label}>
-          Where you live
+          {tr("age.where")}
         </Txt>
-        <AnimatedPressable onPress={() => setPicker(true)} style={s.country} accessibilityLabel={`Country: ${countryName(country)}. Change`} haptic="selection">
+        <AnimatedPressable onPress={() => setPicker(true)} style={s.country} accessibilityLabel={tr("age.countryA11y", { country: countryName(country) })} haptic="selection">
           <Txt variant="body" style={{ flex: 1 }}>
             {countryName(country)}
           </Txt>
           <Txt variant="caption" tone="accent">
-            Change
+            {tr("age.change")}
           </Txt>
         </AnimatedPressable>
         <Txt variant="caption" tone="muted" style={{ marginTop: 6 }}>
-          Privacy rules for younger people differ by country.
+          {tr("age.privacy")}
         </Txt>
       </ScrollView>
 
       <View style={s.footer}>
-        <Button label="Continue" onPress={next} disabled={month == null || year == null} />
+        <Button label={tr("common:continue")} onPress={next} disabled={month == null || year == null} />
       </View>
 
-      <BottomSheetModal visible={picker} onClose={() => setPicker(false)} title="Country or region">
+      <BottomSheetModal visible={picker} onClose={() => setPicker(false)} title={tr("age.picker")}>
         <View style={{ paddingHorizontal: 20 }}>
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search"
+            placeholder={tr("age.search")}
             placeholderTextColor={t.textMuted}
-            accessibilityLabel="Search countries"
+            accessibilityLabel={tr("age.searchA11y")}
             style={s.search}
           />
         </View>
@@ -162,7 +165,7 @@ export default function AgeScreen() {
               <Txt variant="body" style={{ flex: 1 }}>
                 {c.name}
               </Txt>
-              {c.code === country && <Txt variant="caption" tone="accent">Selected</Txt>}
+              {c.code === country && <Txt variant="caption" tone="accent">{tr("age.selected")}</Txt>}
             </AnimatedPressable>
           ))}
         </ScrollView>

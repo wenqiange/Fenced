@@ -8,9 +8,11 @@ import { useApi } from "../../src/lib/api";
 import { completeOnboarding, getOnboardingState } from "../../src/lib/onboarding-state";
 import { beginSession } from "../../src/lib/session-actions";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function FirstSessionScreen() {
+  const { t: tr } = useTranslation("onboarding");
   const s = useThemedStyles(createStyles);
   const { practiceMode } = getOnboardingState();
   const auth = useAuth();
@@ -34,16 +36,14 @@ export default function FirstSessionScreen() {
           Fenced
         </Txt>
         <Txt variant="title1" style={{ marginTop: 12 }} accessibilityRole="header">
-          Try 5 minutes right now
+          {tr("first.title")}
         </Txt>
         <Txt variant="body" tone="muted" style={{ marginTop: 8 }}>
-          {practiceMode
-            ? "Practice run — apps aren't fenced yet. You'll still see the timer and the fence grow."
-            : "Your fenced apps are covered for 5 minutes. Watch the first panel go up."}
+          {tr(practiceMode ? "first.practiceBody" : "first.body")}
         </Txt>
         {practiceMode && (
           <View style={{ marginTop: 12 }}>
-            <Badge label="Practice mode" tone="accent" />
+            <Badge label={tr("first.practice")} tone="accent" />
           </View>
         )}
         <View style={{ marginTop: 28 }}>
@@ -51,10 +51,10 @@ export default function FirstSessionScreen() {
         </View>
       </View>
 
-      <GateLatchSlider onLatched={start} label="Slide to start 5 minutes" />
-      <AnimatedPressable onPress={skip} style={s.secondary} accessibilityLabel="Not now">
+      <GateLatchSlider onLatched={start} label={tr("first.slide")} />
+      <AnimatedPressable onPress={skip} style={s.secondary} accessibilityLabel={tr("first.notNow")}>
         <Txt variant="callout" tone="muted">
-          Not now
+          {tr("first.notNow")}
         </Txt>
       </AnimatedPressable>
     </SafeAreaView>

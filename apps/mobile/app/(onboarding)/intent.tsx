@@ -9,11 +9,13 @@ import {
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 const ORDER: Intent[] = ["study", "deep-work", "phone-less"];
 
 export default function IntentScreen() {
+  const { t: tr } = useTranslation("onboarding");
   const styles = useThemedStyles(createStyles);
   const auth = useAuth();
   const api = useApi();
@@ -28,10 +30,10 @@ export default function IntentScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.kicker}>Setup</Text>
-      <Text style={styles.title}>What are you trying to do?</Text>
+      <Text style={styles.kicker}>{tr("intent.kicker")}</Text>
+      <Text style={styles.title}>{tr("intent.title")}</Text>
       <Text style={styles.subtitle}>
-        This sets your default session length and fence — you can change it later.
+        {tr("intent.subtitle")}
       </Text>
 
       <View style={styles.list}>
@@ -39,9 +41,9 @@ export default function IntentScreen() {
           const item = INTENT_DEFAULTS[id];
           return (
             <Pressable key={id} style={styles.card} onPress={() => choose(id)}>
-              <Text style={styles.cardTitle}>{item.label}</Text>
-              <Text style={styles.cardDetail}>{item.description}</Text>
-              <Text style={styles.cardMeta}>{item.sessionMinutes} min default</Text>
+              <Text style={styles.cardTitle}>{tr(`intent.options.${id}.label`)}</Text>
+              <Text style={styles.cardDetail}>{tr(`intent.options.${id}.description`)}</Text>
+              <Text style={styles.cardMeta}>{tr("intent.minutes", { minutes: item.sessionMinutes })}</Text>
             </Pressable>
           );
         })}

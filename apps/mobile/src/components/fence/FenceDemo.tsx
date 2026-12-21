@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { hapticPanelComplete, hapticPicketDrop } from "../../lib/haptics";
+import { useTranslation } from "../../lib/i18n";
 import { playSfx } from "../../lib/sound-engine";
 import { useAppSelector } from "../../hooks/use-app-state";
 import { Button, Txt } from "../ui";
@@ -13,7 +14,8 @@ const STEP_MS = 380;
  * Onboarding demo: one tap builds a panel in a few seconds, so "the fence gets
  * built while you focus" is shown, not explained. Runs only when asked.
  */
-export function FenceDemo({ caption = "Each picket is a few minutes of focus." }: { caption?: string }) {
+export function FenceDemo({ caption }: { caption?: string }) {
+  const { t: tr } = useTranslation("onboarding");
   const styleId = useAppSelector((s) => s.settings.fenceStyle);
   const [filled, setFilled] = useState(0);
   const [running, setRunning] = useState(false);
@@ -41,13 +43,13 @@ export function FenceDemo({ caption = "Each picket is a few minutes of focus." }
         pickets={PICKETS}
         styleId={styleId}
         state={done ? "complete" : "building"}
-        accessibilityLabel={done ? "Demo fence panel, complete" : `Demo fence panel, ${filled} of ${PICKETS} pickets`}
+        accessibilityLabel={done ? tr("demo.a11yDone") : tr("demo.a11yProgress", { filled, total: PICKETS })}
       />
       <Txt variant="caption" tone="muted" align="center" style={{ marginTop: 8 }}>
-        {done ? "Session done — panel complete. Days of these become your fence line." : caption}
+        {done ? tr("demo.done") : (caption ?? tr("demo.caption"))}
       </Txt>
       <Button
-        label={done ? "Build it again" : running ? "Building…" : "Watch a panel build"}
+        label={tr(done ? "demo.again" : running ? "demo.building" : "demo.watch")}
         kind="secondary"
         icon={done ? "refresh" : "hammer-outline"}
         disabled={running}

@@ -11,9 +11,11 @@ import {
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function SourcesScreen() {
+  const { t: tr } = useTranslation(["onboarding", "common"]);
   const styles = useThemedStyles(createStyles);
   const auth = useAuth();
   const api = useApi();
@@ -39,10 +41,10 @@ export default function SourcesScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.kicker}>Distractions by</Text>
-      <Text style={styles.title}>Where does the time go?</Text>
+      <Text style={styles.kicker}>{tr("sources.kicker")}</Text>
+      <Text style={styles.title}>{tr("sources.title")}</Text>
       <Text style={styles.subtitle}>
-        Pick categories, not individual apps. We'll pre-filter the picker next.
+        {tr("sources.subtitle")}
       </Text>
 
       <View style={styles.grid}>
@@ -55,7 +57,7 @@ export default function SourcesScreen() {
               onPress={() => toggle(cat.id)}
             >
               <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {cat.label}
+                {tr(`sources.category.${cat.id}`)}
               </Text>
             </Pressable>
           );
@@ -67,7 +69,7 @@ export default function SourcesScreen() {
         disabled={selected.length === 0}
         onPress={continueNext}
       >
-        <Text style={styles.buttonText}>Continue</Text>
+        <Text style={styles.buttonText}>{tr("common:continue")}</Text>
       </Pressable>
     </SafeAreaView>
   );

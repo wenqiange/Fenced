@@ -2,9 +2,11 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function HookScreen() {
+  const { t: tr } = useTranslation("onboarding");
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   return (
@@ -15,17 +17,16 @@ export default function HookScreen() {
           <Ionicons name="shield" size={64} color={t.accent} />
         </View>
 
-        <Text style={styles.title}>Build a fence{"\n"}around your focus</Text>
+        <Text style={styles.title}>{tr("hook.title")}</Text>
         <Text style={styles.subtitle}>
-          Block distracting apps, manage your tasks, and own your calendar — all
-          in one place.
+          {tr("hook.subtitle")}
         </Text>
 
         <Pressable
           style={styles.button}
           onPress={() => router.push("/(onboarding)/age")}
         >
-          <Text style={styles.buttonText}>Get started</Text>
+          <Text style={styles.buttonText}>{tr("hook.cta")}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

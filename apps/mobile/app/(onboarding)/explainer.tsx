@@ -7,17 +7,12 @@ import {
   getOnboardingState,
   setPracticeMode,
 } from "../../src/lib/onboarding-state";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
-const IOS_COPY =
-  "Fenced uses Apple's Screen Time to cover distracting apps while you focus. We can't see what you do in them — Apple doesn't tell us.";
-
-const ANDROID_COPY =
-  "Android needs you to switch on Usage Access so Fenced can tell when a fenced app opens. We'll take you there — find Fenced in the list and flip the switch.";
-
 export default function ExplainerScreen() {
+  const { t: tr } = useTranslation("onboarding");
   const styles = useThemedStyles(createStyles);
-  const copy = Platform.OS === "ios" ? IOS_COPY : ANDROID_COPY;
   const caps = FencedBlocking.getCapabilities();
 
   async function grant() {
@@ -38,32 +33,30 @@ export default function ExplainerScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-      <Text style={styles.kicker}>How fencing works</Text>
-      <Text style={styles.title}>One permission. Then we build the fence.</Text>
-      <Text style={styles.body}>{copy}</Text>
+      <Text style={styles.kicker}>{tr("explainer.kicker")}</Text>
+      <Text style={styles.title}>{tr("explainer.title")}</Text>
+      <Text style={styles.body}>{tr(Platform.OS === "ios" ? "explainer.ios" : "explainer.android")}</Text>
 
       <View style={{ marginTop: 20 }}>
-        <FenceDemo caption="While you focus, pickets go up one by one." />
+        <FenceDemo caption={tr("explainer.demoCaption")} />
       </View>
 
       <View style={styles.preview}>
-        <Text style={styles.previewLabel}>You'll see a system screen next</Text>
+        <Text style={styles.previewLabel}>{tr("explainer.next")}</Text>
         <Text style={styles.previewText}>
-          {Platform.OS === "ios"
-            ? "Screen Time authorization"
-            : "Usage access settings"}
+          {tr(Platform.OS === "ios" ? "explainer.nextIos" : "explainer.nextAndroid")}
         </Text>
         {caps.practiceOnly && (
-          <Text style={styles.previewNote}>{caps.notes}</Text>
+          <Text style={styles.previewNote}>{tr("explainer.sandbox")}</Text>
         )}
       </View>
 
       <View style={styles.footer}>
         <Pressable style={styles.button} onPress={() => void grant()}>
-          <Text style={styles.buttonText}>Turn on fencing</Text>
+          <Text style={styles.buttonText}>{tr("explainer.grant")}</Text>
         </Pressable>
         <Pressable style={styles.secondary} onPress={skip}>
-          <Text style={styles.secondaryText}>Skip for now — practice mode</Text>
+          <Text style={styles.secondaryText}>{tr("explainer.skip")}</Text>
         </Pressable>
       </View>
       </ScrollView>

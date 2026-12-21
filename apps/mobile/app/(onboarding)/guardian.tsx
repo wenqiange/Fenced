@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { Button, FenceCard, Txt } from "../../src/components/ui";
+import { useTranslation } from "../../src/lib/i18n";
 import { setGuardianEmail } from "../../src/lib/onboarding-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
@@ -16,6 +17,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * leaves the phone from this screen.
  */
 export default function GuardianStep() {
+  const { t: tr } = useTranslation("onboarding");
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const [email, setEmail] = useState("");
@@ -28,22 +30,21 @@ export default function GuardianStep() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
           <Txt variant="label" tone="accent">
-            Your fence, your phone
+            {tr("guardian.kicker")}
           </Txt>
           <Txt variant="title1" style={{ marginTop: 8 }} accessibilityRole="header">
-            Everything works right here on this phone
+            {tr("guardian.title")}
           </Txt>
           <Txt variant="body" tone="muted" style={{ marginTop: 8 }}>
-            Sessions, tasks and your fence line all stay on this device. Backing up and syncing to other devices needs a
-            parent or guardian to say yes first.
+            {tr("guardian.body")}
           </Txt>
 
           <FenceCard style={{ marginTop: 24 }}>
             <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
               <Ionicons name="phone-portrait-outline" size={20} color={t.success} />
-              <Txt variant="headline">On-device mode</Txt>
+              <Txt variant="headline">{tr("guardian.mode")}</Txt>
             </View>
-            {["No account needed", "Nothing is sent to our servers", "AI features and analytics stay off"].map((line) => (
+            {[tr("guardian.noAccount"), tr("guardian.nothingSent"), tr("guardian.aiOff")].map((line) => (
               <View key={line} style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                 <Ionicons name="checkmark" size={16} color={t.success} />
                 <Txt variant="callout" tone="muted">
@@ -54,7 +55,7 @@ export default function GuardianStep() {
           </FenceCard>
 
           <Txt variant="label" tone="muted" style={{ marginTop: 28, marginBottom: 8 }}>
-            Parent or guardian email (optional)
+            {tr("guardian.email")}
           </Txt>
           <TextInput
             value={email}
@@ -64,18 +65,17 @@ export default function GuardianStep() {
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
-            accessibilityLabel="Parent or guardian email, optional"
+            accessibilityLabel={tr("guardian.emailA11y")}
             style={s.input}
           />
           <Txt variant="caption" tone="muted" style={{ marginTop: 6 }}>
-            Saved on this phone only. You can send the request later from You › Guardian — it's the only thing that would
-            ever be sent, and only when you choose to.
+            {tr("guardian.emailNote")}
           </Txt>
         </ScrollView>
 
         <View style={s.footer}>
           <Button
-            label={valid ? "Save and continue on this phone" : "Continue on this phone"}
+            label={tr(valid ? "guardian.save" : "guardian.continue")}
             onPress={() => {
               if (valid) setGuardianEmail(email.trim());
               next();
