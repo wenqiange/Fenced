@@ -168,6 +168,7 @@ const head = [
   `    <meta name="theme-color" content="${THEME_COLOR}" />`,
   '    <meta name="apple-mobile-web-app-capable" content="yes" />',
   '    <meta name="apple-mobile-web-app-status-bar-style" content="default" />',
+  `    <meta name="description" content="${DESCRIPTION}" />`,
   '    <meta property="og:type" content="website" />',
   '    <meta property="og:title" content="Fenced" />',
   `    <meta property="og:description" content="${DESCRIPTION}" />`,
