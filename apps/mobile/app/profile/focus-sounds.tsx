@@ -7,6 +7,7 @@ import { radii } from "@fenced/ui";
 import { AnimatedPressable, Chip, FenceCard, IconButton, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticLatchClose } from "../../src/lib/haptics";
+import { useTranslation } from "../../src/lib/i18n";
 import { updateUserSettings, type FocusSoundId } from "../../src/lib/local-store";
 import { AMBIENT_SOUNDS, playAmbient, playSfx, setAmbientVolume, stopAmbient, type AmbientId } from "../../src/lib/sound-engine";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -21,6 +22,7 @@ const VOLUMES = [0.2, 0.4, 0.6, 0.8, 1];
 
 export default function FocusSoundsScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "session", "common"]);
   const s = useThemedStyles(createStyles);
   const settings = useAppSelector((st) => st.settings);
   const [previewing, setPreviewing] = useState<AmbientId | null>(null);
@@ -48,20 +50,22 @@ export default function FocusSoundsScreen() {
   return (
     <SafeAreaView style={s.container}>
       <View style={s.header}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label={tr("common:back")} onPress={() => router.back()} />
         <Txt variant="title2" accessibilityRole="header">
-          Sound & feel
+          {tr("focusSounds.header")}
         </Txt>
       </View>
       <ScrollView contentContainerStyle={s.scroll}>
         <Txt variant="callout" tone="muted">
-          Generated on your phone. Works offline, nothing to download.
+          {tr("focusSounds.intro")}
         </Txt>
 
-        <SectionHeader title="Focus sound" />
+        <SectionHeader title={tr("focusSounds.soundSection")} />
         {AMBIENT_SOUNDS.map((snd) => {
           const selected = settings.focusSound === snd.id;
           const playing = previewing === snd.id;
+          const label = tr(`session:sounds.${snd.id}.label`);
+          const description = tr(`session:sounds.${snd.id}.description`);
           return (
             <FenceCard key={snd.id} style={[s.row, selected && { borderColor: t.accent }]}>
               <AnimatedPressable
@@ -69,7 +73,7 @@ export default function FocusSoundsScreen() {
                 haptic="selection"
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
-                accessibilityLabel={`${snd.label}. ${snd.description}`}
+                accessibilityLabel={`${label}. ${description}`}
                 style={s.rowMain}
                 pressScale={0.99}
               >
@@ -77,15 +81,15 @@ export default function FocusSoundsScreen() {
                   <Ionicons name={ICONS[snd.id]} size={20} color={selected ? t.onPrimary : t.accent} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Txt variant="headline">{snd.label}</Txt>
+                  <Txt variant="headline">{label}</Txt>
                   <Txt variant="caption" tone="muted">
-                    {snd.description}
+                    {description}
                   </Txt>
                 </View>
               </AnimatedPressable>
               <IconButton
                 icon={playing ? "stop-circle" : "play-circle-outline"}
-                label={playing ? `Stop ${snd.label} preview` : `Preview ${snd.label}`}
+                label={tr(playing ? "focusSounds.stopPreviewA11y" : "focusSounds.previewA11y", { label })}
                 onPress={() => togglePreview(snd.id)}
                 color={t.accent}
                 size={30}
@@ -105,26 +109,26 @@ export default function FocusSoundsScreen() {
               <Ionicons name="volume-mute-outline" size={20} color={t.accent} />
             </View>
             <View style={{ flex: 1 }}>
-              <Txt variant="headline">Silence</Txt>
+              <Txt variant="headline">{tr("focusSounds.silenceTitle")}</Txt>
               <Txt variant="caption" tone="muted">
-                No audio during sessions
+                {tr("focusSounds.silenceDesc")}
               </Txt>
             </View>
           </AnimatedPressable>
         </FenceCard>
 
-        <SectionHeader title="Volume" />
+        <SectionHeader title={tr("focusSounds.volumeSection")} />
         <View style={s.chips}>
           {VOLUMES.map((v) => (
             <Chip key={v} label={`${Math.round(v * 100)}%`} selected={Math.abs(settings.soundVolume - v) < 0.01} onPress={() => setVolume(v)} />
           ))}
         </View>
 
-        <SectionHeader title="Feedback" />
+        <SectionHeader title={tr("focusSounds.feedbackSection")} />
         <FenceCard>
           <ToggleRow
-            label="Sound effects"
-            hint="Latch click, picket taps, the shield's knock"
+            label={tr("focusSounds.sfxTitle")}
+            hint={tr("focusSounds.sfxHint")}
             value={settings.soundEffects}
             onChange={(v) => {
               updateUserSettings({ soundEffects: v });
@@ -133,8 +137,8 @@ export default function FocusSoundsScreen() {
           />
           <View style={s.divider} />
           <ToggleRow
-            label="Haptics"
-            hint="Feel the gate latch and pickets settle"
+            label={tr("focusSounds.hapticsTitle")}
+            hint={tr("focusSounds.hapticsHint")}
             value={settings.haptics}
             onChange={(v) => {
               updateUserSettings({ haptics: v });

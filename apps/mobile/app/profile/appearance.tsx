@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { FenceStylePicker } from "../../src/components/fence";
 import { SectionHeader } from "../../src/components/ui";
+import { useTranslation } from "../../src/lib/i18n";
 import {
   useThemeColors,
   useThemedStyles,
@@ -16,41 +17,25 @@ import {
 const OPTIONS: {
   id: ThemePreference;
   icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  detail: string;
 }[] = [
-  {
-    id: "paper",
-    icon: "sunny-outline",
-    title: "Paper Light",
-    detail: "Warm paper tones & dark pine accents",
-  },
-  {
-    id: "slate",
-    icon: "moon-outline",
-    title: "Slate Dark",
-    detail: "Deep slate background for night focus",
-  },
-  {
-    id: "system",
-    icon: "phone-portrait-outline",
-    title: "System Default",
-    detail: "Matches your device's system appearance",
-  },
+  { id: "paper", icon: "sunny-outline" },
+  { id: "slate", icon: "moon-outline" },
+  { id: "system", icon: "phone-portrait-outline" },
 ];
 
 export default function AppearanceScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const { preference, setPreference } = useThemePreference();
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Appearance</Text>
+        <Text style={styles.headerTitle}>{tr("appearance.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -62,14 +47,14 @@ export default function AppearanceScreen() {
               color={t.accent}
             />
           </View>
-          <Text style={styles.title}>Theme & Visual Style</Text>
+          <Text style={styles.title}>{tr("appearance.title")}</Text>
           <Text style={styles.subTitle}>
-            Choose between Paper light, Slate dark, or system default.
+            {tr("appearance.subtitle")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Theme Selection</Text>
+          <Text style={styles.sectionTitle}>{tr("appearance.themeSection")}</Text>
           <View style={styles.list}>
             {OPTIONS.map((option, i) => (
               <Pressable
@@ -79,8 +64,8 @@ export default function AppearanceScreen() {
               >
                 <Ionicons name={option.icon} size={22} color={t.accent} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.rowTitle}>{option.title}</Text>
-                  <Text style={styles.rowSub}>{option.detail}</Text>
+                  <Text style={styles.rowTitle}>{tr(`appearance.options.${option.id}.title`)}</Text>
+                  <Text style={styles.rowSub}>{tr(`appearance.options.${option.id}.detail`)}</Text>
                 </View>
                 {preference === option.id && (
                   <Ionicons name="checkmark-circle" size={22} color={t.accent} />
@@ -90,32 +75,30 @@ export default function AppearanceScreen() {
           </View>
           {preference === "system" && (
             <Text style={styles.resolvedNote}>
-              Your device is currently in{" "}
-              {t.scheme === "dark" ? "dark" : "light"} mode, so Fenced is showing{" "}
-              {t.scheme === "dark" ? "Slate Dark" : "Paper Light"}.
+              {tr(t.scheme === "dark" ? "appearance.systemDarkNote" : "appearance.systemLightNote")}
             </Text>
           )}
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Preview</Text>
+          <Text style={styles.sectionTitle}>{tr("appearance.previewSection")}</Text>
           <View style={styles.previewCard}>
             <View style={styles.previewRow}>
               <View style={styles.previewSwatch} />
-              <Text style={styles.previewLabel}>Surface & body text</Text>
+              <Text style={styles.previewLabel}>{tr("appearance.previewSurface")}</Text>
             </View>
             <View style={styles.previewRow}>
               <View style={[styles.previewSwatch, styles.previewSwatchAccent]} />
-              <Text style={styles.previewLabel}>Accent & filled actions</Text>
+              <Text style={styles.previewLabel}>{tr("appearance.previewAccent")}</Text>
             </View>
             <View style={styles.previewRow}>
               <View style={[styles.previewSwatch, styles.previewSwatchAlt]} />
-              <Text style={styles.previewLabel}>Timber highlights</Text>
+              <Text style={styles.previewLabel}>{tr("appearance.previewTimber")}</Text>
             </View>
           </View>
         </View>
 
-        <SectionHeader title="Fence style" />
+        <SectionHeader title={tr("appearance.fenceStyleSection")} />
         <FenceStylePicker />
       </ScrollView>
     </SafeAreaView>

@@ -7,11 +7,13 @@ import { resetAppState } from "../../src/lib/local-store";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
+import { useTranslation } from "../../src/lib/i18n";
 import { stopAmbient } from "../../src/lib/sound-engine";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function DeleteAccountScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const { resetOnboarding } = useOnboarding();
   const auth = useAuth();
@@ -20,11 +22,11 @@ export default function DeleteAccountScreen() {
 
   const confirmDeletion = () => {
     Alert.alert(
-      "Permanently Delete Account?",
-      "This action cannot be undone. All your tasks, session statistics, streak data, and settings will be permanently erased.",
+      tr("deleteAccount.confirmTitle"),
+      tr("deleteAccount.confirmBody"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Delete Permanently", style: "destructive", onPress: executeDeletion },
+        { text: tr("common:cancel"), style: "cancel" },
+        { text: tr("deleteAccount.confirmAction"), style: "destructive", onPress: executeDeletion },
       ]
     );
   };
@@ -39,8 +41,8 @@ export default function DeleteAccountScreen() {
       } catch {
         setDeleting(false);
         Alert.alert(
-          "Couldn't delete your account",
-          "We couldn't reach the server, so nothing was deleted. Check your connection and try again.",
+          tr("deleteAccount.errorTitle"),
+          tr("deleteAccount.errorBody"),
         );
         return;
       }
@@ -57,10 +59,10 @@ export default function DeleteAccountScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Delete Account</Text>
+        <Text style={styles.headerTitle}>{tr("deleteAccount.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -68,30 +70,30 @@ export default function DeleteAccountScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="warning" size={32} color={t.error} />
           </View>
-          <Text style={styles.title}>Permanently Delete Account</Text>
+          <Text style={styles.title}>{tr("deleteAccount.title")}</Text>
           <Text style={styles.subTitle}>
-            Cascading deletion as required by COPPA & GDPR Article 17.
+            {tr("deleteAccount.subtitle")}
           </Text>
         </View>
 
         <View style={styles.warningCard}>
-          <Text style={styles.warningTitle}>What happens when you delete:</Text>
+          <Text style={styles.warningTitle}>{tr("deleteAccount.warningTitle")}</Text>
           <View style={styles.warningList}>
             <View style={styles.warningRow}>
               <Ionicons name="close-circle" size={18} color={t.error} />
-              <Text style={styles.warningText}>All local tasks, notes & estimates are deleted</Text>
+              <Text style={styles.warningText}>{tr("deleteAccount.itemTasks")}</Text>
             </View>
             <View style={styles.warningRow}>
               <Ionicons name="close-circle" size={18} color={t.error} />
-              <Text style={styles.warningText}>Focus session history & shield hits wiped</Text>
+              <Text style={styles.warningText}>{tr("deleteAccount.itemSessions")}</Text>
             </View>
             <View style={styles.warningRow}>
               <Ionicons name="close-circle" size={18} color={t.error} />
-              <Text style={styles.warningText}>Fence line streak reset to zero</Text>
+              <Text style={styles.warningText}>{tr("deleteAccount.itemStreak")}</Text>
             </View>
             <View style={styles.warningRow}>
               <Ionicons name="close-circle" size={18} color={t.error} />
-              <Text style={styles.warningText}>Backend database records permanently deleted</Text>
+              <Text style={styles.warningText}>{tr("deleteAccount.itemServer")}</Text>
             </View>
           </View>
         </View>
@@ -102,7 +104,7 @@ export default function DeleteAccountScreen() {
           disabled={deleting}
         >
           <Ionicons name="trash" size={20} color={t.onPrimary} />
-          <Text style={styles.deleteText}>Delete Account & Data</Text>
+          <Text style={styles.deleteText}>{tr("deleteAccount.cta")}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

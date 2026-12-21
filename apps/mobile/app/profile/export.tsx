@@ -10,10 +10,12 @@ import { useAppState } from "../../src/hooks/use-app-state";
 import { useApi } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function ExportDataScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
   const { onboarding } = useOnboarding();
@@ -29,12 +31,12 @@ export default function ExportDataScreen() {
     if (auth.isSignedIn) {
       try {
         server = await api.user.exportData.query();
-        setServerNote("Includes your account data from the server.");
+        setServerNote(tr("dataExport.serverIncluded"));
       } catch {
-        setServerNote("Server copy unavailable right now — this file has everything on this phone.");
+        setServerNote(tr("dataExport.serverUnavailable"));
       }
     } else {
-      setServerNote("Not signed in: this file has everything on this phone.");
+      setServerNote(tr("dataExport.notSignedIn"));
     }
     const data = {
       exportedAt: new Date().toISOString(),
@@ -49,7 +51,7 @@ export default function ExportDataScreen() {
   const copyToClipboard = async () => {
     if (!exportedJson) return;
     await Clipboard.setStringAsync(exportedJson);
-    Alert.alert("Copied", "The full export is on your clipboard.");
+    Alert.alert(tr("dataExport.copiedTitle"), tr("dataExport.copiedBody"));
   };
 
   const shareFile = async () => {
@@ -60,22 +62,22 @@ export default function ExportDataScreen() {
       file.create();
       file.write(exportedJson);
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert("Sharing unavailable", "Use Copy instead.");
+        Alert.alert(tr("certificate.sharingUnavailableTitle"), tr("certificate.useCopyInstead"));
         return;
       }
-      await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: "Save your Fenced data" });
+      await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: tr("dataExport.shareDialogTitle") });
     } catch {
-      Alert.alert("Couldn't create the file", "Use Copy instead.");
+      Alert.alert(tr("certificate.createFileErrorTitle"), tr("certificate.useCopyInstead"));
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Export Data</Text>
+        <Text style={styles.headerTitle}>{tr("dataExport.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -83,29 +85,29 @@ export default function ExportDataScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="download" size={32} color={t.accent} />
           </View>
-          <Text style={styles.title}>Self-Service Data Export</Text>
+          <Text style={styles.title}>{tr("dataExport.title")}</Text>
           <Text style={styles.subTitle}>
-            Download a complete machine-readable JSON copy of your profile, tasks, session history, and settings.
+            {tr("dataExport.subtitle")}
           </Text>
         </View>
 
         {!exportedJson ? (
           <Pressable style={[styles.generateBtn, busy && { opacity: 0.6 }]} onPress={() => void generateExport()} disabled={busy}>
             <Ionicons name="code-download-outline" size={20} color={t.onPrimary} />
-            <Text style={styles.generateText}>{busy ? "Gathering…" : "Generate JSON Export"}</Text>
+            <Text style={styles.generateText}>{busy ? tr("dataExport.gathering") : tr("dataExport.generateCta")}</Text>
           </Pressable>
         ) : (
           <View style={styles.exportContainer}>
             <View style={styles.exportHeader}>
-              <Text style={styles.exportTitle}>Generated Data Package</Text>
+              <Text style={styles.exportTitle}>{tr("dataExport.packageTitle")}</Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <Pressable style={styles.copyBtn} onPress={() => void copyToClipboard()} accessibilityRole="button" hitSlop={8}>
                   <Ionicons name="copy-outline" size={16} color={t.accent} />
-                  <Text style={styles.copyText}>Copy</Text>
+                  <Text style={styles.copyText}>{tr("dataExport.copy")}</Text>
                 </Pressable>
                 <Pressable style={styles.copyBtn} onPress={() => void shareFile()} accessibilityRole="button" hitSlop={8}>
                   <Ionicons name="share-outline" size={16} color={t.accent} />
-                  <Text style={styles.copyText}>Share .json</Text>
+                  <Text style={styles.copyText}>{tr("dataExport.shareJson")}</Text>
                 </Pressable>
               </View>
             </View>

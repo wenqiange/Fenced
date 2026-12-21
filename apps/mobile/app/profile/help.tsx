@@ -8,7 +8,7 @@ import { TUTORIAL_ROUTE } from "../../src/lib/tutorial-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function HelpScreen() {
-  const { t: tr } = useTranslation("settings");
+  const { t: tr } = useTranslation(["settings", "common"]);
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const [feedback, setFeedback] = useState("");
@@ -20,17 +20,17 @@ export default function HelpScreen() {
     setTimeout(() => {
       setSubmitting(false);
       setFeedback("");
-      Alert.alert("Feedback Received", "Thank you for helping us improve Fenced!");
+      Alert.alert(tr("help.receivedTitle"), tr("help.receivedBody"));
     }, 500);
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Help & Feedback</Text>
+        <Text style={styles.headerTitle}>{tr("help.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -38,9 +38,9 @@ export default function HelpScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="help-circle" size={32} color={t.accent} />
           </View>
-          <Text style={styles.title}>Fenced Support & Guides</Text>
+          <Text style={styles.title}>{tr("help.title")}</Text>
           <Text style={styles.subTitle}>
-            Everything you need to know about app blocking, strict mode, and scheduled focus.
+            {tr("help.subtitle")}
           </Text>
         </View>
 
@@ -63,39 +63,33 @@ export default function HelpScreen() {
         </Pressable>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
+          <Text style={styles.sectionTitle}>{tr("help.faqSection")}</Text>
           <View style={styles.faqList}>
             <View style={styles.faqItem}>
-              <Text style={styles.faqQ}>How does app blocking work?</Text>
-              <Text style={styles.faqA}>
-                On iOS, Fenced uses Apple Screen Time Family Controls to block chosen apps without reading your activity. On Android, Fenced checks the foreground app via Usage Access.
-              </Text>
+              <Text style={styles.faqQ}>{tr("help.faq1Q")}</Text>
+              <Text style={styles.faqA}>{tr("help.faq1A")}</Text>
             </View>
 
             <View style={styles.faqItem}>
-              <Text style={styles.faqQ}>What is Strict Mode delay?</Text>
-              <Text style={styles.faqA}>
-                Strict mode adds an unskippable countdown delay you choose before starting a session, so ending early is always a deliberate choice.
-              </Text>
+              <Text style={styles.faqQ}>{tr("help.faq2Q")}</Text>
+              <Text style={styles.faqA}>{tr("help.faq2A")}</Text>
             </View>
 
             <View style={styles.faqItem}>
-              <Text style={styles.faqQ}>How do scheduled blocks (Fenced Hours) work?</Text>
-              <Text style={styles.faqA}>
-                Scheduled blocks are recurring daily times (e.g. 14:00 to 17:00 on weekdays) when distracting apps are blocked automatically. You can skip today's schedule anytime from the Today tab.
-              </Text>
+              <Text style={styles.faqQ}>{tr("help.faq3Q")}</Text>
+              <Text style={styles.faqA}>{tr("help.faq3A")}</Text>
             </View>
           </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Send Feedback</Text>
+          <Text style={styles.sectionTitle}>{tr("help.feedbackSection")}</Text>
           <View style={styles.feedbackCard}>
             <TextInput
               style={styles.textArea}
               value={feedback}
               onChangeText={setFeedback}
-              placeholder="Tell us what's working well or what features you'd like..."
+              placeholder={tr("help.feedbackPlaceholder")}
               placeholderTextColor={t.textMuted}
               multiline
               numberOfLines={4}
@@ -105,7 +99,7 @@ export default function HelpScreen() {
               onPress={submitFeedback}
               disabled={!feedback.trim() || submitting}
             >
-              <Text style={styles.sendText}>Submit Feedback</Text>
+              <Text style={styles.sendText}>{tr("help.submitCta")}</Text>
             </Pressable>
           </View>
         </View>

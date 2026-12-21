@@ -8,16 +8,18 @@ import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
 import { syncAllowed } from "../../src/lib/sync/bootstrap";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function ProfileDetailsScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const auth = useAuth();
   const { onboarding, updateState } = useOnboarding();
   const api = useApi();
   const [displayName, setDisplayName] = useState(
-    auth.user?.displayName ?? onboarding.displayName ?? "Student"
+    auth.user?.displayName ?? onboarding.displayName ?? tr("common:student")
   );
   const [saving, setSaving] = useState(false);
 
@@ -30,18 +32,18 @@ export default function ProfileDetailsScreen() {
     const synced = syncAllowed(auth.isSignedIn) ? await pushOnboardingProfile(api, name, auth.user?.email) : null;
     setSaving(false);
     Alert.alert(
-      "Name saved",
-      synced === false ? "Saved on this phone. It will sync next time you're online." : "Your display name is updated.",
+      tr("details.savedTitle"),
+      synced === false ? tr("details.savedOffline") : tr("details.savedSynced"),
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Profile Details</Text>
+        <Text style={styles.headerTitle}>{tr("details.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -53,20 +55,20 @@ export default function ProfileDetailsScreen() {
           <Text style={styles.profileMeta}>
             {auth.isSignedIn
               ? auth.mode === "neon"
-                ? "Signed in with Neon Auth"
-                : "Dev Scaffolding User"
-              : "Not signed in"}
+                ? tr("details.signedInNeon")
+                : tr("details.devUser")
+              : tr("details.notSignedIn")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Display Name</Text>
+          <Text style={styles.sectionTitle}>{tr("details.displayNameSection")}</Text>
           <View style={styles.inputCard}>
             <TextInput
               style={styles.input}
               value={displayName}
               onChangeText={setDisplayName}
-              placeholder="Enter your name"
+              placeholder={tr("details.namePlaceholder")}
               placeholderTextColor={t.textMuted}
             />
             <Pressable
@@ -74,29 +76,29 @@ export default function ProfileDetailsScreen() {
               onPress={saveName}
               disabled={saving}
             >
-              <Text style={styles.saveBtnText}>Save</Text>
+              <Text style={styles.saveBtnText}>{tr("common:save")}</Text>
             </Pressable>
           </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account Info</Text>
+          <Text style={styles.sectionTitle}>{tr("details.accountInfoSection")}</Text>
           <View style={styles.list}>
             <View style={[styles.row, styles.rowBorder]}>
-              <Text style={styles.label}>Auth Provider</Text>
-              <Text style={styles.val}>{auth.mode === "neon" ? "Neon Auth" : "Dev Auth"}</Text>
+              <Text style={styles.label}>{tr("details.authProvider")}</Text>
+              <Text style={styles.val}>{auth.mode === "neon" ? "Neon Auth" : tr("details.devAuth")}</Text>
             </View>
             <View style={[styles.row, styles.rowBorder]}>
-              <Text style={styles.label}>Age Band</Text>
-              <Text style={styles.val}>{onboarding.ageBand?.toUpperCase() ?? "ADULT"}</Text>
+              <Text style={styles.label}>{tr("details.ageBand")}</Text>
+              <Text style={styles.val}>{tr(`ageBandNames.${onboarding.ageBand ?? "adult"}`)}</Text>
             </View>
             <View style={[styles.row, styles.rowBorder]}>
-              <Text style={styles.label}>Setup Status</Text>
-              <Text style={styles.val}>{onboarding.completed ? "Complete" : "In Progress"}</Text>
+              <Text style={styles.label}>{tr("details.setupStatus")}</Text>
+              <Text style={styles.val}>{tr(onboarding.completed ? "details.statusComplete" : "details.statusInProgress")}</Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>Practice Mode</Text>
-              <Text style={styles.val}>{onboarding.practiceMode ? "Enabled" : "Disabled"}</Text>
+              <Text style={styles.label}>{tr("details.practiceMode")}</Text>
+              <Text style={styles.val}>{tr(onboarding.practiceMode ? "details.enabled" : "details.disabled")}</Text>
             </View>
           </View>
         </View>

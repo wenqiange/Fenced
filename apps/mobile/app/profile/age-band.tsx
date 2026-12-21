@@ -11,14 +11,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
-import type { AgeBand } from "@fenced/core";
 
 export default function AgeBandScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const auth = useAuth();
   const api = useApi();
@@ -39,18 +40,18 @@ export default function AgeBandScreen() {
 
     setEditing(false);
     Alert.alert(
-      "Age Band Updated",
-      `Your age band is now set to ${res.ageBand.toUpperCase()}. Features have been updated accordingly.`
+      tr("ageBand.updatedTitle"),
+      tr("ageBand.updatedBody", { band: tr(`ageBandNames.${res.ageBand}`).toUpperCase() })
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Age Band & Compliance</Text>
+        <Text style={styles.headerTitle}>{tr("ageBand.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -59,15 +60,18 @@ export default function AgeBandScreen() {
             <Ionicons name="people" size={32} color={t.accent} />
           </View>
           <Text style={styles.bandTitle}>
-            Current Band: {currentBand.toUpperCase()}
+            {tr("ageBand.currentBand", { band: tr(`ageBandNames.${currentBand}`).toUpperCase() })}
           </Text>
           <Text style={styles.bandSub}>
-            Assurance Method: {onboarding.assuranceMethod ?? "Neutral Gate"} · Jurisdiction: {jurisdiction}
+            {tr("ageBand.meta", {
+              method: onboarding.assuranceMethod ?? tr("ageBand.neutralGate"),
+              jurisdiction,
+            })}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Active Protection Rules</Text>
+          <Text style={styles.sectionTitle}>{tr("ageBand.rulesSection")}</Text>
           <View style={styles.infoBox}>
             <View style={styles.ruleRow}>
               <Ionicons
@@ -76,7 +80,7 @@ export default function AgeBandScreen() {
                 color={t.accent}
               />
               <Text style={styles.ruleText}>
-                Zero analytics data collected for minor accounts
+                {tr("ageBand.ruleAnalytics")}
               </Text>
             </View>
             <View style={styles.ruleRow}>
@@ -86,7 +90,7 @@ export default function AgeBandScreen() {
                 color={t.accent}
               />
               <Text style={styles.ruleText}>
-                No personal data sent to third-party AI model providers
+                {tr("ageBand.ruleAi")}
               </Text>
             </View>
             <View style={styles.ruleRow}>
@@ -96,9 +100,7 @@ export default function AgeBandScreen() {
                 color={t.accent}
               />
               <Text style={styles.ruleText}>
-                {onboarding.childrensCodeApplies
-                  ? "UK Children's Code & GDPR Art. 8 protections active"
-                  : "Standard privacy regime active"}
+                {tr(onboarding.childrensCodeApplies ? "ageBand.ruleChildrensCode" : "ageBand.ruleStandard")}
               </Text>
             </View>
           </View>
@@ -107,18 +109,18 @@ export default function AgeBandScreen() {
         {!editing ? (
           <Pressable style={styles.correctButton} onPress={() => setEditing(true)}>
             <Ionicons name="create-outline" size={20} color={t.accent} />
-            <Text style={styles.correctButtonText}>Correct Age Band</Text>
+            <Text style={styles.correctButtonText}>{tr("ageBand.correctCta")}</Text>
           </Pressable>
         ) : (
           <View style={styles.editSection}>
-            <Text style={styles.editTitle}>Re-verify Birth Month & Year</Text>
+            <Text style={styles.editTitle}>{tr("ageBand.editTitle")}</Text>
             <Text style={styles.editSub}>
-              Neutral gate required by Play Families Policy & COPPA rules.
+              {tr("ageBand.editSub")}
             </Text>
 
             <View style={styles.pickerRow}>
               <View style={styles.pickerCol}>
-                <Text style={styles.pickerLabel}>Month (1-12)</Text>
+                <Text style={styles.pickerLabel}>{tr("ageBand.monthLabel")}</Text>
                 <View style={styles.stepper}>
                   <Pressable
                     onPress={() => setSelectedMonth(Math.max(1, selectedMonth - 1))}
@@ -137,7 +139,7 @@ export default function AgeBandScreen() {
               </View>
 
               <View style={styles.pickerCol}>
-                <Text style={styles.pickerLabel}>Year</Text>
+                <Text style={styles.pickerLabel}>{tr("ageBand.yearLabel")}</Text>
                 <View style={styles.stepper}>
                   <Pressable
                     onPress={() => setSelectedYear(selectedYear - 1)}
@@ -158,10 +160,10 @@ export default function AgeBandScreen() {
 
             <View style={styles.actionRow}>
               <Pressable style={styles.cancelBtn} onPress={() => setEditing(false)}>
-                <Text style={styles.cancelText}>Cancel</Text>
+                <Text style={styles.cancelText}>{tr("common:cancel")}</Text>
               </Pressable>
               <Pressable style={styles.saveBtn} onPress={applyCorrection}>
-                <Text style={styles.saveText}>Save Correction</Text>
+                <Text style={styles.saveText}>{tr("ageBand.saveCorrection")}</Text>
               </Pressable>
             </View>
           </View>

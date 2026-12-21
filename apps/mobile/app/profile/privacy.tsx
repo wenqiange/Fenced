@@ -4,10 +4,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
+import { useTranslation } from "../../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function PrivacyScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const { onboarding } = useOnboarding();
   const isMinor = onboarding.ageBand === "child" || onboarding.ageBand === "teen";
@@ -15,10 +17,10 @@ export default function PrivacyScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Privacy & Data Control</Text>
+        <Text style={styles.headerTitle}>{tr("privacy.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -26,14 +28,14 @@ export default function PrivacyScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="shield-checkmark" size={32} color={t.accent} />
           </View>
-          <Text style={styles.title}>Privacy First Architecture</Text>
+          <Text style={styles.title}>{tr("privacy.title")}</Text>
           <Text style={styles.subTitle}>
-            Fenced is built around local-first storage, contractual necessity, and total user ownership over data.
+            {tr("privacy.subtitle")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Privacy Declarations</Text>
+          <Text style={styles.sectionTitle}>{tr("privacy.declarationsSection")}</Text>
           <View style={styles.list}>
             <Pressable
               style={[styles.row, styles.rowBorder]}
@@ -41,9 +43,9 @@ export default function PrivacyScreen() {
             >
               <Ionicons name="document-text-outline" size={22} color={t.accent} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Privacy Notice</Text>
+                <Text style={styles.rowTitle}>{tr("privacy.noticeTitle")}</Text>
                 <Text style={styles.rowSub}>
-                  {isMinor ? "Child-Friendly Privacy Explanation" : "Standard GDPR & COPPA Policy"}
+                  {tr(isMinor ? "privacy.noticeSubMinor" : "privacy.noticeSubAdult")}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={t.textMuted} />
@@ -55,9 +57,12 @@ export default function PrivacyScreen() {
             >
               <Ionicons name="people-outline" size={22} color={t.accent} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Age Band & Compliance</Text>
+                <Text style={styles.rowTitle}>{tr("privacy.ageBandTitle")}</Text>
                 <Text style={styles.rowSub}>
-                  Band: {onboarding.ageBand?.toUpperCase() ?? "ADULT"} · Gate: {onboarding.assuranceMethod ?? "Neutral"}
+                  {tr("privacy.ageBandSub", {
+                    band: tr(`ageBandNames.${onboarding.ageBand ?? "adult"}`).toUpperCase(),
+                    gate: onboarding.assuranceMethod ?? tr("privacy.neutral"),
+                  })}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={t.textMuted} />
@@ -66,7 +71,7 @@ export default function PrivacyScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Data Rights</Text>
+          <Text style={styles.sectionTitle}>{tr("privacy.dataRightsSection")}</Text>
           <View style={styles.list}>
             <Pressable
               style={[styles.row, styles.rowBorder]}
@@ -74,8 +79,8 @@ export default function PrivacyScreen() {
             >
               <Ionicons name="download-outline" size={22} color={t.accent} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Export All Data</Text>
-                <Text style={styles.rowSub}>Download machine-readable JSON copy of tasks, stats & settings</Text>
+                <Text style={styles.rowTitle}>{tr("privacy.exportTitle")}</Text>
+                <Text style={styles.rowSub}>{tr("privacy.exportSub")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={t.textMuted} />
             </Pressable>
@@ -87,9 +92,9 @@ export default function PrivacyScreen() {
               <Ionicons name="trash-outline" size={22} color={t.error} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.rowTitle, { color: t.error }]}>
-                  Delete Account & Wipe Data
+                  {tr("privacy.deleteTitle")}
                 </Text>
-                <Text style={styles.rowSub}>Cascading erasure of local storage and backend database</Text>
+                <Text style={styles.rowSub}>{tr("privacy.deleteSub")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={t.textMuted} />
             </Pressable>

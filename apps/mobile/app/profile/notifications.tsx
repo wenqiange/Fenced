@@ -4,11 +4,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useAppState } from "../../src/hooks/use-app-state";
+import { useTranslation } from "../../src/lib/i18n";
 import { updateUserSettings } from "../../src/lib/local-store";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function NotificationsScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
   const notifs = state.settings.notifications;
@@ -25,10 +27,10 @@ export default function NotificationsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Notifications</Text>
+        <Text style={styles.headerTitle}>{tr("notifications.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -36,19 +38,19 @@ export default function NotificationsScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="notifications" size={32} color={t.accent} />
           </View>
-          <Text style={styles.title}>Notification Preferences</Text>
+          <Text style={styles.title}>{tr("notifications.title")}</Text>
           <Text style={styles.subTitle}>
-            Fenced notifications are non-coercive and descriptive to support healthy focus habits.
+            {tr("notifications.subtitle")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Reminders & Alerts</Text>
+          <Text style={styles.sectionTitle}>{tr("notifications.section")}</Text>
           <View style={styles.list}>
             <View style={[styles.row, styles.rowBorder]}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Session Reminders</Text>
-                <Text style={styles.rowSub}>Alert when a planned focus session begins</Text>
+                <Text style={styles.rowTitle}>{tr("notifications.sessionRemindersTitle")}</Text>
+                <Text style={styles.rowSub}>{tr("notifications.sessionRemindersSub")}</Text>
               </View>
               <Switch
                 value={notifs.sessionReminders}
@@ -59,8 +61,8 @@ export default function NotificationsScreen() {
 
             <View style={[styles.row, styles.rowBorder]}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Streak Preservation</Text>
-                <Text style={styles.rowSub}>Gentle reminder before your fence line breaks</Text>
+                <Text style={styles.rowTitle}>{tr("notifications.streakTitle")}</Text>
+                <Text style={styles.rowSub}>{tr("notifications.streakSub")}</Text>
               </View>
               <Switch
                 value={notifs.streakAlerts}
@@ -71,8 +73,8 @@ export default function NotificationsScreen() {
 
             <View style={[styles.row, styles.rowBorder]}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Scheduled Fenced Hours</Text>
-                <Text style={styles.rowSub}>Notify 5 minutes before scheduled blocking starts</Text>
+                <Text style={styles.rowTitle}>{tr("notifications.scheduledTitle")}</Text>
+                <Text style={styles.rowSub}>{tr("notifications.scheduledSub")}</Text>
               </View>
               <Switch
                 value={notifs.scheduledHoursAlerts}
@@ -83,8 +85,8 @@ export default function NotificationsScreen() {
 
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Daily Focus Summary</Text>
-                <Text style={styles.rowSub}>Evening report of focus hours and shield hits</Text>
+                <Text style={styles.rowTitle}>{tr("notifications.dailySummaryTitle")}</Text>
+                <Text style={styles.rowSub}>{tr("notifications.dailySummarySub")}</Text>
               </View>
               <Switch
                 value={notifs.dailySummary}

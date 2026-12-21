@@ -6,11 +6,13 @@ import { router } from "expo-router";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useApi } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
+import { useTranslation } from "../../src/lib/i18n";
 import { requestGuardianConsent } from "../../src/lib/sync/profile";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function GuardianScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const { onboarding } = useOnboarding();
   const api = useApi();
@@ -20,7 +22,7 @@ export default function GuardianScreen() {
 
   const resendNotice = async () => {
     if (!email || !email.includes("@")) {
-      Alert.alert("Invalid Email", "Please enter a valid guardian email address.");
+      Alert.alert(tr("guardian.invalidEmailTitle"), tr("guardian.invalidEmailBody"));
       return;
     }
     setSending(true);
@@ -29,13 +31,13 @@ export default function GuardianScreen() {
     const sent = auth.isSignedIn ? await requestGuardianConsent(api, email.trim()) : false;
     setSending(false);
     if (sent) {
-      Alert.alert("Request recorded", `We've recorded a consent request for ${email}. Syncing starts once they approve.`);
+      Alert.alert(tr("guardian.recordedTitle"), tr("guardian.recordedBody", { email }));
     } else {
       Alert.alert(
-        "Saved on this phone",
+        tr("guardian.savedLocallyTitle"),
         auth.isSignedIn
-          ? "We couldn't reach the server. The address is saved; try again when you're online."
-          : "The address is saved on this phone. Sending a request needs an account — ask your parent or guardian to help you sign in.",
+          ? tr("guardian.savedLocallyOffline")
+          : tr("guardian.savedLocallyNoAccount"),
       );
     }
   };
@@ -43,10 +45,10 @@ export default function GuardianScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Parental Consent & Control</Text>
+        <Text style={styles.headerTitle}>{tr("guardian.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -54,33 +56,33 @@ export default function GuardianScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="mail" size={32} color={t.accent} />
           </View>
-          <Text style={styles.title}>Guardian consent</Text>
+          <Text style={styles.title}>{tr("guardian.title")}</Text>
           <Text style={styles.subTitle}>
-            Under 13, Fenced runs only on this phone until a parent or guardian says yes. Nothing is synced before that.
+            {tr("guardian.subtitle")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Consent Status</Text>
+          <Text style={styles.sectionTitle}>{tr("guardian.statusSection")}</Text>
           <View style={styles.statusBox}>
             <Ionicons name="alert-circle" size={24} color={t.warning} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.statusTitle}>Pending Guardian Verification</Text>
+              <Text style={styles.statusTitle}>{tr("guardian.pendingTitle")}</Text>
               <Text style={styles.statusDesc}>
-                Account operating in local-first mode. Data is stored on your device and will sync after guardian approval.
+                {tr("guardian.pendingDesc")}
               </Text>
             </View>
           </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Guardian Contact Email</Text>
+          <Text style={styles.sectionTitle}>{tr("guardian.emailSection")}</Text>
           <View style={styles.inputCard}>
             <TextInput
               style={styles.input}
               value={email}
               onChangeText={setEmail}
-              placeholder="parent@example.com"
+              placeholder={tr("guardian.emailPlaceholder")}
               placeholderTextColor={t.textMuted}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -90,7 +92,7 @@ export default function GuardianScreen() {
               onPress={resendNotice}
               disabled={sending}
             >
-              <Text style={styles.resendText}>{auth.isSignedIn ? "Send request" : "Save"}</Text>
+              <Text style={styles.resendText}>{auth.isSignedIn ? tr("guardian.sendRequest") : tr("common:save")}</Text>
             </Pressable>
           </View>
         </View>
