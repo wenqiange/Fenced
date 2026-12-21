@@ -9,6 +9,27 @@
   "studyingNow": "{{count}} estudiant ara",
   "quietRoom": "La sala està en calma",
   "focusedTotal": "{{amount}} de concentració",
+  "officialBadge": "Oficial 24/7",
+  "moreSubjects": "+{{count}} més",
+  "explainerTitle": "Estudi acompanyat en silenci",
+  "explainerSub": "Concentra't al costat dels teus companys en silenci total. Sense vídeo, sense xat ni distraccions: només presència compartida.",
+  "joinedTitle": "T'has unit a la sala!",
+  "joinedBody": "Ara formes part de {{name}}.",
+  "invalidCodeTitle": "Codi no vàlid",
+  "invalidCodeBody": "No s'ha trobat cap sala d'estudi amb aquest codi d'invitació.",
+  "joinModal": {
+    "title": "Unir-se a una sala",
+    "subtitle": "Introdueix el codi d'invitació de 6 caràcters compartit pel teu professor o company.",
+    "placeholder": "p. ex. TIMBER-842",
+    "submit": "Unir-se"
+  },
+  "createModal": {
+    "title": "Crear sala d'estudi",
+    "subtitle": "Crea una sala silenciosa per al teu grup d'estudi o classe.",
+    "namePlaceholder": "Nom de la sala (p. ex. Finals de Biologia)",
+    "descPlaceholder": "Descripció o assignatura (opcional)",
+    "submit": "Crear"
+  },
   "empty": {
     "title": "Encara no ets a cap sala d'estudi",
     "demoOnlyBody": "La sala de sota fa servir dades de demostració per mostrar com funcionen les sales en silenci, no són companys reals. Crea una sala per al teu grup o toca la icona de clau a dalt per unir-te amb un codi.",

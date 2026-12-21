@@ -99,5 +99,111 @@
     "parseHint": "Paste into Tasks to parse locally (or Ask AI there). Not auto-created.",
     "placeholder": "Ask for a plan…",
     "signInPlaceholder": "Sign in to chat"
+  },
+  "sync": {
+    "header": "Calendar sync",
+    "title": "Connect Google Calendar",
+    "subtitle": "Import your existing events so Fenced can plan around them, and push your planned blocks back so the rest of your week sees them too.",
+    "signInNotice": "Sign in to link a calendar — connections are stored on your account, not on this device.",
+    "loadError": "Could not load connections",
+    "ageBlocked": "Linking an outside calendar is not available on this account. Fenced keeps younger accounts' schedules on Fenced only. You can still export an .ics file from Export calendar.",
+    "notConfigured": "Google Calendar is not configured on this server yet. Ask an admin to set GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET and CALENDAR_TOKEN_KEY.",
+    "neverSynced": "Never synced",
+    "lastSynced": "Last synced {{time}}",
+    "primaryCalendar": "Primary calendar",
+    "primarySuffix": " (primary)",
+    "directionLabel": "Direction",
+    "directions": {
+      "both": {
+        "label": "Two-way",
+        "detail": "Google events appear in Fenced, and Fenced blocks appear in Google"
+      },
+      "pull": {
+        "label": "Import only",
+        "detail": "Read Google events into Fenced; never write back"
+      },
+      "push": {
+        "label": "Export only",
+        "detail": "Send Fenced blocks to Google; ignore Google's own events"
+      }
+    },
+    "syncNow": "Sync now",
+    "calendarBtn": "Calendar",
+    "disconnectBtn": "Disconnect",
+    "connectAnother": "Connect another account",
+    "connectCta": "Connect Google Calendar",
+    "footnote": "Fenced asks only for calendar access. Tokens are encrypted on the server and you can revoke them here or from your Google account at any time.",
+    "alerts": {
+      "notConnectedTitle": "Not connected",
+      "notConnectedDenied": "You cancelled the Google sign-in.",
+      "couldNotConnectTitle": "Could not connect",
+      "googleRejected": "Google rejected the authorization.",
+      "syncWithErrorsTitle": "Sync finished with errors",
+      "syncCompleteTitle": "Sync complete",
+      "upToDate": "Everything was already up to date.",
+      "changesApplied_one": "{{count}} change applied.",
+      "changesApplied_other": "{{count}} changes applied.",
+      "syncFailedTitle": "Sync failed",
+      "couldNotUpdateTitle": "Could not update",
+      "couldNotListTitle": "Could not list calendars",
+      "couldNotSwitchTitle": "Could not switch calendar",
+      "disconnectTitle": "Disconnect Google Calendar?",
+      "disconnectBody": "Events imported from Google will be removed from Fenced. Your own Fenced blocks stay, but they will no longer sync.",
+      "couldNotDisconnectTitle": "Could not disconnect"
+    }
+  },
+  "export": {
+    "header": "Export calendar",
+    "title": "Take Fenced with you",
+    "subtitle": "Subscribe from any calendar app for a link that stays up to date, or export a one-off .ics file to import somewhere by hand.",
+    "signInNotice": "Sign in to publish a calendar feed — it is served from your account.",
+    "loadError": "Could not load your feed",
+    "subscribableSection": "Subscribable link",
+    "feedNotAllowed": "A shareable calendar link is not available on this account — it would let anyone holding the link read your whole week. The one-off .ics export below still works.",
+    "noFeedBody": "No feed yet. Turning it on creates a private link that Google, Outlook and Apple Calendar can subscribe to.",
+    "createLinkCta": "Create feed link",
+    "privateFeedUrl": "Private feed URL",
+    "hide": "Hide",
+    "reveal": "Reveal",
+    "notFetchedYet": "Not fetched yet",
+    "fetched_one": "Fetched {{count}} time",
+    "fetched_other": "Fetched {{count}} times",
+    "lastFetched": " · last {{date}}",
+    "copyLink": "Copy link",
+    "includesSection": "What the feed includes",
+    "options": {
+      "includeEvents": {
+        "label": "Calendar events",
+        "detail": "Planned blocks and anything you added to the Fenced calendar"
+      },
+      "includeFencedHours": {
+        "label": "Scheduled blocks",
+        "detail": "Your recurring blocking windows, as repeating events"
+      },
+      "includeTaskDueDates": {
+        "label": "Task due dates",
+        "detail": "All-day markers for open tasks; they will not mark you busy"
+      }
+    },
+    "newLink": "New link",
+    "turnOff": "Turn off",
+    "oneOffSection": "One-off file",
+    "oneOffBody": "An .ics snapshot of the next year. Good for a single import; it will not update afterwards.",
+    "exportIcsCta": "Export .ics file",
+    "footnote": "The feed link is the only credential — anyone holding it can read the calendar it publishes. Rotate it if you ever share it by mistake.",
+    "shareDialogTitle": "Export Fenced calendar",
+    "alerts": {
+      "linkCopiedTitle": "Link copied",
+      "linkCopiedBody": "Paste it into Google Calendar, Outlook or Apple Calendar as a subscribed calendar. Treat it like a password — anyone with the link can read your calendar.",
+      "rotateTitle": "Generate a new link?",
+      "rotateBody": "The current link stops working immediately. Any calendar already subscribed will need the new one.",
+      "rotateAction": "Rotate",
+      "disableTitle": "Turn off the feed?",
+      "disableBody": "The link is deleted and every subscribed calendar stops updating.",
+      "cantOpenTitle": "Nothing can open this link",
+      "cantOpenBody": "Copy the link instead and add it as a subscribed calendar manually.",
+      "sharingUnavailableTitle": "Sharing unavailable",
+      "sharingUnavailableBody": "The file was saved to {{uri}}, but this device has no share sheet."
+    }
   }
 }

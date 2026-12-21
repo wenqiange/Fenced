@@ -8,6 +8,7 @@ import { radii } from "@fenced/ui";
 import { Badge, Button, FenceCard, IconButton, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useProgress } from "../../src/hooks/use-progress";
+import { useTranslation } from "../../src/lib/i18n";
 import { uuidv4 } from "../../src/lib/ids";
 import {
   clearFamilyPact,
@@ -18,7 +19,11 @@ import {
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
-function freshPact(guardianEmail: string, studentName: string): FamilyPact {
+function freshPact(
+  guardianEmail: string,
+  studentName: string,
+  descriptions: { focus: string; passes: string },
+): FamilyPact {
   const now = new Date().toISOString();
   return {
     id: uuidv4(),
@@ -29,14 +34,14 @@ function freshPact(guardianEmail: string, studentName: string): FamilyPact {
       {
         id: uuidv4(),
         type: "daily_focus_target",
-        description: "Focus together on school days",
+        description: descriptions.focus,
         targetValue: 60,
         allowedTokens: [],
       },
       {
         id: uuidv4(),
         type: "emergency_passes",
-        description: "Emergency passes allowed per week",
+        description: descriptions.passes,
         targetValue: 3,
         allowedTokens: [],
       },
@@ -51,12 +56,13 @@ function freshPact(guardianEmail: string, studentName: string): FamilyPact {
 
 export default function FamilyPactScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "common"]);
   const s = useThemedStyles(createStyles);
   const pact = useAppSelector((st) => st.familyPact);
   const { onboarding } = useOnboarding();
   const progress = useProgress();
   const [guardianEmail, setGuardianEmail] = useState(pact?.guardianEmail ?? onboarding.guardianEmail ?? "");
-  const [studentName, setStudentName] = useState(pact?.studentDisplayName ?? onboarding.displayName ?? "Student");
+  const [studentName, setStudentName] = useState(pact?.studentDisplayName ?? onboarding.displayName ?? tr("common:student"));
 
   const compliance = useMemo(() => {
     if (!pact) return null;
@@ -69,55 +75,63 @@ export default function FamilyPactScreen() {
   const bothSigned = Boolean(pact?.guardianSignedAt && pact?.studentSignedAt);
   const dailyRule = pact?.rules.find((r) => r.type === "daily_focus_target");
   const passRule = pact?.rules.find((r) => r.type === "emergency_passes");
+  const weeklyTarget = (dailyRule?.targetValue ?? 60) * 5;
 
   return (
     <SafeAreaView style={s.container}>
       <View style={s.header}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label={tr("common:back")} onPress={() => router.back()} />
         <Txt variant="title2" accessibilityRole="header">
-          Family Pact
+          {tr("familyPact.title")}
         </Txt>
       </View>
 
       <ScrollView contentContainerStyle={s.scroll}>
         <Txt variant="callout" tone="muted" style={{ marginBottom: 16 }}>
-          A mutual commitment, not a one-way rule. Both sides sign the same promise — no one is watched without being seen too.
+          {tr("familyPact.intro")}
         </Txt>
 
         {!pact ? (
           <FenceCard>
             <Txt variant="headline" style={{ marginBottom: 10 }}>
-              Start a pact
+              {tr("familyPact.startTitle")}
             </Txt>
             <Txt variant="caption" tone="muted" style={{ marginBottom: 4 }}>
-              Student name
+              {tr("familyPact.studentNameLabel")}
             </Txt>
             <TextInput
               value={studentName}
               onChangeText={setStudentName}
-              placeholder="Student name"
+              placeholder={tr("familyPact.studentNameLabel")}
               placeholderTextColor={t.textMuted}
               style={s.input}
-              accessibilityLabel="Student name"
+              accessibilityLabel={tr("familyPact.studentNameLabel")}
             />
             <Txt variant="caption" tone="muted" style={{ marginTop: 12, marginBottom: 4 }}>
-              Guardian email
+              {tr("familyPact.guardianEmailLabel")}
             </Txt>
             <TextInput
               value={guardianEmail}
               onChangeText={setGuardianEmail}
-              placeholder="guardian@example.com"
+              placeholder={tr("familyPact.guardianEmailPlaceholder")}
               placeholderTextColor={t.textMuted}
               autoCapitalize="none"
               keyboardType="email-address"
               style={s.input}
-              accessibilityLabel="Guardian email"
+              accessibilityLabel={tr("familyPact.guardianEmailLabel")}
             />
             <Button
-              label="Create the pact"
+              label={tr("familyPact.createCta")}
               icon="people-outline"
               disabled={!guardianEmail.trim() || !studentName.trim()}
-              onPress={() => setFamilyPact(freshPact(guardianEmail.trim(), studentName.trim()))}
+              onPress={() =>
+                setFamilyPact(
+                  freshPact(guardianEmail.trim(), studentName.trim(), {
+                    focus: tr("familyPact.ruleFocusDesc"),
+                    passes: tr("familyPact.rulePassesDesc"),
+                  }),
+                )
+              }
               style={{ marginTop: 16 }}
             />
           </FenceCard>
@@ -125,14 +139,14 @@ export default function FamilyPactScreen() {
           <>
             <FenceCard style={{ marginBottom: 16 }}>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <Txt variant="headline">{pact.studentDisplayName}'s pact</Txt>
+                <Txt variant="headline">{tr("familyPact.pactTitle", { name: pact.studentDisplayName })}</Txt>
                 <Badge
-                  label={bothSigned ? "Active" : "Awaiting signatures"}
+                  label={tr(bothSigned ? "familyPact.activeBadge" : "familyPact.awaitingBadge")}
                   tone={bothSigned ? "success" : "neutral"}
                 />
               </View>
               <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
-                With {pact.guardianEmail}
+                {tr("familyPact.withGuardian", { email: pact.guardianEmail })}
               </Txt>
 
               <View style={{ marginTop: 16, gap: 10 }}>
@@ -140,7 +154,7 @@ export default function FamilyPactScreen() {
                   <View style={s.ruleRow}>
                     <Ionicons name="time-outline" size={18} color={t.accent} />
                     <Txt variant="callout" style={{ flex: 1 }}>
-                      Focus {dailyRule.targetValue} min/day on school days
+                      {tr("familyPact.ruleFocus", { minutes: dailyRule.targetValue })}
                     </Txt>
                   </View>
                 )}
@@ -148,7 +162,7 @@ export default function FamilyPactScreen() {
                   <View style={s.ruleRow}>
                     <Ionicons name="flash-outline" size={18} color={t.accent} />
                     <Txt variant="callout" style={{ flex: 1 }}>
-                      Up to {passRule.targetValue} emergency passes/week
+                      {tr("familyPact.rulePasses", { count: passRule.targetValue })}
                     </Txt>
                   </View>
                 )}
@@ -158,39 +172,46 @@ export default function FamilyPactScreen() {
                 <View style={{ marginTop: 16 }}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 6 }}>
                     <Txt variant="caption" tone="muted">
-                      This week
+                      {tr("familyPact.thisWeek")}
                     </Txt>
                     <Txt variant="caption" tone="muted" numeric>
-                      {compliance.summary}
+                      {tr(compliance.targetMet ? "familyPact.goalAchieved" : "familyPact.inProgress", {
+                        done: progress.weekFocusMinutes,
+                        target: weeklyTarget,
+                      })}
                     </Txt>
                   </View>
-                  <ProgressBar value={Math.min(1, progress.weekFocusMinutes / Math.max(1, (dailyRule?.targetValue ?? 60) * 5))} />
+                  <ProgressBar value={Math.min(1, progress.weekFocusMinutes / Math.max(1, weeklyTarget))} />
                 </View>
               )}
 
               <View style={{ marginTop: 18, gap: 10 }}>
                 <SignRow
-                  label="Student signature"
+                  label={tr("familyPact.studentSignature")}
+                  signedLabel={tr("familyPact.signed")}
+                  signActionLabel={tr("familyPact.signAction")}
                   signedAt={pact.studentSignedAt}
                   onSign={signFamilyPactAsStudent}
                 />
                 <SignRow
-                  label="Guardian signature"
+                  label={tr("familyPact.guardianSignature")}
+                  signedLabel={tr("familyPact.signed")}
+                  signActionLabel={tr("familyPact.signAction")}
                   signedAt={pact.guardianSignedAt}
                   onSign={signFamilyPactAsGuardian}
                 />
               </View>
             </FenceCard>
 
-            <SectionHeader title="What this pact never does" />
+            <SectionHeader title={tr("familyPact.neverSection")} />
             <FenceCard style={{ marginBottom: 16 }}>
-              <PactPromise text="Never shows the guardian which apps the student opened" />
-              <PactPromise text="Never shows the student's private task titles" />
-              <PactPromise text="Never frames a missed target as a broken streak" />
+              <PactPromise text={tr("familyPact.neverApps")} />
+              <PactPromise text={tr("familyPact.neverTasks")} />
+              <PactPromise text={tr("familyPact.neverStreak")} />
             </FenceCard>
 
             <Button
-              label="End this pact"
+              label={tr("familyPact.endPact")}
               kind="ghost"
               icon="close-circle-outline"
               onPress={() => clearFamilyPact()}
@@ -202,7 +223,19 @@ export default function FamilyPactScreen() {
   );
 }
 
-function SignRow({ label, signedAt, onSign }: { label: string; signedAt: string | null; onSign: () => void }) {
+function SignRow({
+  label,
+  signedLabel,
+  signActionLabel,
+  signedAt,
+  onSign,
+}: {
+  label: string;
+  signedLabel: string;
+  signActionLabel: string;
+  signedAt: string | null;
+  onSign: () => void;
+}) {
   const t = useThemeColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -212,10 +245,10 @@ function SignRow({ label, signedAt, onSign }: { label: string; signedAt: string 
       </Txt>
       {signedAt ? (
         <Txt variant="caption" tone="muted" numeric>
-          Signed
+          {signedLabel}
         </Txt>
       ) : (
-        <Button label="Sign" kind="secondary" onPress={onSign} />
+        <Button label={signActionLabel} kind="secondary" onPress={onSign} />
       )}
     </View>
   );

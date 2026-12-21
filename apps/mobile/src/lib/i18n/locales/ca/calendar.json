@@ -99,5 +99,111 @@
     "parseHint": "Enganxa-ho a Tasques per analitzar-ho en local (o consultar la IA allà). No es crea automàticament.",
     "placeholder": "Demana un pla…",
     "signInPlaceholder": "Inicia sessió per xatejar"
+  },
+  "sync": {
+    "header": "Sincronització del calendari",
+    "title": "Connectar Google Calendar",
+    "subtitle": "Importa els teus esdeveniments perquè Fenced planifiqui al seu voltant i envia els teus blocs de tornada per veure'ls a la teva setmana.",
+    "signInNotice": "Inicia sessió per vincular un calendari: les connexions es desen al teu compte, no en aquest dispositiu.",
+    "loadError": "No s'han pogut carregar les connexions",
+    "ageBlocked": "Vincular un calendari extern no està disponible en aquest compte. Fenced manté els horaris dels comptes de menors només dins de Fenced. Pots exportar un fitxer .ics a Exportar calendari.",
+    "notConfigured": "Google Calendar encara no està configurat en aquest servidor. Demana a un administrador que configuri GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET i CALENDAR_TOKEN_KEY.",
+    "neverSynced": "Mai sincronitzat",
+    "lastSynced": "Última sincronització: {{time}}",
+    "primaryCalendar": "Calendari principal",
+    "primarySuffix": " (principal)",
+    "directionLabel": "Direcció",
+    "directions": {
+      "both": {
+        "label": "Bidireccional",
+        "detail": "Els esdeveniments de Google apareixen a Fenced i els blocs de Fenced a Google"
+      },
+      "pull": {
+        "label": "Només importar",
+        "detail": "Llegeix esdeveniments de Google a Fenced sense escriure canvis"
+      },
+      "push": {
+        "label": "Només exportar",
+        "detail": "Envia blocs de Fenced a Google i ignora els esdeveniments de Google"
+      }
+    },
+    "syncNow": "Sincronitzar",
+    "calendarBtn": "Calendari",
+    "disconnectBtn": "Desconnectar",
+    "connectAnother": "Connectar un altre compte",
+    "connectCta": "Connectar Google Calendar",
+    "footnote": "Fenced només demana accés al calendari. Els tokens es desen xifrats al servidor i pots revocar-los aquí o des del teu compte de Google en qualsevol moment.",
+    "alerts": {
+      "notConnectedTitle": "No connectat",
+      "notConnectedDenied": "Has cancel·lat l'inici de sessió amb Google.",
+      "couldNotConnectTitle": "No s'ha pogut connectar",
+      "googleRejected": "Google ha rebutjat l'autorització.",
+      "syncWithErrorsTitle": "Sincronització amb errors",
+      "syncCompleteTitle": "Sincronització completada",
+      "upToDate": "Tot ja estava al dia.",
+      "changesApplied_one": "{{count}} canvi aplicat.",
+      "changesApplied_other": "{{count}} canvis aplicats.",
+      "syncFailedTitle": "Error en sincronitzar",
+      "couldNotUpdateTitle": "No s'ha pogut actualitzar",
+      "couldNotListTitle": "No s'han pogut llistar els calendaris",
+      "couldNotSwitchTitle": "No s'ha pogut canviar de calendari",
+      "disconnectTitle": "Vols desconnectar Google Calendar?",
+      "disconnectBody": "Els esdeveniments importats de Google s'eliminaran de Fenced. Els teus blocs de Fenced es conserven, però deixaran de sincronitzar-se.",
+      "couldNotDisconnectTitle": "No s'ha pogut desconnectar"
+    }
+  },
+  "export": {
+    "header": "Exportar calendari",
+    "title": "Emporta't Fenced amb tu",
+    "subtitle": "Subscriu-te des de qualsevol app de calendari amb un enllaç que s'actualitza sol, o exporta un fitxer .ics puntual per importar-lo manualment.",
+    "signInNotice": "Inicia sessió per publicar una subscripció de calendari: se serveix des del teu compte.",
+    "loadError": "No s'ha pogut carregar l'enllaç",
+    "subscribableSection": "Enllaç de subscripció",
+    "feedNotAllowed": "Els enllaços compartibles de calendari no estan disponibles en aquest compte perquè qualsevol amb l'enllaç podria llegir la teva setmana. L'exportació .ics puntual de sota continua funcionant.",
+    "noFeedBody": "Encara no tens cap enllaç. En activar-lo es crea una URL privada a la qual Google, Outlook i Apple Calendar es poden subscriure.",
+    "createLinkCta": "Crear enllaç de subscripció",
+    "privateFeedUrl": "URL privada del calendari",
+    "hide": "Amagar",
+    "reveal": "Mostrar",
+    "notFetchedYet": "Encara sense consultes",
+    "fetched_one": "Consultat {{count}} vegada",
+    "fetched_other": "Consultat {{count}} vegades",
+    "lastFetched": " · última: {{date}}",
+    "copyLink": "Copiar enllaç",
+    "includesSection": "Què inclou l'enllaç",
+    "options": {
+      "includeEvents": {
+        "label": "Esdeveniments del calendari",
+        "detail": "Blocs planificats i tot el que hagis afegit al calendari de Fenced"
+      },
+      "includeFencedHours": {
+        "label": "Horaris bloquejats",
+        "detail": "Les teves franges recurrents de bloqueig com a esdeveniments repetits"
+      },
+      "includeTaskDueDates": {
+        "label": "Dates de tasques",
+        "detail": "Marcadors de tot el dia per a tasques obertes; no et marcaran com a ocupat"
+      }
+    },
+    "newLink": "Enllaç nou",
+    "turnOff": "Desactivar",
+    "oneOffSection": "Fitxer puntual",
+    "oneOffBody": "Una còpia .ics de l'any vinent. Útil per a una importació puntual; no s'actualitzarà després.",
+    "exportIcsCta": "Exportar fitxer .ics",
+    "footnote": "L'enllaç és l'única credencial: qualsevol que el tingui pot llegir el calendari que publica. Rota'l si mai el comparteixes per error.",
+    "shareDialogTitle": "Exportar calendari de Fenced",
+    "alerts": {
+      "linkCopiedTitle": "Enllaç copiat",
+      "linkCopiedBody": "Enganxa'l a Google Calendar, Outlook o Apple Calendar com a calendari subscrit. Tracta'l com una contrasenya: qui tingui l'enllaç podrà llegir el teu calendari.",
+      "rotateTitle": "Vols generar un enllaç nou?",
+      "rotateBody": "L'enllaç actual deixarà de funcionar immediatament. Qualsevol calendari subscrit necessitarà el nou.",
+      "rotateAction": "Renovar",
+      "disableTitle": "Vols desactivar la subscripció?",
+      "disableBody": "L'enllaç s'elimina i tots els calendaris subscrits deixen d'actualitzar-se.",
+      "cantOpenTitle": "Cap app pot obrir aquest enllaç",
+      "cantOpenBody": "Copia l'enllaç i afegeix-lo manualment com a calendari subscrit.",
+      "sharingUnavailableTitle": "Compartir no disponible",
+      "sharingUnavailableBody": "El fitxer s'ha desat a {{uri}}, però aquest dispositiu no té menú per compartir."
+    }
   }
 }

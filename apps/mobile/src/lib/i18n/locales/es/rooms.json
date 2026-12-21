@@ -9,6 +9,27 @@
   "studyingNow": "{{count}} estudiando ahora",
   "quietRoom": "La sala está en calma",
   "focusedTotal": "{{amount}} de foco",
+  "officialBadge": "Oficial 24/7",
+  "moreSubjects": "+{{count}} más",
+  "explainerTitle": "Estudio acompañado en silencio",
+  "explainerSub": "Concéntrate junto a tus compañeros en completo silencio. Sin vídeo, sin chat ni distracciones: solo presencia compartida.",
+  "joinedTitle": "¡Te has unido a la sala!",
+  "joinedBody": "Ahora formas parte de {{name}}.",
+  "invalidCodeTitle": "Código no válido",
+  "invalidCodeBody": "No se ha encontrado ninguna sala con este código de invitación.",
+  "joinModal": {
+    "title": "Unirse a una sala",
+    "subtitle": "Introduce el código de invitación de 6 caracteres compartido por tu profesor o compañero.",
+    "placeholder": "ej. TIMBER-842",
+    "submit": "Unirse"
+  },
+  "createModal": {
+    "title": "Crear sala de estudio",
+    "subtitle": "Crea una sala silenciosa para tu grupo de estudio o clase.",
+    "namePlaceholder": "Nombre de la sala (ej. Finales de Biología)",
+    "descPlaceholder": "Descripción o asignatura (opcional)",
+    "submit": "Crear"
+  },
   "empty": {
     "title": "Aún no estás en ninguna sala de estudio",
     "demoOnlyBody": "La sala de abajo usa datos de demostración para enseñar cómo funcionan las salas en silencio, no son compañeros reales. Crea una sala para tu grupo o toca el icono de llave arriba para unirte con un código.",

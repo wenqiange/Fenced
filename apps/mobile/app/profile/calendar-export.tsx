@@ -18,6 +18,7 @@ import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import { useApi } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
+import { useTranslation } from "../../src/lib/i18n";
 import { formatDate } from "../../src/lib/i18n/format";
 import {
   useThemeColors,
@@ -40,22 +41,10 @@ type FeedOptionKey =
   | "includeFencedHours"
   | "includeTaskDueDates";
 
-const FEED_OPTIONS: { key: FeedOptionKey; label: string; detail: string }[] = [
-  {
-    key: "includeEvents",
-    label: "Calendar events",
-    detail: "Planned blocks and anything you added to the Fenced calendar",
-  },
-  {
-    key: "includeFencedHours",
-    label: "Fenced Hours",
-    detail: "Your recurring blocking windows, as repeating events",
-  },
-  {
-    key: "includeTaskDueDates",
-    label: "Task due dates",
-    detail: "All-day markers for open tasks; they will not mark you busy",
-  },
+const FEED_OPTION_KEYS: FeedOptionKey[] = [
+  "includeEvents",
+  "includeFencedHours",
+  "includeTaskDueDates",
 ];
 
 /** Google Calendar's "add by URL" entry point. */
@@ -65,6 +54,7 @@ function googleSubscribeUrl(feedUrl: string): string {
 
 export default function CalendarExportScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["calendar", "common"]);
   const styles = useThemedStyles(createStyles);
   const api = useApi();
   const auth = useAuth();
@@ -83,11 +73,11 @@ export default function CalendarExportScreen() {
       setFeedAllowed(result.feedAllowed);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load your feed");
+      setError(err instanceof Error ? err.message : tr("export.loadError"));
     } finally {
       setLoading(false);
     }
-  }, [api]);
+  }, [api, tr]);
 
   useEffect(() => {
     if (!auth.isSignedIn) {
@@ -102,7 +92,7 @@ export default function CalendarExportScreen() {
     try {
       await action();
     } catch (err) {
-      Alert.alert("Something went wrong", err instanceof Error ? err.message : "Unknown error");
+      Alert.alert(tr("common:somethingWrong"), err instanceof Error ? err.message : tr("common:unknownError"));
     } finally {
       setBusy(null);
     }
@@ -124,19 +114,19 @@ export default function CalendarExportScreen() {
       if (!feed) return;
       await Clipboard.setStringAsync(feed.httpsUrl);
       Alert.alert(
-        "Link copied",
-        "Paste it into Google Calendar, Outlook or Apple Calendar as a subscribed calendar. Treat it like a password — anyone with the link can read your calendar."
+        tr("export.alerts.linkCopiedTitle"),
+        tr("export.alerts.linkCopiedBody")
       );
     });
 
   const rotate = () => {
     Alert.alert(
-      "Generate a new link?",
-      "The current link stops working immediately. Any calendar already subscribed will need the new one.",
+      tr("export.alerts.rotateTitle"),
+      tr("export.alerts.rotateBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: tr("common:cancel"), style: "cancel" },
         {
-          text: "Rotate",
+          text: tr("export.alerts.rotateAction"),
           style: "destructive",
           onPress: () =>
             void run("rotate", async () => {
@@ -150,12 +140,12 @@ export default function CalendarExportScreen() {
 
   const disable = () => {
     Alert.alert(
-      "Turn off the feed?",
-      "The link is deleted and every subscribed calendar stops updating.",
+      tr("export.alerts.disableTitle"),
+      tr("export.alerts.disableBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: tr("common:cancel"), style: "cancel" },
         {
-          text: "Turn off",
+          text: tr("export.turnOff"),
           style: "destructive",
           onPress: () =>
             void run("disable", async () => {
@@ -173,8 +163,8 @@ export default function CalendarExportScreen() {
       const supported = await Linking.canOpenURL(url);
       if (!supported) {
         Alert.alert(
-          "Nothing can open this link",
-          "Copy the link instead and add it as a subscribed calendar manually."
+          tr("export.alerts.cantOpenTitle"),
+          tr("export.alerts.cantOpenBody")
         );
         return;
       }
@@ -194,8 +184,8 @@ export default function CalendarExportScreen() {
 
       if (!(await Sharing.isAvailableAsync())) {
         Alert.alert(
-          "Sharing unavailable",
-          `The file was saved to ${file.uri}, but this device has no share sheet.`
+          tr("export.alerts.sharingUnavailableTitle"),
+          tr("export.alerts.sharingUnavailableBody", { uri: file.uri })
         );
         return;
       }
@@ -203,17 +193,17 @@ export default function CalendarExportScreen() {
       await Sharing.shareAsync(file.uri, {
         mimeType: "text/calendar",
         UTI: "com.apple.ical.ics",
-        dialogTitle: "Export Fenced calendar",
+        dialogTitle: tr("export.shareDialogTitle"),
       });
     });
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Export calendar</Text>
+        <Text style={styles.headerTitle}>{tr("export.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -221,10 +211,9 @@ export default function CalendarExportScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="share-outline" size={32} color={t.accent} />
           </View>
-          <Text style={styles.title}>Take Fenced with you</Text>
+          <Text style={styles.title}>{tr("export.title")}</Text>
           <Text style={styles.subTitle}>
-            Subscribe from any calendar app for a link that stays up to date, or
-            export a one-off .ics file to import somewhere by hand.
+            {tr("export.subtitle")}
           </Text>
         </View>
 
@@ -232,7 +221,7 @@ export default function CalendarExportScreen() {
           <View style={styles.notice}>
             <Ionicons name="person-circle-outline" size={20} color={t.textMuted} />
             <Text style={styles.noticeText}>
-              Sign in to publish a calendar feed — it is served from your account.
+              {tr("export.signInNotice")}
             </Text>
           </View>
         ) : loading ? (
@@ -244,22 +233,19 @@ export default function CalendarExportScreen() {
           </View>
         ) : (
           <>
-            <Text style={styles.sectionTitle}>Subscribable link</Text>
+            <Text style={styles.sectionTitle}>{tr("export.subscribableSection")}</Text>
 
             {!feedAllowed ? (
               <View style={styles.notice}>
                 <Ionicons name="shield-outline" size={20} color={t.accent} />
                 <Text style={styles.noticeText}>
-                  A shareable calendar link is not available on this account —
-                  it would let anyone holding the link read your whole week. The
-                  one-off .ics export below still works.
+                  {tr("export.feedNotAllowed")}
                 </Text>
               </View>
             ) : !feed ? (
               <View style={styles.emptyCard}>
                 <Text style={styles.emptyText}>
-                  No feed yet. Turning it on creates a private link that Google,
-                  Outlook and Apple Calendar can subscribe to.
+                  {tr("export.noFeedBody")}
                 </Text>
                 <Pressable
                   style={[styles.primaryBtn, busy !== null && styles.btnDisabled]}
@@ -271,7 +257,7 @@ export default function CalendarExportScreen() {
                   ) : (
                     <>
                       <Ionicons name="link-outline" size={18} color={t.onPrimary} />
-                      <Text style={styles.primaryBtnText}>Create feed link</Text>
+                      <Text style={styles.primaryBtnText}>{tr("export.createLinkCta")}</Text>
                     </>
                   )}
                 </Pressable>
@@ -281,10 +267,10 @@ export default function CalendarExportScreen() {
                 <View style={styles.urlCard}>
                   <View style={styles.urlHeader}>
                     <Ionicons name="lock-closed-outline" size={16} color={t.textMuted} />
-                    <Text style={styles.urlLabel}>Private feed URL</Text>
+                    <Text style={styles.urlLabel}>{tr("export.privateFeedUrl")}</Text>
                     <Pressable onPress={() => setRevealed((v) => !v)}>
                       <Text style={styles.revealText}>
-                        {revealed ? "Hide" : "Reveal"}
+                        {revealed ? tr("export.hide") : tr("export.reveal")}
                       </Text>
                     </Pressable>
                   </View>
@@ -295,10 +281,10 @@ export default function CalendarExportScreen() {
                   </Text>
                   <Text style={styles.urlMeta}>
                     {feed.accessCount === 0
-                      ? "Not fetched yet"
-                      : `Fetched ${feed.accessCount} time(s)`}
+                      ? tr("export.notFetchedYet")
+                      : tr("export.fetched", { count: feed.accessCount })}
                     {feed.lastAccessedAt
-                      ? ` · last ${formatDate(new Date(feed.lastAccessedAt), { year: "numeric", month: "numeric", day: "numeric" })}`
+                      ? tr("export.lastFetched", { date: formatDate(new Date(feed.lastAccessedAt), { year: "numeric", month: "numeric", day: "numeric" }) })
                       : ""}
                   </Text>
                 </View>
@@ -310,7 +296,7 @@ export default function CalendarExportScreen() {
                     onPress={() => void copyUrl()}
                   >
                     <Ionicons name="copy-outline" size={16} color={t.accent} />
-                    <Text style={styles.secondaryBtnText}>Copy link</Text>
+                    <Text style={styles.secondaryBtnText}>{tr("export.copyLink")}</Text>
                   </Pressable>
                   <Pressable
                     style={[styles.secondaryBtn, busy !== null && styles.btnDisabled]}
@@ -330,21 +316,21 @@ export default function CalendarExportScreen() {
                   </Pressable>
                 </View>
 
-                <Text style={styles.sectionTitle}>What the feed includes</Text>
+                <Text style={styles.sectionTitle}>{tr("export.includesSection")}</Text>
                 <View style={styles.list}>
-                  {FEED_OPTIONS.map((option, i) => (
+                  {FEED_OPTION_KEYS.map((optionKey, i) => (
                     <View
-                      key={option.key}
-                      style={[styles.row, i < FEED_OPTIONS.length - 1 && styles.rowBorder]}
+                      key={optionKey}
+                      style={[styles.row, i < FEED_OPTION_KEYS.length - 1 && styles.rowBorder]}
                     >
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.rowTitle}>{option.label}</Text>
-                        <Text style={styles.rowSub}>{option.detail}</Text>
+                        <Text style={styles.rowTitle}>{tr(`export.options.${optionKey}.label`)}</Text>
+                        <Text style={styles.rowSub}>{tr(`export.options.${optionKey}.detail`)}</Text>
                       </View>
                       <Switch
-                        value={feed[option.key]}
+                        value={feed[optionKey]}
                         disabled={busy !== null}
-                        onValueChange={(value) => void toggleOption(option.key, value)}
+                        onValueChange={(value) => void toggleOption(optionKey, value)}
                         trackColor={{ false: t.border, true: t.primary }}
                         thumbColor={t.onPrimary}
                       />
@@ -359,7 +345,7 @@ export default function CalendarExportScreen() {
                     onPress={rotate}
                   >
                     <Ionicons name="refresh-outline" size={16} color={t.accent} />
-                    <Text style={styles.secondaryBtnText}>New link</Text>
+                    <Text style={styles.secondaryBtnText}>{tr("export.newLink")}</Text>
                   </Pressable>
                   <Pressable
                     style={[styles.secondaryBtn, busy !== null && styles.btnDisabled]}
@@ -368,18 +354,17 @@ export default function CalendarExportScreen() {
                   >
                     <Ionicons name="close-circle-outline" size={16} color={t.error} />
                     <Text style={[styles.secondaryBtnText, { color: t.error }]}>
-                      Turn off
+                      {tr("export.turnOff")}
                     </Text>
                   </Pressable>
                 </View>
               </>
             )}
 
-            <Text style={styles.sectionTitle}>One-off file</Text>
+            <Text style={styles.sectionTitle}>{tr("export.oneOffSection")}</Text>
             <View style={styles.emptyCard}>
               <Text style={styles.emptyText}>
-                An .ics snapshot of the next year. Good for a single import;
-                it will not update afterwards.
+                {tr("export.oneOffBody")}
               </Text>
               <Pressable
                 style={[styles.primaryBtn, busy !== null && styles.btnDisabled]}
@@ -391,15 +376,14 @@ export default function CalendarExportScreen() {
                 ) : (
                   <>
                     <Ionicons name="download-outline" size={18} color={t.onPrimary} />
-                    <Text style={styles.primaryBtnText}>Export .ics file</Text>
+                    <Text style={styles.primaryBtnText}>{tr("export.exportIcsCta")}</Text>
                   </>
                 )}
               </Pressable>
             </View>
 
             <Text style={styles.footnote}>
-              The feed link is the only credential — anyone holding it can read
-              the calendar it publishes. Rotate it if you ever share it by mistake.
+              {tr("export.footnote")}
             </Text>
           </>
         )}

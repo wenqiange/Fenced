@@ -87,7 +87,7 @@ export default function CirclesScreen() {
       });
       setJoinModalVisible(false);
       setInviteCodeInput("");
-      Alert.alert("Joined Room!", `You have joined ${circle.name}.`);
+      Alert.alert(tr("joinedTitle"), tr("joinedBody", { name: circle.name }));
     } catch {
       // Local demo fallback
       const found = circles.find((c) => c.inviteCode.toUpperCase() === code);
@@ -96,7 +96,7 @@ export default function CirclesScreen() {
         setInviteCodeInput("");
         router.push(`/circle/${found.id}`);
       } else {
-        Alert.alert("Invalid Code", "No study room found matching this invite code.");
+        Alert.alert(tr("invalidCodeTitle"), tr("invalidCodeBody"));
       }
     } finally {
       setSubmitting(false);
@@ -172,7 +172,7 @@ export default function CirclesScreen() {
               )}
               {isGlobal && !circle.demo && (
                 <View style={[styles.badge, { backgroundColor: t.accentTint }]}>
-                  <Text style={[styles.badgeText, { color: t.accent }]}>Official 24/7</Text>
+                  <Text style={[styles.badgeText, { color: t.accent }]}>{tr("officialBadge")}</Text>
                 </View>
               )}
             </View>
@@ -220,7 +220,7 @@ export default function CirclesScreen() {
               </View>
             ))}
             {circle.focusingSubjects.length > 3 && (
-              <Text style={styles.moreSubjects}>+{circle.focusingSubjects.length - 3} more</Text>
+              <Text style={styles.moreSubjects}>{tr("moreSubjects", { count: circle.focusingSubjects.length - 3 })}</Text>
             )}
           </View>
         )}
@@ -270,9 +270,9 @@ export default function CirclesScreen() {
                 <Ionicons name="library" size={28} color={t.accent} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.explainerTitle}>Silent Body Doubling</Text>
+                <Text style={styles.explainerTitle}>{tr("explainerTitle")}</Text>
                 <Text style={styles.explainerSub}>
-                  Focus alongside classmates in complete silence. No video, no toxic chat, no harassment—just shared human presence.
+                  {tr("explainerSub")}
                 </Text>
               </View>
             </View>
@@ -322,15 +322,15 @@ export default function CirclesScreen() {
       <Modal visible={joinModalVisible} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
-            <Text style={styles.modalTitle}>Join Study Room</Text>
+            <Text style={styles.modalTitle}>{tr("joinModal.title")}</Text>
             <Text style={styles.modalSub}>
-              Enter the 6-character room invite code shared by your teacher or friend.
+              {tr("joinModal.subtitle")}
             </Text>
             <TextInput
               style={styles.modalInput}
               value={inviteCodeInput}
               onChangeText={setInviteCodeInput}
-              placeholder="e.g. TIMBER-842"
+              placeholder={tr("joinModal.placeholder")}
               placeholderTextColor={t.textMuted}
               autoCapitalize="characters"
               autoFocus
@@ -340,14 +340,14 @@ export default function CirclesScreen() {
                 style={styles.modalCancel}
                 onPress={() => setJoinModalVisible(false)}
               >
-                <Text style={{ color: t.textMuted, fontWeight: "600" }}>Cancel</Text>
+                <Text style={{ color: t.textMuted, fontWeight: "600" }}>{tr("common:cancel")}</Text>
               </Pressable>
               <Pressable
                 style={[styles.modalSubmit, (!inviteCodeInput.trim() || submitting) && { opacity: 0.5 }]}
                 disabled={!inviteCodeInput.trim() || submitting}
                 onPress={handleJoinCircle}
               >
-                <Text style={{ color: t.onPrimary, fontWeight: "700" }}>Join</Text>
+                <Text style={{ color: t.onPrimary, fontWeight: "700" }}>{tr("joinModal.submit")}</Text>
               </Pressable>
             </View>
           </View>
@@ -358,15 +358,15 @@ export default function CirclesScreen() {
       <Modal visible={createModalVisible} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
-            <Text style={styles.modalTitle}>Create Study Room</Text>
+            <Text style={styles.modalTitle}>{tr("createModal.title")}</Text>
             <Text style={styles.modalSub}>
-              Create a silent, focused room for your study group or class.
+              {tr("createModal.subtitle")}
             </Text>
             <TextInput
               style={styles.modalInput}
               value={newRoomName}
               onChangeText={setNewRoomName}
-              placeholder="Room Name (e.g. Biology Finals)"
+              placeholder={tr("createModal.namePlaceholder")}
               placeholderTextColor={t.textMuted}
               autoFocus
             />
@@ -374,7 +374,7 @@ export default function CirclesScreen() {
               style={[styles.modalInput, { marginTop: 10 }]}
               value={newRoomDesc}
               onChangeText={setNewRoomDesc}
-              placeholder="Description or subject (optional)"
+              placeholder={tr("createModal.descPlaceholder")}
               placeholderTextColor={t.textMuted}
             />
             <View style={styles.modalButtons}>
@@ -382,14 +382,14 @@ export default function CirclesScreen() {
                 style={styles.modalCancel}
                 onPress={() => setCreateModalVisible(false)}
               >
-                <Text style={{ color: t.textMuted, fontWeight: "600" }}>Cancel</Text>
+                <Text style={{ color: t.textMuted, fontWeight: "600" }}>{tr("common:cancel")}</Text>
               </Pressable>
               <Pressable
                 style={[styles.modalSubmit, (!newRoomName.trim() || submitting) && { opacity: 0.5 }]}
                 disabled={!newRoomName.trim() || submitting}
                 onPress={handleCreateCircle}
               >
-                <Text style={{ color: t.onPrimary, fontWeight: "700" }}>Create</Text>
+                <Text style={{ color: t.onPrimary, fontWeight: "700" }}>{tr("createModal.submit")}</Text>
               </Pressable>
             </View>
           </View>

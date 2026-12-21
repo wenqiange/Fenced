@@ -99,5 +99,111 @@
     "parseHint": "Pégalo en Tareas para analizarlo en local (o consultar a la IA allí). No se crea automáticamente.",
     "placeholder": "Pide un plan…",
     "signInPlaceholder": "Inicia sesión para chatear"
+  },
+  "sync": {
+    "header": "Sincronización de calendario",
+    "title": "Conectar Google Calendar",
+    "subtitle": "Importa tus eventos para que Fenced planifique alrededor de ellos y envía tus bloques de vuelta para verlos en tu semana.",
+    "signInNotice": "Inicia sesión para vincular un calendario: las conexiones se guardan en tu cuenta, no en este dispositivo.",
+    "loadError": "No se pudieron cargar las conexiones",
+    "ageBlocked": "Vincular un calendario externo no está disponible en esta cuenta. Fenced mantiene los horarios de cuentas de menores solo dentro de Fenced. Puedes exportar un archivo .ics en Exportar calendario.",
+    "notConfigured": "Google Calendar aún no está configurado en este servidor. Pide a un administrador que configure GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET y CALENDAR_TOKEN_KEY.",
+    "neverSynced": "Nunca sincronizado",
+    "lastSynced": "Última sincronización: {{time}}",
+    "primaryCalendar": "Calendario principal",
+    "primarySuffix": " (principal)",
+    "directionLabel": "Dirección",
+    "directions": {
+      "both": {
+        "label": "Bidireccional",
+        "detail": "Los eventos de Google aparecen en Fenced y los bloques de Fenced en Google"
+      },
+      "pull": {
+        "label": "Solo importar",
+        "detail": "Lee eventos de Google en Fenced sin escribir cambios"
+      },
+      "push": {
+        "label": "Solo exportar",
+        "detail": "Envía bloques de Fenced a Google e ignora los eventos de Google"
+      }
+    },
+    "syncNow": "Sincronizar",
+    "calendarBtn": "Calendario",
+    "disconnectBtn": "Desconectar",
+    "connectAnother": "Conectar otra cuenta",
+    "connectCta": "Conectar Google Calendar",
+    "footnote": "Fenced solo pide acceso al calendario. Los tokens se guardan cifrados en el servidor y puedes revocarlos aquí o desde tu cuenta de Google en cualquier momento.",
+    "alerts": {
+      "notConnectedTitle": "No conectado",
+      "notConnectedDenied": "Has cancelado el inicio de sesión con Google.",
+      "couldNotConnectTitle": "No se pudo conectar",
+      "googleRejected": "Google rechazó la autorización.",
+      "syncWithErrorsTitle": "Sincronización con errores",
+      "syncCompleteTitle": "Sincronización completada",
+      "upToDate": "Todo ya estaba al día.",
+      "changesApplied_one": "{{count}} cambio aplicado.",
+      "changesApplied_other": "{{count}} cambios aplicados.",
+      "syncFailedTitle": "Error al sincronizar",
+      "couldNotUpdateTitle": "No se pudo actualizar",
+      "couldNotListTitle": "No se pudieron listar los calendarios",
+      "couldNotSwitchTitle": "No se pudo cambiar de calendario",
+      "disconnectTitle": "¿Desconectar Google Calendar?",
+      "disconnectBody": "Los eventos importados de Google se quitarán de Fenced. Tus bloques de Fenced se conservan, pero dejarán de sincronizarse.",
+      "couldNotDisconnectTitle": "No se pudo desconectar"
+    }
+  },
+  "export": {
+    "header": "Exportar calendario",
+    "title": "Llévate Fenced contigo",
+    "subtitle": "Suscríbete desde cualquier app de calendario con un enlace que se actualiza solo, o exporta un archivo .ics puntual para importarlo a mano.",
+    "signInNotice": "Inicia sesión para publicar una suscripción de calendario: se sirve desde tu cuenta.",
+    "loadError": "No se pudo cargar tu enlace",
+    "subscribableSection": "Enlace de suscripción",
+    "feedNotAllowed": "Los enlaces compartibles de calendario no están disponibles en esta cuenta porque cualquiera con el enlace podría leer tu semana. La exportación .ics puntual de abajo sigue funcionando.",
+    "noFeedBody": "Aún no tienes enlace. Al activarlo se crea una URL privada a la que Google, Outlook y Apple Calendar pueden suscribirse.",
+    "createLinkCta": "Crear enlace de suscripción",
+    "privateFeedUrl": "URL privada del calendario",
+    "hide": "Ocultar",
+    "reveal": "Mostrar",
+    "notFetchedYet": "Aún sin consultas",
+    "fetched_one": "Consultado {{count}} vez",
+    "fetched_other": "Consultado {{count}} veces",
+    "lastFetched": " · última: {{date}}",
+    "copyLink": "Copiar enlace",
+    "includesSection": "Qué incluye el enlace",
+    "options": {
+      "includeEvents": {
+        "label": "Eventos del calendario",
+        "detail": "Bloques planificados y todo lo que hayas añadido al calendario de Fenced"
+      },
+      "includeFencedHours": {
+        "label": "Horarios bloqueados",
+        "detail": "Tus franjas recurrentes de bloqueo como eventos repetidos"
+      },
+      "includeTaskDueDates": {
+        "label": "Fechas de tareas",
+        "detail": "Marcadores de todo el día para tareas abiertas; no te marcarán como ocupado"
+      }
+    },
+    "newLink": "Nuevo enlace",
+    "turnOff": "Desactivar",
+    "oneOffSection": "Archivo puntual",
+    "oneOffBody": "Una copia .ics del próximo año. Útil para una importación puntual; no se actualizará después.",
+    "exportIcsCta": "Exportar archivo .ics",
+    "footnote": "El enlace es la única credencial: cualquiera que lo tenga puede leer el calendario que publica. Rótalo si alguna vez lo compartes por error.",
+    "shareDialogTitle": "Exportar calendario de Fenced",
+    "alerts": {
+      "linkCopiedTitle": "Enlace copiado",
+      "linkCopiedBody": "Pégalo en Google Calendar, Outlook o Apple Calendar como calendario suscrito. Trátalo como una contraseña: quien tenga el enlace podrá leer tu calendario.",
+      "rotateTitle": "¿Generar un enlace nuevo?",
+      "rotateBody": "El enlace actual dejará de funcionar de inmediato. Cualquier calendario suscrito necesitará el nuevo.",
+      "rotateAction": "Renovar",
+      "disableTitle": "¿Desactivar la suscripción?",
+      "disableBody": "El enlace se elimina y todos los calendarios suscritos dejan de actualizarse.",
+      "cantOpenTitle": "Ninguna app puede abrir este enlace",
+      "cantOpenBody": "Copia el enlace y añádelo a mano como calendario suscrito.",
+      "sharingUnavailableTitle": "Compartir no disponible",
+      "sharingUnavailableBody": "El archivo se guardó en {{uri}}, pero este dispositivo no tiene menú para compartir."
+    }
   }
 }

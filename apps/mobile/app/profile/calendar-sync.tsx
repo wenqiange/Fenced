@@ -17,6 +17,7 @@ import * as Linking from "expo-linking";
 import { useApi } from "../../src/lib/api";
 import { pullCalendarEvents } from "../../src/lib/sync/calendar";
 import { useAuth } from "../../src/lib/auth";
+import { useTranslation } from "../../src/lib/i18n";
 import { formatDateTime } from "../../src/lib/i18n/format";
 import {
   useThemeColors,
@@ -56,34 +57,19 @@ interface GoogleCalendar {
   primary: boolean;
 }
 
-const DIRECTIONS: { id: SyncDirection; label: string; detail: string }[] = [
-  {
-    id: "both",
-    label: "Two-way",
-    detail: "Google events appear in Fenced, and Fenced blocks appear in Google",
-  },
-  {
-    id: "pull",
-    label: "Import only",
-    detail: "Read Google events into Fenced; never write back",
-  },
-  {
-    id: "push",
-    label: "Export only",
-    detail: "Send Fenced blocks to Google; ignore Google's own events",
-  },
-];
-
-function formatSyncTime(value: Date | null): string {
-  if (!value) return "Never synced";
-  return `Last synced ${formatDateTime(value, { month: "short", day: "numeric" })}`;
-}
+const DIRECTION_IDS: SyncDirection[] = ["both", "pull", "push"];
 
 export default function CalendarSyncScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["calendar", "common"]);
   const styles = useThemedStyles(createStyles);
   const api = useApi();
   const auth = useAuth();
+
+  const formatSyncTime = (value: Date | null): string => {
+    if (!value) return tr("sync.neverSynced");
+    return tr("sync.lastSynced", { time: formatDateTime(value, { month: "short", day: "numeric" }) });
+  };
 
   const [status, setStatus] = useState<Status | null>(null);
   const [loading, setLoading] = useState(true);
@@ -102,11 +88,11 @@ export default function CalendarSyncScreen() {
       setStatus(next);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load connections");
+      setError(err instanceof Error ? err.message : tr("sync.loadError"));
     } finally {
       setLoading(false);
     }
-  }, [api]);
+  }, [api, tr]);
 
   useEffect(() => {
     if (!auth.isSignedIn) {
@@ -131,19 +117,19 @@ export default function CalendarSyncScreen() {
           await api.calendarSync.syncNow.mutate({});
           await pullCalendarEvents(api);
         } else if (outcome === "denied") {
-          Alert.alert("Not connected", "You cancelled the Google sign-in.");
+          Alert.alert(tr("sync.alerts.notConnectedTitle"), tr("sync.alerts.notConnectedDenied"));
         } else {
           Alert.alert(
-            "Could not connect",
-            String(params.message ?? "Google rejected the authorization.")
+            tr("sync.alerts.couldNotConnectTitle"),
+            String(params.message ?? tr("sync.alerts.googleRejected"))
           );
         }
       }
       await refresh();
     } catch (err) {
       Alert.alert(
-        "Could not connect",
-        err instanceof Error ? err.message : "Unknown error"
+        tr("sync.alerts.couldNotConnectTitle"),
+        err instanceof Error ? err.message : tr("common:unknownError")
       );
     } finally {
       setBusy(null);
@@ -159,20 +145,20 @@ export default function CalendarSyncScreen() {
       await pullCalendarEvents(api);
       const failed = results.find((r) => r.error);
       if (failed?.error) {
-        Alert.alert("Sync finished with errors", failed.error);
+        Alert.alert(tr("sync.alerts.syncWithErrorsTitle"), failed.error);
       } else {
         const total = results.reduce(
           (sum, r) => sum + r.pulled + r.pushed + r.deletedLocally + r.deletedRemotely,
           0
         );
         Alert.alert(
-          "Sync complete",
-          total === 0 ? "Everything was already up to date." : `${total} change(s) applied.`
+          tr("sync.alerts.syncCompleteTitle"),
+          total === 0 ? tr("sync.alerts.upToDate") : tr("sync.alerts.changesApplied", { count: total })
         );
       }
       await refresh();
     } catch (err) {
-      Alert.alert("Sync failed", err instanceof Error ? err.message : "Unknown error");
+      Alert.alert(tr("sync.alerts.syncFailedTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
     } finally {
       setBusy(null);
     }
@@ -184,7 +170,7 @@ export default function CalendarSyncScreen() {
       await api.calendarSync.setPreferences.mutate({ connectionId, syncEnabled });
       await refresh();
     } catch (err) {
-      Alert.alert("Could not update", err instanceof Error ? err.message : "Unknown error");
+      Alert.alert(tr("sync.alerts.couldNotUpdateTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
     } finally {
       setBusy(null);
     }
@@ -196,7 +182,7 @@ export default function CalendarSyncScreen() {
       await api.calendarSync.setPreferences.mutate({ connectionId, syncDirection });
       await refresh();
     } catch (err) {
-      Alert.alert("Could not update", err instanceof Error ? err.message : "Unknown error");
+      Alert.alert(tr("sync.alerts.couldNotUpdateTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
     } finally {
       setBusy(null);
     }
@@ -212,8 +198,8 @@ export default function CalendarSyncScreen() {
       setPickerFor(connectionId);
     } catch (err) {
       Alert.alert(
-        "Could not list calendars",
-        err instanceof Error ? err.message : "Unknown error"
+        tr("sync.alerts.couldNotListTitle"),
+        err instanceof Error ? err.message : tr("common:unknownError")
       );
     } finally {
       setBusy(null);
@@ -232,7 +218,7 @@ export default function CalendarSyncScreen() {
       setCalendars(null);
       await refresh();
     } catch (err) {
-      Alert.alert("Could not switch calendar", err instanceof Error ? err.message : "Unknown error");
+      Alert.alert(tr("sync.alerts.couldNotSwitchTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
     } finally {
       setBusy(null);
     }
@@ -240,12 +226,12 @@ export default function CalendarSyncScreen() {
 
   const disconnect = (connection: Connection) => {
     Alert.alert(
-      "Disconnect Google Calendar?",
-      "Events imported from Google will be removed from Fenced. Your own Fenced blocks stay, but they will no longer sync.",
+      tr("sync.alerts.disconnectTitle"),
+      tr("sync.alerts.disconnectBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: tr("common:cancel"), style: "cancel" },
         {
-          text: "Disconnect",
+          text: tr("sync.disconnectBtn"),
           style: "destructive",
           onPress: () => {
             void (async () => {
@@ -257,8 +243,8 @@ export default function CalendarSyncScreen() {
                 await refresh();
               } catch (err) {
                 Alert.alert(
-                  "Could not disconnect",
-                  err instanceof Error ? err.message : "Unknown error"
+                  tr("sync.alerts.couldNotDisconnectTitle"),
+                  err instanceof Error ? err.message : tr("common:unknownError")
                 );
               } finally {
                 setBusy(null);
@@ -273,10 +259,10 @@ export default function CalendarSyncScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Calendar sync</Text>
+        <Text style={styles.headerTitle}>{tr("sync.header")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -284,10 +270,9 @@ export default function CalendarSyncScreen() {
           <View style={styles.iconCircle}>
             <Ionicons name="sync" size={32} color={t.accent} />
           </View>
-          <Text style={styles.title}>Connect Google Calendar</Text>
+          <Text style={styles.title}>{tr("sync.title")}</Text>
           <Text style={styles.subTitle}>
-            Import your existing events so Fenced can plan around them, and push
-            your planned blocks back so the rest of your week sees them too.
+            {tr("sync.subtitle")}
           </Text>
         </View>
 
@@ -295,8 +280,7 @@ export default function CalendarSyncScreen() {
           <View style={styles.notice}>
             <Ionicons name="person-circle-outline" size={20} color={t.textMuted} />
             <Text style={styles.noticeText}>
-              Sign in to link a calendar — connections are stored on your account,
-              not on this device.
+              {tr("sync.signInNotice")}
             </Text>
           </View>
         ) : loading ? (
@@ -312,9 +296,7 @@ export default function CalendarSyncScreen() {
               <View style={styles.notice}>
                 <Ionicons name="shield-outline" size={20} color={t.accent} />
                 <Text style={styles.noticeText}>
-                  Linking an outside calendar is not available on this account.
-                  Fenced keeps younger accounts' schedules on Fenced only. You
-                  can still export an .ics file from Export calendar.
+                  {tr("sync.ageBlocked")}
                 </Text>
               </View>
             )}
@@ -323,9 +305,7 @@ export default function CalendarSyncScreen() {
               <View style={styles.notice}>
                 <Ionicons name="construct-outline" size={20} color={t.warning} />
                 <Text style={styles.noticeText}>
-                  Google Calendar is not configured on this server yet. Ask an
-                  admin to set GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET
-                  and CALENDAR_TOKEN_KEY.
+                  {tr("sync.notConfigured")}
                 </Text>
               </View>
             )}
@@ -341,7 +321,7 @@ export default function CalendarSyncScreen() {
                     <Text style={styles.connectionMeta}>
                       {connection.externalCalendarName ??
                         (connection.externalCalendarId === "primary"
-                          ? "Primary calendar"
+                          ? tr("sync.primaryCalendar")
                           : connection.externalCalendarId)}
                       {" · "}
                       {formatSyncTime(connection.lastSyncAt)}
@@ -363,28 +343,28 @@ export default function CalendarSyncScreen() {
                   </View>
                 )}
 
-                <Text style={styles.groupLabel}>Direction</Text>
+                <Text style={styles.groupLabel}>{tr("sync.directionLabel")}</Text>
                 <View style={styles.segmented}>
-                  {DIRECTIONS.map((direction) => {
-                    const active = connection.syncDirection === direction.id;
+                  {DIRECTION_IDS.map((directionId) => {
+                    const active = connection.syncDirection === directionId;
                     return (
                       <Pressable
-                        key={direction.id}
+                        key={directionId}
                         style={[styles.segment, active && styles.segmentActive]}
                         disabled={busy !== null}
-                        onPress={() => void setDirection(connection.id, direction.id)}
+                        onPress={() => void setDirection(connection.id, directionId)}
                       >
                         <Text
                           style={[styles.segmentText, active && styles.segmentTextActive]}
                         >
-                          {direction.label}
+                          {tr(`sync.directions.${directionId}.label`)}
                         </Text>
                       </Pressable>
                     );
                   })}
                 </View>
                 <Text style={styles.groupHint}>
-                  {DIRECTIONS.find((d) => d.id === connection.syncDirection)?.detail}
+                  {tr(`sync.directions.${connection.syncDirection}.detail`)}
                 </Text>
 
                 {pickerFor === connection.id && calendars && (
@@ -407,7 +387,7 @@ export default function CalendarSyncScreen() {
                         />
                         <Text style={styles.pickerText} numberOfLines={1}>
                           {calendar.summary}
-                          {calendar.primary ? " (primary)" : ""}
+                          {calendar.primary ? tr("sync.primarySuffix") : ""}
                         </Text>
                       </Pressable>
                     ))}
@@ -425,7 +405,7 @@ export default function CalendarSyncScreen() {
                     ) : (
                       <>
                         <Ionicons name="sync-outline" size={16} color={t.onPrimary} />
-                        <Text style={styles.actionPrimaryText}>Sync now</Text>
+                        <Text style={styles.actionPrimaryText}>{tr("sync.syncNow")}</Text>
                       </>
                     )}
                   </Pressable>
@@ -441,7 +421,7 @@ export default function CalendarSyncScreen() {
                   >
                     <Ionicons name="list-outline" size={16} color={t.accent} />
                     <Text style={styles.actionText}>
-                      {pickerFor === connection.id ? "Close" : "Calendar"}
+                      {pickerFor === connection.id ? tr("common:close") : tr("sync.calendarBtn")}
                     </Text>
                   </Pressable>
 
@@ -452,7 +432,7 @@ export default function CalendarSyncScreen() {
                   >
                     <Ionicons name="unlink-outline" size={16} color={t.error} />
                     <Text style={[styles.actionText, { color: t.error }]}>
-                      Disconnect
+                      {tr("sync.disconnectBtn")}
                     </Text>
                   </Pressable>
                 </View>
@@ -474,17 +454,15 @@ export default function CalendarSyncScreen() {
                   <Ionicons name="logo-google" size={18} color={t.onPrimary} />
                   <Text style={styles.connectText}>
                     {status?.connections.length
-                      ? "Connect another account"
-                      : "Connect Google Calendar"}
+                      ? tr("sync.connectAnother")
+                      : tr("sync.connectCta")}
                   </Text>
                 </>
               )}
             </Pressable>
 
             <Text style={styles.footnote}>
-              Fenced asks only for calendar access. Tokens are encrypted on the
-              server and you can revoke them here or from your Google account at
-              any time.
+              {tr("sync.footnote")}
             </Text>
           </>
         )}

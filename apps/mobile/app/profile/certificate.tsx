@@ -11,6 +11,7 @@ import { radii } from "@fenced/ui";
 import { Button, FenceCard, IconButton, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
+import { useTranslation } from "../../src/lib/i18n";
 import { formatDate } from "../../src/lib/i18n/format";
 import { formatFocusHours } from "../../src/lib/local-store";
 import { currentStreak, timeReclaimedMinutes } from "../../src/lib/stats";
@@ -36,6 +37,7 @@ function digest(input: string): string {
 
 export default function CertificateScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["settings", "metrics", "common"]);
   const s = useThemedStyles(createStyles);
   const history = useAppSelector((st) => st.sessionHistory);
   const { onboarding } = useOnboarding();
@@ -47,12 +49,14 @@ export default function CertificateScreen() {
   const completed = history.filter((h) => h.status === "completed");
   const totalFocusMinutes = completed.reduce((sum, h) => sum + h.durationMinutes, 0);
   const totalSessions = completed.length;
+  const tierLabel = tr(`metrics:yard.tier.${yard.tier}`);
+  const streakLabel = tr("certificate.streakDays", { count: streak });
 
   const payload = useMemo(() => {
     const body = {
       kind: "fenced-focus-certificate/1",
       issuedAt: new Date().toISOString(),
-      holder: onboarding.displayName ?? "Fenced user",
+      holder: onboarding.displayName ?? tr("certificate.defaultHolder"),
       totals: {
         sessions: totalSessions,
         focusMinutes: totalFocusMinutes,
@@ -64,33 +68,35 @@ export default function CertificateScreen() {
     };
     const json = JSON.stringify(body);
     return { body, signature: digest(json) };
-  }, [onboarding.displayName, totalSessions, totalFocusMinutes, streak, reclaimed, yard.tier]);
+  }, [onboarding.displayName, totalSessions, totalFocusMinutes, streak, reclaimed, yard.tier, tr]);
 
   const certificateText = useMemo(
     () =>
       [
-        "FENCED — FOCUS CERTIFICATE",
+        tr("certificate.textHeader"),
         "",
-        `Holder: ${payload.body.holder}`,
-        `Issued: ${formatDate(new Date(payload.body.issuedAt), { year: "numeric", month: "long", day: "numeric" })}`,
+        tr("certificate.textHolder", { holder: payload.body.holder }),
+        tr("certificate.textIssued", {
+          date: formatDate(new Date(payload.body.issuedAt), { year: "numeric", month: "long", day: "numeric" }),
+        }),
         "",
-        `Total focused time: ${formatFocusHours(totalFocusMinutes)}`,
-        `Sessions completed: ${totalSessions}`,
-        `Current focus streak: ${streak} day${streak === 1 ? "" : "s"}`,
-        `Time reclaimed from distraction (estimate): ${formatFocusHours(Math.round(reclaimed))}`,
-        `Progress level (The Yard): ${yard.tier.replace(/_/g, " ")}`,
+        tr("certificate.textTotalFocused", { value: formatFocusHours(totalFocusMinutes) }),
+        tr("certificate.textSessions", { count: totalSessions }),
+        tr("certificate.textStreak", { value: streakLabel }),
+        tr("certificate.textReclaimed", { value: formatFocusHours(Math.round(reclaimed)) }),
+        tr("certificate.textLevel", { level: tierLabel }),
         "",
-        `Verification code: ${payload.signature}`,
+        tr("certificate.textCode", { code: payload.signature }),
         "",
-        "This certificate is generated entirely on-device from local session history.",
-        "It is a personal record of effort, not an institutional credential.",
+        tr("certificate.textFooter1"),
+        tr("certificate.textFooter2"),
       ].join("\n"),
-    [payload, totalFocusMinutes, totalSessions, streak, reclaimed, yard.tier],
+    [payload, totalFocusMinutes, totalSessions, streakLabel, reclaimed, tierLabel, tr],
   );
 
   async function copyToClipboard() {
     await Clipboard.setStringAsync(certificateText);
-    Alert.alert("Copied", "The certificate text is on your clipboard.");
+    Alert.alert(tr("certificate.copiedTitle"), tr("certificate.copiedBody"));
   }
 
   async function shareFile() {
@@ -101,12 +107,12 @@ export default function CertificateScreen() {
       file.create();
       file.write(certificateText);
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert("Sharing unavailable", "Use Copy instead.");
+        Alert.alert(tr("certificate.sharingUnavailableTitle"), tr("certificate.useCopyInstead"));
         return;
       }
-      await Sharing.shareAsync(file.uri, { mimeType: "text/plain", dialogTitle: "Share your focus certificate" });
+      await Sharing.shareAsync(file.uri, { mimeType: "text/plain", dialogTitle: tr("certificate.shareDialogTitle") });
     } catch {
-      Alert.alert("Couldn't create the file", "Use Copy instead.");
+      Alert.alert(tr("certificate.createFileErrorTitle"), tr("certificate.useCopyInstead"));
     } finally {
       setBusy(false);
     }
@@ -115,23 +121,22 @@ export default function CertificateScreen() {
   return (
     <SafeAreaView style={s.container}>
       <View style={s.header}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label={tr("common:back")} onPress={() => router.back()} />
         <Txt variant="title2" accessibilityRole="header">
-          Focus Certificate
+          {tr("certificate.title")}
         </Txt>
       </View>
 
       <ScrollView contentContainerStyle={s.scroll}>
         <Txt variant="callout" tone="muted" style={{ marginBottom: 16 }}>
-          A portable, on-device proof of the real focus work you have done — share it with a tutor, a scholarship
-          application, or just keep it for yourself.
+          {tr("certificate.intro")}
         </Txt>
 
         <FenceCard style={s.certificate}>
           <View style={{ alignItems: "center", marginBottom: 16 }}>
             <Ionicons name="ribbon-outline" size={40} color={t.accent} />
             <Txt variant="title2" align="center" style={{ marginTop: 8 }}>
-              Fenced Focus Certificate
+              {tr("certificate.cardTitle")}
             </Txt>
             <Txt variant="caption" tone="muted" align="center">
               {payload.body.holder}
@@ -139,16 +144,16 @@ export default function CertificateScreen() {
           </View>
 
           <View style={{ gap: 10 }}>
-            <CertRow icon="time-outline" label="Total focused time" value={formatFocusHours(totalFocusMinutes)} />
-            <CertRow icon="checkmark-done-outline" label="Sessions completed" value={String(totalSessions)} />
-            <CertRow icon="git-commit-outline" label="Current streak" value={`${streak} day${streak === 1 ? "" : "s"}`} />
-            <CertRow icon="hourglass-outline" label="Time reclaimed" value={`~${formatFocusHours(Math.round(reclaimed))}`} />
-            <CertRow icon="leaf-outline" label="Progress level" value={yard.tier.replace(/_/g, " ")} />
+            <CertRow icon="time-outline" label={tr("certificate.totalFocused")} value={formatFocusHours(totalFocusMinutes)} />
+            <CertRow icon="checkmark-done-outline" label={tr("certificate.sessionsCompleted")} value={String(totalSessions)} />
+            <CertRow icon="git-commit-outline" label={tr("certificate.currentStreak")} value={streakLabel} />
+            <CertRow icon="hourglass-outline" label={tr("certificate.timeReclaimed")} value={`~${formatFocusHours(Math.round(reclaimed))}`} />
+            <CertRow icon="leaf-outline" label={tr("certificate.progressLevel")} value={tierLabel} />
           </View>
 
           <View style={s.sigBox}>
             <Txt variant="micro" tone="muted">
-              Verification code
+              {tr("certificate.verificationCode")}
             </Txt>
             <Txt variant="caption" numeric tone="accent" style={{ fontWeight: "700" }}>
               {payload.signature}
@@ -156,16 +161,14 @@ export default function CertificateScreen() {
           </View>
         </FenceCard>
 
-        <SectionHeader title="Share" />
+        <SectionHeader title={tr("certificate.shareSection")} />
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Button label="Copy text" kind="secondary" icon="copy-outline" onPress={() => void copyToClipboard()} style={{ flex: 1 }} />
-          <Button label={busy ? "Preparing…" : "Share file"} icon="share-outline" disabled={busy} onPress={() => void shareFile()} style={{ flex: 1 }} />
+          <Button label={tr("certificate.copyText")} kind="secondary" icon="copy-outline" onPress={() => void copyToClipboard()} style={{ flex: 1 }} />
+          <Button label={busy ? tr("certificate.preparing") : tr("certificate.shareFile")} icon="share-outline" disabled={busy} onPress={() => void shareFile()} style={{ flex: 1 }} />
         </View>
 
         <Txt variant="caption" tone="muted" style={{ marginTop: 16 }}>
-          This certificate is computed entirely from your local session history. It is not independently verified by
-          a third party, and the verification code only proves the numbers were not edited after the fact on this
-          device — it is a personal record of effort, not an institutional credential.
+          {tr("certificate.footnote")}
         </Txt>
       </ScrollView>
     </SafeAreaView>

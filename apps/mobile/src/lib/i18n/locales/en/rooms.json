@@ -9,6 +9,27 @@
   "studyingNow": "{{count}} studying now",
   "quietRoom": "Room is quiet",
   "focusedTotal": "{{amount}} focused",
+  "officialBadge": "Official 24/7",
+  "moreSubjects": "+{{count}} more",
+  "explainerTitle": "Silent Study Together",
+  "explainerSub": "Focus alongside classmates in complete silence. No video, no chat, no distractions — just shared presence.",
+  "joinedTitle": "Joined Room!",
+  "joinedBody": "You have joined {{name}}.",
+  "invalidCodeTitle": "Invalid Code",
+  "invalidCodeBody": "No study room found matching this invite code.",
+  "joinModal": {
+    "title": "Join Study Room",
+    "subtitle": "Enter the 6-character room invite code shared by your teacher or friend.",
+    "placeholder": "e.g. TIMBER-842",
+    "submit": "Join"
+  },
+  "createModal": {
+    "title": "Create Study Room",
+    "subtitle": "Create a silent, focused room for your study group or class.",
+    "namePlaceholder": "Room Name (e.g. Biology Finals)",
+    "descPlaceholder": "Description or subject (optional)",
+    "submit": "Create"
+  },
   "empty": {
     "title": "No study rooms joined yet",
     "demoOnlyBody": "The sample room below uses demo data to show how silent study rooms work — not live classmates. Create a room for your group, or tap the key icon above to join with an invite code.",
