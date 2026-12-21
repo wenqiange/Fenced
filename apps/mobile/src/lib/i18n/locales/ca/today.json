@@ -46,6 +46,11 @@
     "addWeekday": "Afegir bloc entre setmana",
     "defaultAfternoon": "Concentració de tarda",
     "defaultLabel": "Horari bloquejat",
+    "seed": {
+      "study": "Bloc d'estudi per a exàmens",
+      "deepWork": "Bloc de treball profund",
+      "phoneLess": "Bloc per fer servir menys el mòbil"
+    },
     "on": "Actiu",
     "off": "Inactiu",
     "skipToday": "Ometre avui",

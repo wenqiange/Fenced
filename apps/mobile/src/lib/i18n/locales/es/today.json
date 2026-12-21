@@ -46,6 +46,11 @@
     "addWeekday": "Añadir bloque entre semana",
     "defaultAfternoon": "Foco de tarde",
     "defaultLabel": "Horario bloqueado",
+    "seed": {
+      "study": "Bloque de estudio para exámenes",
+      "deepWork": "Bloque de trabajo profundo",
+      "phoneLess": "Bloque para usar menos el móvil"
+    },
     "on": "Activo",
     "off": "Inactivo",
     "skipToday": "Omitir hoy",

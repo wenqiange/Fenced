@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Ionicons } from "@expo/vector-icons";
 import { HIT_TARGET, radii, springs } from "@fenced/ui";
+import { useTranslation } from "../../lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../lib/theme";
 import { hapticSelection } from "../../lib/haptics";
 import { AnimatedPressable, type AnimatedPressableProps } from "./AnimatedPressable";
@@ -347,6 +348,7 @@ export function BottomSheetModal({
   dismissible?: boolean;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation("common");
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(visible);
@@ -392,7 +394,7 @@ export function BottomSheetModal({
   return (
     <Modal transparent visible animationType="none" onRequestClose={close} statusBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay }, backdrop]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={tr("close")} accessibilityRole="button" />
       </Animated.View>
       <Animated.View
         accessibilityViewIsModal
@@ -427,7 +429,7 @@ export function BottomSheetModal({
               {dismissible && (
                 <AnimatedPressable
                   onPress={onClose}
-                  accessibilityLabel="Close"
+                  accessibilityLabel={tr("close")}
                   style={{ width: HIT_TARGET, height: HIT_TARGET, alignItems: "center", justifyContent: "center" }}
                 >
                   <Ionicons name="close" size={22} color={t.textMuted} />

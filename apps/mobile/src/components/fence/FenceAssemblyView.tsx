@@ -12,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from "react-native-svg";
 import { fenceMaterial, motion, springs, type FenceMaterial } from "@fenced/ui";
+import { useTranslation } from "../../lib/i18n";
 
 export type FenceState = "building" | "complete" | "left-early" | "idle";
 
@@ -40,12 +41,13 @@ export const FenceAssemblyView = memo(function FenceAssemblyView({
   accessibilityLabel,
   aspect = 0.52,
 }: FenceAssemblyViewProps) {
+  const { t: tr } = useTranslation("session");
   const m = fenceMaterial(styleId);
   const [w, setW] = useState(0);
   const h = w * aspect;
   const filled = state === "complete" ? pickets : Math.min(pickets, Math.floor(progress * pickets + 1e-6));
 
-  const label = accessibilityLabel ?? `Fence panel, ${filled} of ${pickets} pickets placed`;
+  const label = accessibilityLabel ?? tr("assembly.a11y", { filled, total: pickets });
 
   return (
     <View

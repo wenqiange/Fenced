@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { parseTaskInput } from "@fenced/nlp";
 import { useAppSelector } from "../../hooks/use-app-state";
-import { activeLanguage } from "../../lib/i18n";
+import { activeLanguage, useTranslation } from "../../lib/i18n";
 import { addTask, groupTasks } from "../../lib/local-store";
 import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, BottomSheetModal, Button, SectionHeader, Txt } from "../ui";
@@ -22,6 +22,7 @@ export function TaskPickerSheet({
   onClose: () => void;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["session", "tasks"]);
   const tasks = useAppSelector((s) => s.tasks);
   const sections = useMemo(() => groupTasks(tasks), [tasks]);
   const [quick, setQuick] = useState("");
@@ -44,7 +45,7 @@ export function TaskPickerSheet({
   };
 
   return (
-    <BottomSheetModal visible={visible} onClose={onClose} title="Focus target">
+    <BottomSheetModal visible={visible} onClose={onClose} title={tr("target")}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12 }}>
         <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
           <TextInput
@@ -52,12 +53,12 @@ export function TaskPickerSheet({
             onChangeText={setQuick}
             onSubmitEditing={createQuick}
             returnKeyType="done"
-            placeholder="New task, e.g. Draft intro 45m"
+            placeholder={tr("taskPicker.quickPlaceholder")}
             placeholderTextColor={t.textMuted}
-            accessibilityLabel="Quick add a task to focus on"
+            accessibilityLabel={tr("taskPicker.quickA11y")}
             style={{ flex: 1, minHeight: HIT_TARGET, borderRadius: radii.md, borderWidth: 1, borderColor: t.borderStrong, paddingHorizontal: 12, color: t.text, backgroundColor: t.surface }}
           />
-          <Button label="Add" kind="secondary" disabled={!quick.trim()} onPress={createQuick} style={{ minHeight: HIT_TARGET }} />
+          <Button label={tr("fence.add")} kind="secondary" disabled={!quick.trim()} onPress={createQuick} style={{ minHeight: HIT_TARGET }} />
         </View>
 
         <AnimatedPressable
@@ -71,13 +72,13 @@ export function TaskPickerSheet({
         >
           <Ionicons name={selectedId === null ? "radio-button-on" : "radio-button-off"} size={20} color={t.accent} />
           <Txt variant="body" tone="muted">
-            No specific task
+            {tr("noTask")}
           </Txt>
         </AnimatedPressable>
 
         {sections.map((section) => (
           <View key={section.id}>
-            <SectionHeader title={section.title} style={{ marginTop: 12 }} />
+            <SectionHeader title={tr(`tasks:sections.${section.id}`)} style={{ marginTop: 12 }} />
             {section.tasks.map((task) => {
               const selected = task.id === selectedId;
               return (
@@ -108,7 +109,7 @@ export function TaskPickerSheet({
         ))}
         {sections.length === 0 && (
           <Txt variant="callout" tone="muted" style={{ marginTop: 16 }}>
-            No open tasks. Add one above, or focus without one.
+            {tr("taskPicker.empty")}
           </Txt>
         )}
       </ScrollView>

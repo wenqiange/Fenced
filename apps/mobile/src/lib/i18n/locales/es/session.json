@@ -44,6 +44,9 @@
     "selectedCount": "{{count}} seleccionadas",
     "sandboxBadge": "Modo de prueba",
     "previewBlock": "Probar pantalla de bloqueo",
+    "defaultName": "Bloqueo diario",
+    "showCategory": "Mostrar {{category}}",
+    "hideCategory": "Ocultar {{category}}",
     "category": {
       "social": "Redes sociales",
       "video": "Vídeos cortos",
@@ -120,5 +123,81 @@
     "inertiaBody": "Has superado lo más difícil: empezar. ¿Aprovechas el impulso para un bloque profundo de 25 minutos?",
     "keepMomentum": "Seguir · bloque de 25 min",
     "markDone": "Marcar «{{title}}» como hecha"
+  },
+  "breather": {
+    "title": "Tu espera",
+    "finishedA11y": "Espera terminada",
+    "minutesLeftA11y_one": "Queda {{count}} minuto de espera",
+    "minutesLeftA11y_other": "Quedan {{count}} minutos de espera",
+    "delaySet": "Elegiste una espera de {{minutes}} minutos al empezar.",
+    "breatheIn": "Inhala",
+    "hold": "Mantén",
+    "breatheOut": "Exhala",
+    "prompt": "¿Qué te está distrayendo? Solo para ti: no sale de este teléfono.",
+    "reasons": {
+      "urgent": "Algo urgente",
+      "bored": "Aburrimiento",
+      "stuck": "Bloqueado con la tarea",
+      "habit": "Por costumbre, la verdad",
+      "break": "Necesito un descanso de verdad"
+    },
+    "backToFocus": "Volver al foco",
+    "leaveEarly": "Salir antes",
+    "leaveEarlyLockedA11y": "Salir antes, disponible cuando termine la espera",
+    "leaveEarlyLocked": "Salir antes se desbloquea en 00:00"
+  },
+  "taskPicker": {
+    "quickPlaceholder": "Nueva tarea, ej. Redactar introducción 45m",
+    "quickA11y": "Añadir rápido una tarea en la que concentrarte",
+    "empty": "No hay tareas abiertas. Añade una arriba o concéntrate sin tarea."
+  },
+  "assembly": {
+    "a11y": "Progreso de la sesión, {{filled}} de {{total}} listones colocados"
+  },
+  "sounds": {
+    "rain": {
+      "label": "Lluvia en el bosque",
+      "description": "Ruido rosa: lluvia suave y constante"
+    },
+    "hearth": {
+      "label": "Hoguera cálida",
+      "description": "Ruido marrón: murmullo grave y envolvente"
+    },
+    "white-noise": {
+      "label": "Ruido blanco",
+      "description": "Uniforme en todas las frecuencias; tapa el bullicio"
+    },
+    "waves": {
+      "label": "Sonido binaural 40 Hz",
+      "description": "Tonos de 200/240 Hz por oído. Usa auriculares."
+    }
+  },
+  "styles": {
+    "inUse": "En uso",
+    "sessionsToGo_one": "Falta {{count}} sesión",
+    "sessionsToGo_other": "Faltan {{count}} sesiones",
+    "previewA11y": "Vista previa de la valla {{name}}",
+    "useStyle": "Usar esta valla",
+    "unlocksAfter": "Se desbloquea tras {{count}} sesiones completadas",
+    "preview": "Probar",
+    "previewing": "Probando",
+    "items": {
+      "timber-pine": {
+        "name": "Madera y pino",
+        "blurb": "La original. Listones de madera cálida sobre postes de pino."
+      },
+      "shou-sugi-ban": {
+        "name": "Cedro carbonizado (Shou Sugi Ban)",
+        "blurb": "Cedro tostado al fuego con remates en cobre."
+      },
+      "nordic-birch": {
+        "name": "Abedul nórdico",
+        "blurb": "Abedul claro y pizarra. Ligera y serena."
+      },
+      "fieldstone-iron": {
+        "name": "Piedra y hierro",
+        "blurb": "Postes de piedra seca y travesaños de hierro forjado."
+      }
+    }
   }
 }

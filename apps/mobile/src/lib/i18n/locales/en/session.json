@@ -44,6 +44,9 @@
     "selectedCount": "{{count}} selected",
     "sandboxBadge": "Practice mode",
     "previewBlock": "Preview block screen",
+    "defaultName": "Everyday fence",
+    "showCategory": "Show {{category}}",
+    "hideCategory": "Hide {{category}}",
     "category": {
       "social": "Social",
       "video": "Short-form Video",
@@ -120,5 +123,81 @@
     "inertiaBody": "You overcame the friction of starting. Want to roll this momentum into a 25-minute deep block?",
     "keepMomentum": "Keep momentum · 25 min block",
     "markDone": "Mark \"{{title}}\" done"
+  },
+  "breather": {
+    "title": "Your delay",
+    "finishedA11y": "Delay finished",
+    "minutesLeftA11y_one": "{{count}} minute left in your delay",
+    "minutesLeftA11y_other": "{{count}} minutes left in your delay",
+    "delaySet": "You set a {{minutes}}-minute delay when you started.",
+    "breatheIn": "Breathe in",
+    "hold": "Hold",
+    "breatheOut": "Breathe out",
+    "prompt": "What's pulling you away? Just for you — it stays on this phone.",
+    "reasons": {
+      "urgent": "Something urgent",
+      "bored": "Bored",
+      "stuck": "Stuck on the task",
+      "habit": "Habit, honestly",
+      "break": "Need a real break"
+    },
+    "backToFocus": "Back to focus",
+    "leaveEarly": "Leave early",
+    "leaveEarlyLockedA11y": "Leave early, available when the delay ends",
+    "leaveEarlyLocked": "Leave early unlocks at 00:00"
+  },
+  "taskPicker": {
+    "quickPlaceholder": "New task, e.g. Draft intro 45m",
+    "quickA11y": "Quick add a task to focus on",
+    "empty": "No open tasks. Add one above, or focus without one."
+  },
+  "assembly": {
+    "a11y": "Focus progress, {{filled}} of {{total}} pickets placed"
+  },
+  "sounds": {
+    "rain": {
+      "label": "Forest rain",
+      "description": "Pink noise — steady, soft rainfall"
+    },
+    "hearth": {
+      "label": "Warm hearth",
+      "description": "Brown noise — low, enveloping rumble"
+    },
+    "white-noise": {
+      "label": "White noise",
+      "description": "Even across every frequency; masks chatter"
+    },
+    "waves": {
+      "label": "Binaural 40 Hz",
+      "description": "200/240 Hz tones per ear. Use headphones."
+    }
+  },
+  "styles": {
+    "inUse": "In use",
+    "sessionsToGo_one": "{{count}} session to go",
+    "sessionsToGo_other": "{{count}} sessions to go",
+    "previewA11y": "{{name}} fence preview",
+    "useStyle": "Use this fence",
+    "unlocksAfter": "Unlocks after {{count}} completed sessions",
+    "preview": "Preview",
+    "previewing": "Previewing",
+    "items": {
+      "timber-pine": {
+        "name": "Timber & Pine",
+        "blurb": "The original. Warm timber pickets on pine posts."
+      },
+      "shou-sugi-ban": {
+        "name": "Shou Sugi Ban",
+        "blurb": "Charred cedar, finished in copper."
+      },
+      "nordic-birch": {
+        "name": "Nordic Birch",
+        "blurb": "Pale birch and slate. Quiet and light."
+      },
+      "fieldstone-iron": {
+        "name": "Fieldstone & Iron",
+        "blurb": "Dry-stone posts and forged iron rails."
+      }
+    }
   }
 }

@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { darkTheme, radii } from "@fenced/ui";
+import { useTranslation } from "../../lib/i18n";
 import { formatClock } from "../../lib/session-engine";
 import { AnimatedPressable, Chip, Txt } from "../ui";
 
@@ -21,7 +22,8 @@ const IN = 4000;
 const HOLD = 2000;
 const OUT = 6000;
 
-const REASONS = ["Something urgent", "Bored", "Stuck on the task", "Habit, honestly", "Need a real break"];
+const REASON_IDS = ["urgent", "bored", "stuck", "habit", "break"] as const;
+type BreathPhase = "breatheIn" | "hold" | "breatheOut";
 
 /**
  * Strict mode's gate. The user chose this delay when arming the session; it
@@ -39,9 +41,10 @@ export function GateBreather({
   onBackToFocus: () => void;
   onLeave: (reason: string | null) => void;
 }) {
+  const { t: tr } = useTranslation("session");
   const reduce = useReducedMotion();
   const [reason, setReason] = useState<string | null>(null);
-  const [cue, setCue] = useState("Breathe in");
+  const [phase, setPhase] = useState<BreathPhase>("breatheIn");
   const scale = useSharedValue(0.6);
   const unlocked = remainingMs <= 0;
 
@@ -63,9 +66,9 @@ export function GateBreather({
     let alive = true;
     const loop = () => {
       if (!alive) return;
-      setCue("Breathe in");
-      setTimeout(() => alive && setCue("Hold"), IN);
-      setTimeout(() => alive && setCue("Breathe out"), IN + HOLD);
+      setPhase("breatheIn");
+      setTimeout(() => alive && setPhase("hold"), IN);
+      setTimeout(() => alive && setPhase("breatheOut"), IN + HOLD);
       setTimeout(loop, IN + HOLD + OUT);
     };
     loop();
@@ -75,11 +78,12 @@ export function GateBreather({
   }, []);
 
   const ring = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: 0.35 + 0.4 * scale.value }));
+  const minsLeft = Math.ceil(remainingMs / 60000);
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, padding: 24, justifyContent: "center" }}>
       <Txt variant="label" align="center" style={{ color: t.textMuted }}>
-        Your delay
+        {tr("breather.title")}
       </Txt>
       <Txt
         variant="display"
@@ -87,12 +91,12 @@ export function GateBreather({
         numeric
         style={{ color: unlocked ? t.success : t.text, marginTop: 6 }}
         accessibilityLiveRegion="polite"
-        accessibilityLabel={unlocked ? "Delay finished" : `${Math.ceil(remainingMs / 60000)} minutes left in your delay`}
+        accessibilityLabel={unlocked ? tr("breather.finishedA11y") : tr("breather.minutesLeftA11y", { count: minsLeft })}
       >
         {formatClock(remainingMs)}
       </Txt>
       <Txt variant="callout" align="center" style={{ color: t.textMuted, marginTop: 4 }}>
-        You set a {delayMinutes}-minute delay when you started.
+        {tr("breather.delaySet", { minutes: delayMinutes })}
       </Txt>
 
       <View style={{ height: 220, alignItems: "center", justifyContent: "center" }}>
@@ -101,23 +105,24 @@ export function GateBreather({
         />
         <View style={{ position: "absolute" }}>
           <Txt variant="headline" style={{ color: t.text }} accessibilityLiveRegion="polite">
-            {cue}
+            {tr(`breather.${phase}`)}
           </Txt>
         </View>
       </View>
 
       <Txt variant="callout" align="center" style={{ color: t.textMuted, marginBottom: 10 }}>
-        What's pulling you away? Just for you — it stays on this phone.
+        {tr("breather.prompt")}
       </Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
-        {REASONS.map((r) => (
-          <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(reason === r ? null : r)} />
-        ))}
+        {REASON_IDS.map((id) => {
+          const label = tr(`breather.reasons.${id}`);
+          return <Chip key={id} label={label} selected={reason === id} onPress={() => setReason(reason === id ? null : id)} />;
+        })}
       </View>
 
       <AnimatedPressable
         onPress={onBackToFocus}
-        accessibilityLabel="Back to focus"
+        accessibilityLabel={tr("breather.backToFocus")}
         haptic="selection"
         style={{
           marginTop: 32,
@@ -129,17 +134,17 @@ export function GateBreather({
         }}
       >
         <Txt variant="headline" style={{ color: t.onPrimary }}>
-          Back to focus
+          {tr("breather.backToFocus")}
         </Txt>
       </AnimatedPressable>
       <AnimatedPressable
         onPress={() => unlocked && onLeave(reason)}
         disabled={!unlocked}
-        accessibilityLabel={unlocked ? "Leave early" : "Leave early, available when the delay ends"}
+        accessibilityLabel={unlocked ? tr("breather.leaveEarly") : tr("breather.leaveEarlyLockedA11y")}
         style={{ marginTop: 10, minHeight: 48, alignItems: "center", justifyContent: "center" }}
       >
         <Txt variant="callout" style={{ color: unlocked ? t.breach : t.textMuted }}>
-          {unlocked ? "Leave early" : "Leave early unlocks at 00:00"}
+          {unlocked ? tr("breather.leaveEarly") : tr("breather.leaveEarlyLocked")}
         </Txt>
       </AnimatedPressable>
     </View>

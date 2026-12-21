@@ -7,6 +7,7 @@ import { useAppSelector } from "../../hooks/use-app-state";
 import i18n, { useTranslation } from "../../lib/i18n";
 import { addFence, updateFence, type LocalFence } from "../../lib/local-store";
 import type { Catalog } from "../../lib/i18n/resources";
+import { fenceDisplayName } from "../../lib/session-label";
 import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, Badge, BottomSheetModal, Button, Chip, SectionHeader, Txt } from "../ui";
 import { ShieldOverlay } from "./ShieldOverlay";
@@ -20,9 +21,10 @@ export function describeFence(f: LocalFence | undefined): string {
   if (!f) return tr("fence.choose");
   const cats = SANDBOX_CATALOG.filter((c) => f.categoryTokens.includes(c.id)).map((c) => tr(`fence.category.${c.id as CategoryId}`, c.label));
   const apps = f.appTokens.length;
-  if (cats.length === 0 && apps === 0) return `${f.name} · ${tr("fence.nothing")}`;
+  const name = fenceDisplayName(f.name);
+  if (cats.length === 0 && apps === 0) return `${name} · ${tr("fence.nothing")}`;
   const parts = [...cats.slice(0, 2), cats.length > 2 ? `+${cats.length - 2}` : null, apps ? tr("fence.apps", { count: apps }) : null];
-  return `${f.name} · ${parts.filter(Boolean).join(", ")}`;
+  return `${name} · ${parts.filter(Boolean).join(", ")}`;
 }
 
 export function FencePickerSheet({
@@ -83,7 +85,7 @@ export function FencePickerSheet({
         <SectionHeader title={tr("fence.listsTitle")} />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {fences.map((f) => (
-            <Chip key={f.id} label={f.name} selected={f.id === current?.id} onPress={() => onSelect(f.id)} icon="shield-outline" />
+            <Chip key={f.id} label={fenceDisplayName(f.name)} selected={f.id === current?.id} onPress={() => onSelect(f.id)} icon="shield-outline" />
           ))}
         </View>
         <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
@@ -110,7 +112,7 @@ export function FencePickerSheet({
 
         {current && (
           <>
-            <SectionHeader title={tr("fence.blocksTitle", { name: current.name })} />
+            <SectionHeader title={tr("fence.blocksTitle", { name: fenceDisplayName(current.name) })} />
             {!sandbox && (
               <Button label={tr("fence.chooseNative")} kind="secondary" icon="apps-outline" onPress={() => void chooseNative()} style={{ marginBottom: 10 }} />
             )}
@@ -152,7 +154,7 @@ export function FencePickerSheet({
                     </AnimatedPressable>
                     <AnimatedPressable
                       onPress={() => setExpanded(open ? null : cat.id)}
-                      accessibilityLabel={`${open ? "Hide" : "Show"} ${catLabel}`}
+                      accessibilityLabel={tr(open ? "fence.hideCategory" : "fence.showCategory", { category: catLabel })}
                       style={{ width: HIT_TARGET, height: HIT_TARGET, alignItems: "center", justifyContent: "center" }}
                     >
                       <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={t.textMuted} />

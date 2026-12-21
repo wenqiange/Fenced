@@ -32,7 +32,7 @@ import {
 } from "../../src/lib/local-store";
 import { needsDeferredSetup, shouldAutoShowTutorial } from "../../src/lib/onboarding-flow";
 import { getDefaultSessionMinutes, INTENT_DEFAULTS } from "../../src/lib/onboarding-state";
-import { sessionLabel } from "../../src/lib/session-label";
+import { fencedHourDisplayLabel, sessionLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
 import { isFloatingRecurring, isOverdue, overdueTasks, rescheduleWithNudge, todayMoveIsOfferable } from "../../src/lib/tasks";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -297,7 +297,7 @@ export default function TodayScreen() {
                 <View key={h.id} style={s.hourPill}>
                   <Ionicons name="time-outline" size={14} color={t.accent} />
                   <Txt variant="caption" numeric>
-                    {h.label} · {h.startTime}–{h.endTime}
+                    {fencedHourDisplayLabel(h.label)} · {h.startTime}–{h.endTime}
                   </Txt>
                 </View>
               ))}

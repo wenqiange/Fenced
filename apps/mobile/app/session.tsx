@@ -47,6 +47,7 @@ import {
   strictUnlockRemainingMs,
 } from "../src/lib/session-engine";
 import { AMBIENT_SOUNDS, currentAmbient, playAmbient, playSfx, stopAmbient } from "../src/lib/sound-engine";
+import { sessionLabel } from "../src/lib/session-label";
 import { MINUTES_PER_INTERCEPT, focusedDurationLabel } from "../src/lib/stats";
 import { pushOnboardingProfile } from "../src/lib/sync/profile";
 import { FocusThemeProvider, useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
@@ -275,7 +276,7 @@ function SessionBody() {
                 : tr("live.focusing")}
           </Txt>
           <Txt variant="headline" numberOfLines={1}>
-            {session.presetLabel}
+            {session.taskId ? session.presetLabel : sessionLabel(session.presetLabel)}
           </Txt>
           {session.circleId && (
             <Txt variant="caption" tone="accent" style={{ fontWeight: "700", marginTop: 2 }}>
@@ -307,7 +308,7 @@ function SessionBody() {
         </Txt>
         <Txt variant="callout" tone="muted" align="center" numeric>
           {onBreak ? tr("live.breakUntil", { time: until }) : tr("live.focusUntil", { time: until })}
-          {!muted && focusSound !== "silence" ? ` · ${AMBIENT_SOUNDS.find((a) => a.id === focusSound)?.label}` : ""}
+          {!muted && focusSound !== "silence" ? ` · ${tr(`sounds.${focusSound}.label`)}` : ""}
         </Txt>
 
         <View style={s.fence}>

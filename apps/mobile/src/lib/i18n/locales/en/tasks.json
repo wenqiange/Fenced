@@ -82,5 +82,14 @@
     "noMatchesBody": "Clear your search, tag, or filter to see the rest of your tasks.",
     "noMatchesCta": "Clear filters"
   },
+  "sections": {
+    "overdue": "Overdue",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "this-week": "This week",
+    "later": "Later",
+    "no-date": "No date",
+    "done": "Done"
+  },
   "fenceTime": "Start a focus session for this task"
 }

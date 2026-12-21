@@ -44,6 +44,9 @@
     "selectedCount": "{{count}} seleccionades",
     "sandboxBadge": "Mode de prova",
     "previewBlock": "Provar pantalla de bloqueig",
+    "defaultName": "Bloqueig diari",
+    "showCategory": "Mostrar {{category}}",
+    "hideCategory": "Amagar {{category}}",
     "category": {
       "social": "Xarxes socials",
       "video": "Vídeos curts",
@@ -120,5 +123,81 @@
     "inertiaBody": "Has superat el més difícil: començar. Aprofites l'impuls per a un bloc profund de 25 minuts?",
     "keepMomentum": "Continuar · bloc de 25 min",
     "markDone": "Marcar «{{title}}» com a feta"
+  },
+  "breather": {
+    "title": "La teva espera",
+    "finishedA11y": "Espera acabada",
+    "minutesLeftA11y_one": "Queda {{count}} minut d'espera",
+    "minutesLeftA11y_other": "Queden {{count}} minuts d'espera",
+    "delaySet": "Vas triar una espera de {{minutes}} minuts en començar.",
+    "breatheIn": "Inhala",
+    "hold": "Mantén",
+    "breatheOut": "Exhala",
+    "prompt": "Què t'està distraient? Només per a tu: no surt d'aquest telèfon.",
+    "reasons": {
+      "urgent": "Alguna cosa urgent",
+      "bored": "Avorriment",
+      "stuck": "Encallat amb la tasca",
+      "habit": "Per costum, la veritat",
+      "break": "Necessito un descans de debò"
+    },
+    "backToFocus": "Tornar a la concentració",
+    "leaveEarly": "Sortir abans",
+    "leaveEarlyLockedA11y": "Sortir abans, disponible quan acabi l'espera",
+    "leaveEarlyLocked": "Sortir abans es desbloqueja a 00:00"
+  },
+  "taskPicker": {
+    "quickPlaceholder": "Tasca nova, p. ex. Redactar introducció 45m",
+    "quickA11y": "Afegir ràpidament una tasca per concentrar-t'hi",
+    "empty": "No hi ha tasques obertes. Afegeix-ne una a dalt o concentra't sense tasca."
+  },
+  "assembly": {
+    "a11y": "Progrés de la sessió, {{filled}} de {{total}} llistons col·locats"
+  },
+  "sounds": {
+    "rain": {
+      "label": "Pluja al bosc",
+      "description": "Soroll rosa: pluja suau i constant"
+    },
+    "hearth": {
+      "label": "Llar de foc",
+      "description": "Soroll marró: murmuri greu i envoltant"
+    },
+    "white-noise": {
+      "label": "Soroll blanc",
+      "description": "Uniforme en totes les freqüències; tapa el xivarri"
+    },
+    "waves": {
+      "label": "So binaural 40 Hz",
+      "description": "Tons de 200/240 Hz per orella. Fes servir auriculars."
+    }
+  },
+  "styles": {
+    "inUse": "En ús",
+    "sessionsToGo_one": "Falta {{count}} sessió",
+    "sessionsToGo_other": "Falten {{count}} sessions",
+    "previewA11y": "Previsualització de la tanca {{name}}",
+    "useStyle": "Fer servir aquesta tanca",
+    "unlocksAfter": "Es desbloqueja després de {{count}} sessions completades",
+    "preview": "Provar",
+    "previewing": "Provant",
+    "items": {
+      "timber-pine": {
+        "name": "Fusta i pi",
+        "blurb": "L'original. Llistons de fusta càlida sobre pals de pi."
+      },
+      "shou-sugi-ban": {
+        "name": "Cedre carbonitzat (Shou Sugi Ban)",
+        "blurb": "Cedre torrat al foc amb acabats de coure."
+      },
+      "nordic-birch": {
+        "name": "Bedoll nòrdic",
+        "blurb": "Bedoll clar i pissarra. Lleugera i serena."
+      },
+      "fieldstone-iron": {
+        "name": "Pedra i ferro",
+        "blurb": "Pals de pedra seca i travessers de ferro forjat."
+      }
+    }
   }
 }

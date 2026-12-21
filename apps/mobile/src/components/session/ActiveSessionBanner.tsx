@@ -8,6 +8,7 @@ import { useAppSelector } from "../../hooks/use-app-state";
 import { useNow } from "../../hooks/use-now";
 import { useTranslation } from "../../lib/i18n";
 import { formatClock, remainingMs } from "../../lib/session-engine";
+import { sessionLabel } from "../../lib/session-label";
 import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, Txt } from "../ui";
 
@@ -57,7 +58,7 @@ export function ActiveSessionBanner() {
         <Ionicons name={session.phase === "break" ? "cafe-outline" : "lock-closed"} size={18} color={t.onPrimary} />
         <View style={{ flex: 1 }}>
           <Txt variant="headline" tone="onPrimary" numberOfLines={1}>
-            {session.presetLabel}
+            {session.taskId ? session.presetLabel : sessionLabel(session.presetLabel)}
           </Txt>
         </View>
         <Txt variant="headline" tone="onPrimary" numeric>

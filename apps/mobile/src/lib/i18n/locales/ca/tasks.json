@@ -82,5 +82,14 @@
     "noMatchesBody": "Treu la cerca, l'etiqueta o el filtre per veure la resta de tasques.",
     "noMatchesCta": "Netejar filtres"
   },
+  "sections": {
+    "overdue": "Endarrerides",
+    "today": "Avui",
+    "tomorrow": "Demà",
+    "this-week": "Aquesta setmana",
+    "later": "Més endavant",
+    "no-date": "Sense data",
+    "done": "Completades"
+  },
   "fenceTime": "Començar sessió de concentració per a aquesta tasca"
 }

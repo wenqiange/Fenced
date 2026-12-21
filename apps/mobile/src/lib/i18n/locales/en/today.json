@@ -46,6 +46,11 @@
     "addWeekday": "Add weekday block",
     "defaultAfternoon": "Afternoon focus",
     "defaultLabel": "Scheduled block",
+    "seed": {
+      "study": "Study for exams block",
+      "deepWork": "Deep work block",
+      "phoneLess": "Use my phone less block"
+    },
     "on": "On",
     "off": "Off",
     "skipToday": "Skip today",

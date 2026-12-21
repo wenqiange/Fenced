@@ -82,5 +82,14 @@
     "noMatchesBody": "Quita la búsqueda, la etiqueta o el filtro para ver el resto de tus tareas.",
     "noMatchesCta": "Limpiar filtros"
   },
+  "sections": {
+    "overdue": "Atrasadas",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "this-week": "Esta semana",
+    "later": "Más adelante",
+    "no-date": "Sin fecha",
+    "done": "Completadas"
+  },
   "fenceTime": "Empezar sesión de foco para esta tarea"
 }
