@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -11,7 +11,7 @@ import { AnimatedPressable, Button, Chip, IconButton, ProgressBar, SectionHeader
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { localId } from "../../src/lib/ids";
-import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, type LocalTask } from "../../src/lib/local-store";
+import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, deleteCalendarEvent, type LocalTask } from "../../src/lib/local-store";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 const PRIORITIES: Priority[] = ["none", "low", "medium", "high", "urgent"];
@@ -72,70 +72,98 @@ export default function TaskDetailScreen() {
     });
   }, [task?.priority, task?.estimateMinutes, task?.checklist?.length, task?.tags, task?.blockedByTaskIds?.length]);
 
+  // Alert.alert does not render on web, so planning feedback lives in the
+  // screen itself: pending state, a result card with Undo, and inline errors.
+  const [planning, setPlanning] = useState(false);
+  const [planResult, setPlanResult] = useState<{ ids: string[]; line: string } | null>(null);
+  const [planError, setPlanError] = useState<string | null>(null);
+
   function handlePlanDeadlineGravity() {
+    setPlanError(null);
+    setPlanResult(null);
     if (!task || !task.dueAt || !task.estimateMinutes) {
-      Alert.alert("Missing Details", "Task needs both a due date and an estimated duration to plan with Deadline Gravity.");
+      setPlanError("This task needs a due date and an estimate to plan with Deadline Gravity.");
       return;
     }
 
     const dueAtDate = new Date(task.dueAt);
     const now = new Date();
     if (dueAtDate.getTime() <= now.getTime()) {
-      Alert.alert("Invalid Deadline", "Deadline must be in the future to schedule focus blocks.");
+      setPlanError("The deadline is in the past — move the due date first.");
       return;
     }
 
-    const sortedEvents = [...events]
-      .filter((e) => new Date(e.endAt).getTime() > now.getTime() && new Date(e.startAt).getTime() < dueAtDate.getTime())
-      .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+    const linkedId = task.id;
+    const linkedTitle = task.title;
+    const estimateMinutes = task.estimateMinutes;
+    setPlanning(true);
+    // One frame of pending state, then the (synchronous) planning work.
+    setTimeout(() => {
+      try {
+        const sortedEvents = [...events]
+          .filter((e) => new Date(e.endAt).getTime() > now.getTime() && new Date(e.startAt).getTime() < dueAtDate.getTime())
+          .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
 
-    const freeGaps: { startAt: Date; endAt: Date }[] = [];
-    let cursor = new Date(now.getTime() + 5 * 60_000);
+        const freeGaps: { startAt: Date; endAt: Date }[] = [];
+        let cursor = new Date(now.getTime() + 5 * 60_000);
 
-    for (const ev of sortedEvents) {
-      const evStart = new Date(ev.startAt);
-      const evEnd = new Date(ev.endAt);
-      if (evStart.getTime() > cursor.getTime()) {
-        freeGaps.push({ startAt: new Date(cursor), endAt: new Date(evStart) });
+        for (const ev of sortedEvents) {
+          const evStart = new Date(ev.startAt);
+          const evEnd = new Date(ev.endAt);
+          if (evStart.getTime() > cursor.getTime()) {
+            freeGaps.push({ startAt: new Date(cursor), endAt: new Date(evStart) });
+          }
+          if (evEnd.getTime() > cursor.getTime()) {
+            cursor = new Date(evEnd);
+          }
+        }
+        if (cursor.getTime() < dueAtDate.getTime()) {
+          freeGaps.push({ startAt: new Date(cursor), endAt: new Date(dueAtDate) });
+        }
+
+        const placements = planDeadlineGravity({
+          taskDueAt: dueAtDate,
+          estimateMinutes,
+          now,
+          freeGaps,
+          maxBlockMinutes: 60,
+          minBlockMinutes: 25,
+        });
+
+        if (placements.length === 0) {
+          setPlanError("No free calendar gaps before the deadline. Free up calendar time first.");
+          return;
+        }
+
+        const created = addCalendarEvents(
+          placements.map((p, idx) => ({
+            title: `${linkedTitle} (Focus block ${idx + 1}/${placements.length})`,
+            notes: `Planned via Deadline Gravity (pull: ${(p.gravitationalPull * 100).toFixed(0)}%)`,
+            startAt: p.startAt.toISOString(),
+            endAt: p.endAt.toISOString(),
+            allDay: false,
+            linkedTaskId: linkedId,
+            source: "time-block" as const,
+          }))
+        );
+
+        const fmt = (iso: string) =>
+          new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+        setPlanResult({
+          ids: created.map((e) => e.id),
+          line: `${created.length} focus block${created.length === 1 ? "" : "s"} created · ${fmt(created[0].startAt)} – ${fmt(
+            created[created.length - 1].endAt
+          )}`,
+        });
+      } finally {
+        setPlanning(false);
       }
-      if (evEnd.getTime() > cursor.getTime()) {
-        cursor = new Date(evEnd);
-      }
-    }
-    if (cursor.getTime() < dueAtDate.getTime()) {
-      freeGaps.push({ startAt: new Date(cursor), endAt: new Date(dueAtDate) });
-    }
+    }, 0);
+  }
 
-    const placements = planDeadlineGravity({
-      taskDueAt: dueAtDate,
-      estimateMinutes: task.estimateMinutes,
-      now,
-      freeGaps,
-      maxBlockMinutes: 60,
-      minBlockMinutes: 25,
-    });
-
-    if (placements.length === 0) {
-      Alert.alert("No Fitting Gaps", "Could not find open calendar gaps before the deadline. Free up calendar time first.");
-      return;
-    }
-
-    addCalendarEvents(
-      placements.map((p, idx) => ({
-        title: `${task.title} (Focus block ${idx + 1}/${placements.length})`,
-        notes: `Planned via Deadline Gravity (pull: ${(p.gravitationalPull * 100).toFixed(0)}%)`,
-        startAt: p.startAt.toISOString(),
-        endAt: p.endAt.toISOString(),
-        allDay: false,
-        linkedTaskId: task.id,
-        source: "time-block" as const,
-      }))
-    );
-
-    Alert.alert(
-      "Deadline Gravity Planned",
-      `Scheduled ${placements.length} preparation focus block(s) leading up to your deadline.`
-    );
+  function undoPlan() {
+    planResult?.ids.forEach(deleteCalendarEvent);
+    setPlanResult(null);
   }
 
   const [title, setTitle] = useState(task?.title ?? "");
@@ -240,9 +268,9 @@ export default function TaskDetailScreen() {
           {loadInfo && (
             <View style={{ marginVertical: 8, padding: 12, borderRadius: 12, backgroundColor: t.accentSoft, borderWidth: 1, borderColor: t.borderSubtle }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                <Txt variant="headline">Fence Recommendation</Txt>
+                <Txt variant="headline">Fence plan for this task</Txt>
                 <Txt variant="callout" numeric tone="accent" style={{ fontWeight: "700" }}>
-                  {loadInfo.score}/100 Load
+                  {loadInfo.score}/100 · this task
                 </Txt>
               </View>
               <Txt variant="caption" tone="accent" style={{ fontWeight: "700", marginTop: 2, textTransform: "uppercase" }}>
@@ -250,6 +278,9 @@ export default function TaskDetailScreen() {
               </Txt>
               <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
                 {loadInfo.reason}
+              </Txt>
+              <Txt variant="micro" tone="muted" style={{ marginTop: 4 }}>
+                This scores just this task. Today's screen scores all of today's tasks combined.
               </Txt>
             </View>
           )}
@@ -306,13 +337,37 @@ export default function TaskDetailScreen() {
           )}
 
           {due && task.estimateMinutes && (
-            <View style={{ marginTop: 8 }}>
-              <Button
-                label="Plan with Deadline Gravity"
-                kind="secondary"
-                icon="magnet-outline"
-                onPress={handlePlanDeadlineGravity}
-              />
+            <View style={{ marginTop: 8, gap: 8 }}>
+              {planning ? (
+                <View style={s.planPending}>
+                  <ActivityIndicator color={t.accent} size="small" />
+                  <Txt variant="callout" tone="muted">
+                    Planning backwards from your deadline…
+                  </Txt>
+                </View>
+              ) : planResult ? (
+                <View style={s.planDone}>
+                  <Txt variant="callout" tone="accent">
+                    {planResult.line}
+                  </Txt>
+                  <View style={s.planActions}>
+                    <Button label="View in calendar" kind="secondary" icon="calendar-outline" onPress={() => router.push("/(tabs)/calendar")} />
+                    <Button label="Undo" kind="ghost" onPress={undoPlan} />
+                  </View>
+                </View>
+              ) : (
+                <Button
+                  label="Plan with Deadline Gravity"
+                  kind="secondary"
+                  icon="magnet-outline"
+                  onPress={handlePlanDeadlineGravity}
+                />
+              )}
+              {planError && (
+                <Txt variant="caption" tone="error">
+                  {planError}
+                </Txt>
+              )}
             </View>
           )}
 
@@ -481,6 +536,25 @@ const createStyles = (t: ThemeColors) =>
       textAlignVertical: "top",
     },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+    planPending: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      padding: 14,
+      borderRadius: radii.md,
+      backgroundColor: t.surface,
+      borderWidth: 1,
+      borderColor: t.borderSubtle,
+    },
+    planDone: {
+      padding: 14,
+      borderRadius: radii.md,
+      backgroundColor: t.accentTint,
+      borderWidth: 1,
+      borderColor: t.borderSubtle,
+      gap: 10,
+    },
+    planActions: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
     smallInput: {
       minHeight: 36,
       minWidth: 80,
