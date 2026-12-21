@@ -419,11 +419,8 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
             style={s.iconHit}
             pressScale={0.85}
           >
-            {task.completed ? (
-              <AnimatedCheck size={24} checked color={t.success} />
-            ) : (
-              <Ionicons name="ellipse-outline" size={24} color={t.borderStrong} />
-            )}
+            {!task.completed && <Ionicons name="ellipse-outline" size={24} color={t.borderStrong} />}
+            <AnimatedCheck size={24} checked={task.completed} color={t.success} />
           </AnimatedPressable>
           <AnimatedPressable onPress={() => router.push(`/task/${task.id}`)} style={{ flex: 1, paddingVertical: 10 }} pressScale={1}>
             <Txt variant="body" tone={task.completed ? "muted" : "default"} style={task.completed && { textDecorationLine: "line-through" }} numberOfLines={2}>

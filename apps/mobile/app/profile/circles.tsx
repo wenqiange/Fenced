@@ -39,6 +39,7 @@ export default function CirclesScreen() {
   const [joinModalVisible, setJoinModalVisible] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
   const [inviteCodeInput, setInviteCodeInput] = useState("");
+  const [joinError, setJoinError] = useState(false);
   const [newRoomName, setNewRoomName] = useState("");
   const [newRoomDesc, setNewRoomDesc] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -96,7 +97,9 @@ export default function CirclesScreen() {
         setInviteCodeInput("");
         router.push(`/circle/${found.id}`);
       } else {
-        toast.show(tr("invalidCodeBody"), "error");
+        // The join modal is still open and a toast would render under it,
+        // so the error is shown inline inside the modal instead.
+        setJoinError(true);
       }
     } finally {
       setSubmitting(false);
@@ -241,6 +244,7 @@ export default function CirclesScreen() {
           color={t.accent}
           onPress={() => {
             hapticSelection();
+            setJoinError(false);
             setJoinModalVisible(true);
           }}
         />
@@ -294,6 +298,7 @@ export default function CirclesScreen() {
                 style={[styles.actionBtn, { backgroundColor: t.surface, borderWidth: 1, borderColor: t.borderStrong }]}
                 onPress={() => {
                   hapticSelection();
+                  setJoinError(false);
                   setJoinModalVisible(true);
                 }}
               >
@@ -329,16 +334,25 @@ export default function CirclesScreen() {
             <TextInput
               style={styles.modalInput}
               value={inviteCodeInput}
-              onChangeText={setInviteCodeInput}
+              onChangeText={(value) => {
+                setInviteCodeInput(value);
+                setJoinError(false);
+              }}
               placeholder={tr("joinModal.placeholder")}
               placeholderTextColor={t.textMuted}
               autoCapitalize="characters"
               autoFocus
             />
+            {joinError && (
+              <Text style={{ color: t.error, fontWeight: "600", marginTop: 4 }}>{tr("invalidCodeBody")}</Text>
+            )}
             <View style={styles.modalButtons}>
               <Pressable
                 style={styles.modalCancel}
-                onPress={() => setJoinModalVisible(false)}
+                onPress={() => {
+                  setJoinModalVisible(false);
+                  setJoinError(false);
+                }}
               >
                 <Text style={{ color: t.textMuted, fontWeight: "600" }}>{tr("common:cancel")}</Text>
               </Pressable>

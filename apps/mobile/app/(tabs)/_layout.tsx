@@ -32,7 +32,9 @@ function DesktopShell() {
         </View>
         {NAV.map((item) => {
           const active =
-            item.href === "/" ? pathname === "/" : pathname.startsWith(`${item.href}/`);
+            item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <AnimatedPressable
               key={item.href}

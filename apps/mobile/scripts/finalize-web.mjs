@@ -155,8 +155,10 @@ const manifest = {
   theme_color: THEME_COLOR,
   background_color: BG_COLOR,
   icons: [
-    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
-    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
 };
 writeFileSync(join(DIST, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -165,6 +167,7 @@ const html = readFileSync(join(DIST, "index.html"), "utf8");
 const head = [
   '    <link rel="manifest" href="/manifest.json" />',
   '    <link rel="icon" type="image/png" href="/icon-192.png" />',
+  '    <link rel="apple-touch-icon" href="/icon-192.png" />',
   `    <meta name="theme-color" content="${THEME_COLOR}" />`,
   '    <meta name="apple-mobile-web-app-capable" content="yes" />',
   '    <meta name="apple-mobile-web-app-status-bar-style" content="default" />',

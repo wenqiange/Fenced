@@ -417,15 +417,14 @@ function TaskLine({
         style={s.check}
         pressScale={0.85}
       >
-        {task.completed ? (
-          <AnimatedCheck size={22} checked color={t.success} />
-        ) : (
+        {!task.completed && (
           <Ionicons
             name={keystone ? "diamond-outline" : "ellipse-outline"}
             size={22}
             color={overdue ? t.breach : keystone ? t.accentAlt : t.borderStrong}
           />
         )}
+        <AnimatedCheck size={22} checked={task.completed} color={t.success} />
       </AnimatedPressable>
       <AnimatedPressable onPress={() => router.push(`/task/${task.id}`)} style={{ flex: 1, minHeight: 44, justifyContent: "center" }} pressScale={1}>
         <Txt variant="body" numberOfLines={1} tone={task.completed ? "muted" : "default"} style={task.completed && { textDecorationLine: "line-through" }}>

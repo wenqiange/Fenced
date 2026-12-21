@@ -125,9 +125,11 @@ export default function CalendarScreen() {
     setDraft({ mode: "create", start: d });
   };
 
-  // Month-grid drag & drop: the chip reports its drop point in window
-  // coordinates; the grid geometry measured at drag start turns it into a cell.
-  const startDrag = () => {
+  // Month-grid drag & drop: the chip reports the pointer's absolute window
+  // position; the grid geometry measured at drag start turns it into a cell.
+  // The dimmed chip is the drag's visible feedback while it is in flight.
+  const startDrag = (taskId: string) => {
+    setDragTaskId(taskId);
     gridRef.current?.measureInWindow((x, y, w, h) => {
       gridGeom.current = { x, y, width: w, height: h };
     });

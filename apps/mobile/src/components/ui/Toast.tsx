@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeOut, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -54,6 +54,8 @@ export function ToastHost({ children }: { children: ReactNode }) {
     const id = ++nextId.current;
     setItems((current) => [...current.slice(-(MAX_VISIBLE - 1)), { id, text, tone }]);
     setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), TOAST_MS);
+    // aria-live covers web and Android; iOS needs an explicit announcement.
+    if (Platform.OS !== "web") void AccessibilityInfo.announceForAccessibility(text);
   }, []);
 
   const api = useMemo(() => ({ show }), [show]);
@@ -70,7 +72,7 @@ function ToastOverlay({ items }: { items: ToastItem[] }) {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const s = useThemedStyles(toastStyles);
-  if (items.length === 0) return null;
+  // The overlay stays mounted so the last toast's FadeOut can play out.
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: "flex-end" }]}>
       <View style={[s.column, { bottom: insets.bottom + 96 }]}>

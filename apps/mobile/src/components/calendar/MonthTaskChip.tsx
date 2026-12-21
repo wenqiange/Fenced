@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { runOnJS } from "react-native-reanimated";
 import { radii } from "@fenced/ui";
 import type { LocalTask } from "../../lib/local-store";
 import { Txt } from "../ui";
@@ -11,7 +12,12 @@ const CHIP_TEXT_MAX = 14;
 /**
  * Task chip inside a month cell. Tap opens the task; a 12px+ drag reports the
  * drop point so the calendar can move the task's due date to that cell.
- * Gesture-only on purpose: the cell around it keeps the keyboard- and
+ * Gesture callbacks run on the UI thread with Reanimated's worklet plugin,
+ * so every JS-thread call goes through runOnJS (same pattern as the fence
+ * gate slider). The drop point is the pointer's absolute window position —
+ * the same coordinate space measureInWindow reports — so the cell under the
+ * finger is the cell that receives the task, wherever on the chip the drag
+ * started. Gesture-only on purpose: the cell around it keeps the keyboard- and
  * screen-reader-accessible path, the chip adds the pointer-only affordance.
  */
 export function MonthTaskChip({
@@ -24,13 +30,26 @@ export function MonthTaskChip({
   task: LocalTask;
   dragging: boolean;
   onOpen: () => void;
-  onDragStart: () => void;
+  onDragStart: (taskId: string) => void;
   onDrop: (taskId: string, x: number, y: number) => void;
 }) {
   const t = useThemeColors();
   const s = useThemedStyles(chipStyles);
-  const chipRef = useRef<View>(null);
-  const origin = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  const handleDragStart = useCallback(() => {
+    onDragStart(task.id);
+  }, [task.id, onDragStart]);
+
+  const handleDrop = useCallback(
+    (x: number, y: number) => {
+      onDrop(task.id, x, y);
+    },
+    [task.id, onDrop],
+  );
+
+  const handleOpen = useCallback(() => {
+    onOpen();
+  }, [onOpen]);
 
   const pan = Gesture
     .Pan()
@@ -39,23 +58,22 @@ export function MonthTaskChip({
     // Mouse drags on web can leave the chip mid-gesture; keep tracking them.
     .shouldCancelWhenOutside(false)
     .onBegin(() => {
-      onDragStart();
-      chipRef.current?.measureInWindow((x, y) => {
-        origin.current = { x, y };
-      });
+      runOnJS(handleDragStart)();
     })
-    .onEnd((e) => {
-      onDrop(task.id, origin.current.x + e.translationX, origin.current.y + e.translationY);
+    .onEnd((e, success) => {
+      if (!success) return;
+      runOnJS(handleDrop)(e.absoluteX, e.absoluteY);
     });
 
-  const tap = Gesture.Tap().onEnd(() => onOpen());
+  const tap = Gesture.Tap().onEnd(() => {
+    runOnJS(handleOpen)();
+  });
 
   const title = task.title.length > CHIP_TEXT_MAX ? `${task.title.slice(0, CHIP_TEXT_MAX - 1)}…` : task.title;
 
   return (
     <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
       <View
-        ref={chipRef}
         style={[s.chip, dragging && { opacity: 0.5 }]}
         accessible
         accessibilityLabel={task.title}

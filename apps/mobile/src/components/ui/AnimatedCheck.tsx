@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { useThemeColors } from "../../lib/theme";
@@ -13,6 +13,8 @@ const CHECK_LENGTH = 22;
  * the same beat a picket drops (brand motion: settle, not float). Under
  * Reduce Motion it simply appears — the haptic carries the reward. The
  * surrounding pressable owns the accessibility label; this mark is decorative.
+ * A mount that is already checked renders the stroke fully drawn — the draw
+ * animation belongs to the completion transition, not to every list re-mount.
  */
 export function AnimatedCheck({
   size = 24,
@@ -25,10 +27,16 @@ export function AnimatedCheck({
 }) {
   const t = useThemeColors();
   const reduce = useReducedMotion();
-  const draw = useSharedValue(0);
+  const draw = useSharedValue(checked ? 1 : 0);
+  const prev = useRef(checked);
 
   useEffect(() => {
-    draw.value = checked ? (reduce ? 1 : withTiming(1, { duration: 220 })) : 0;
+    if (checked && !prev.current) {
+      draw.value = reduce ? 1 : withTiming(1, { duration: 220 });
+    } else if (!checked && prev.current) {
+      draw.value = 0;
+    }
+    prev.current = checked;
   }, [checked, reduce, draw]);
 
   const animatedProps = useAnimatedProps(() => ({
