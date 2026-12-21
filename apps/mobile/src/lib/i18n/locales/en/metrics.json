@@ -30,6 +30,8 @@
     "a11y": "Focus streak for the last {{days}} days. {{active}} days with focus sessions.",
     "dayFocused": "{{minutes}} minutes focused",
     "dayNone": "no sessions",
+    "dayRested": "rest day",
+    "bridgeRestDay": "Bridge rest day",
     "repaired": "emergency pass used"
   },
   "tips": {

@@ -30,6 +30,8 @@
     "a11y": "Racha de los últimos {{days}} días. Días con sesiones de foco: {{active}}.",
     "dayFocused": "{{minutes}} minutos de foco",
     "dayNone": "sin sesiones",
+    "dayRested": "día de descanso",
+    "bridgeRestDay": "Guardar día de descanso",
     "repaired": "pase de emergencia usado"
   },
   "tips": {

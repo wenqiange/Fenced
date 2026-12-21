@@ -30,6 +30,8 @@
     "a11y": "Ratxa dels últims {{days}} dies. Dies amb sessions de concentració: {{active}}.",
     "dayFocused": "{{minutes}} minuts de concentració",
     "dayNone": "sense sessions",
+    "dayRested": "dia de descans",
+    "bridgeRestDay": "Desar dia de descans",
     "repaired": "passi d'emergència usat"
   },
   "tips": {

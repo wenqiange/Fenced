@@ -1,12 +1,13 @@
 import { memo, useMemo, useRef, useState, type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import Animated, { FadeInRight, useReducedMotion } from "react-native-reanimated";
 import Svg, { Line, Polygon, Rect } from "react-native-svg";
 import { fenceMaterial, motion, type FenceMaterial } from "@fenced/ui";
 import { useAppSelector } from "../../hooks/use-app-state";
 import { useTranslation } from "../../lib/i18n";
 import { formatDate, formatWeekdayInitial } from "../../lib/i18n/format";
-import { currentStreak, fenceLine, type FenceLineDay } from "../../lib/stats";
+import { freezeStreakDay } from "../../lib/local-store";
+import { currentStreak, fenceLine, streakFreezeStatus, type FenceLineDay } from "../../lib/stats";
 import { useThemeColors } from "../../lib/theme";
 import { Txt } from "../ui";
 
@@ -38,10 +39,12 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
   const t = useThemeColors();
   const { t: tr } = useTranslation("metrics");
   const history = useAppSelector((s) => s.sessionHistory);
+  const frozenDates = useAppSelector((s) => s.streakFrozenDates);
   const settingsStyle = useAppSelector((s) => s.settings.fenceStyle);
   const m = fenceMaterial(styleId ?? settingsStyle);
-  const line = useMemo(() => fenceLine(history, days), [history, days]);
-  const streak = useMemo(() => currentStreak(history), [history]);
+  const line = useMemo(() => fenceLine(history, days, undefined, frozenDates), [history, days, frozenDates]);
+  const streak = useMemo(() => currentStreak(history, undefined, frozenDates), [history, frozenDates]);
+  const freeze = useMemo(() => streakFreezeStatus(history, frozenDates), [history, frozenDates]);
   const scroll = useRef<ScrollView>(null);
   const reduce = useReducedMotion();
   const totalMinutes = line.reduce((s, d) => s + d.minutes, 0);
@@ -62,9 +65,28 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
             </Txt>
             {infoTip}
           </View>
-          <Txt variant="caption" tone="muted" numeric>
-            {Math.round(totalMinutes / 60)}h · {days}d
-          </Txt>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            {freeze.available && freeze.targetDate && (
+              <Pressable
+                onPress={() => freezeStreakDay(freeze.targetDate!)}
+                accessibilityRole="button"
+                hitSlop={8}
+                style={{
+                  backgroundColor: t.accentSoft,
+                  paddingHorizontal: 8,
+                  paddingVertical: 3,
+                  borderRadius: 8,
+                }}
+              >
+                <Txt variant="micro" weight="600" style={{ color: t.accent }}>
+                  {tr("streak.bridgeRestDay")}
+                </Txt>
+              </Pressable>
+            )}
+            <Txt variant="caption" tone="muted" numeric>
+              {Math.round(totalMinutes / 60)}h · {days}d
+            </Txt>
+          </View>
         </View>
       )}
       <ScrollView
@@ -117,14 +139,30 @@ const DayPanel = memo(function DayPanel({
     <View
       accessible
       accessibilityLabel={`${formatDate(day.date, { weekday: "long", month: "short", day: "numeric" })}: ${
-        day.minutes > 0 ? tr("streak.dayFocused", { minutes: day.minutes }) : tr("streak.dayNone")
+        day.minutes > 0
+          ? tr("streak.dayFocused", { minutes: day.minutes })
+          : day.frozen
+            ? tr("streak.dayRested")
+            : tr("streak.dayNone")
       }${day.repaired ? `, ${tr("streak.repaired")}` : ""}`}
       style={{ width, alignItems: "center" }}
     >
       <Svg width={width} height={H}>
         {/* Rails run continuously across days: the line stays connected. */}
-        <Rect x={0} y={H * 0.38} width={width} height={3} fill={m.rail} opacity={r > 0 ? 1 : 0.35} />
-        <Rect x={0} y={H * 0.72} width={width} height={3} fill={m.rail} opacity={r > 0 ? 1 : 0.35} />
+        <Rect x={0} y={H * 0.38} width={width} height={3} fill={m.rail} opacity={r > 0 || day.frozen ? 0.9 : 0.35} />
+        <Rect x={0} y={H * 0.72} width={width} height={3} fill={m.rail} opacity={r > 0 || day.frozen ? 0.9 : 0.35} />
+        {day.frozen && r === 0 && (
+          <Line
+            x1={3}
+            y1={H * 0.55}
+            x2={width - 3}
+            y2={H * 0.55}
+            stroke={accent}
+            strokeWidth={2}
+            strokeDasharray="3,3"
+            strokeLinecap="round"
+          />
+        )}
         {r > 0 &&
           Array.from({ length: pickets }, (_, i) => {
             const x = 2 + gap * (i + 1) + pw * i;

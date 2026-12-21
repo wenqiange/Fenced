@@ -207,6 +207,8 @@ export interface LocalAppState {
   sessionHistory: SessionHistoryEntry[];
   activeSession: ActiveSession | null;
   emergencyPassUses: string[];
+  /** Local YYYY-MM-DD dates bridged as rest days (streak freeze). */
+  streakFrozenDates: string[];
   dayPlan: DayPlan | null;
   lastPreset: SessionPreset | null;
   unacknowledgedCompletedSession?: SessionHistoryEntry | null;
@@ -275,6 +277,7 @@ const defaults: LocalAppState = {
   sessionHistory: [],
   activeSession: null,
   emergencyPassUses: [],
+  streakFrozenDates: [],
   dayPlan: null,
   lastPreset: null,
   unacknowledgedCompletedSession: null,
@@ -446,6 +449,7 @@ function migrate(parsed: Raw<LocalAppState>): LocalAppState {
     ),
     activeSession: parsed.activeSession ?? null,
     emergencyPassUses: parsed.emergencyPassUses ?? [],
+    streakFrozenDates: Array.isArray(parsed.streakFrozenDates) ? parsed.streakFrozenDates : [],
     dayPlan: parsed.dayPlan ?? null,
     lastPreset: parsed.lastPreset ?? null,
     settings: {
@@ -1088,4 +1092,20 @@ export function updateLocalCirclePresence(
         : c
     ),
   });
+}
+
+// ─── Streak Freeze / Rest Day ────────────────────────────────────────────────
+
+/**
+ * Records a local YYYY-MM-DD rest day so the fence line bridges across it
+ * without loss framing. Idempotent if the day is already frozen.
+ */
+export function freezeStreakDay(dayKey: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return false;
+  if (state.streakFrozenDates.includes(dayKey)) return false;
+  commit({
+    ...state,
+    streakFrozenDates: [...state.streakFrozenDates, dayKey].slice(-60),
+  });
+  return true;
 }

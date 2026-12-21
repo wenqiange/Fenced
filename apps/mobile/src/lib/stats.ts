@@ -65,20 +65,78 @@ export function weekStats(history: readonly HistorySession[], now = new Date()) 
   return { focusMinutes, shieldHits, sessions };
 }
 
+/** Maximum gentle rest-day bridges per ISO week (no loss framing). */
+export const STREAK_FREEZES_PER_WEEK = 1;
+
 /**
  * Consecutive local days with a completed session, ending today — or ending
  * yesterday, so the line isn't shown as broken before today's session.
+ * Dates in `frozenDates` bridge a rest day without breaking the streak or
+ * inflating the completed-day count.
  */
-export function currentStreak(history: readonly HistorySession[], now = new Date()): number {
+export function currentStreak(
+  history: readonly HistorySession[],
+  now = new Date(),
+  frozenDates: readonly string[] = [],
+): number {
   const days = new Set(history.filter(completed).map((s) => dateKey(new Date(s.completedAt))));
+  const frozen = new Set(frozenDates);
   const cursor = new Date(now);
-  if (!days.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  if (!days.has(dateKey(cursor)) && !frozen.has(dateKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
   let streak = 0;
-  while (days.has(dateKey(cursor))) {
-    streak += 1;
+  while (days.has(dateKey(cursor)) || frozen.has(dateKey(cursor))) {
+    if (days.has(dateKey(cursor))) streak += 1;
     cursor.setDate(cursor.getDate() - 1);
   }
   return streak;
+}
+
+export interface StreakFreezeStatus {
+  available: boolean;
+  /** Local YYYY-MM-DD date of yesterday when eligible to bridge, else null. */
+  targetDate: string | null;
+  usedThisWeek: number;
+  maxPerWeek: number;
+}
+
+/**
+ * Reports whether yesterday can be bridged as a rest day to keep an active
+ * fence line continuous (max `STREAK_FREEZES_PER_WEEK` per ISO week).
+ */
+export function streakFreezeStatus(
+  history: readonly HistorySession[],
+  frozenDates: readonly string[],
+  now = new Date(),
+): StreakFreezeStatus {
+  const weekStartKey = dateKey(startOfWeek(now));
+  const usedThisWeek = frozenDates.filter((k) => k >= weekStartKey).length;
+  const maxPerWeek = STREAK_FREEZES_PER_WEEK;
+
+  if (usedThisWeek >= maxPerWeek) {
+    return { available: false, targetDate: null, usedThisWeek, maxPerWeek };
+  }
+
+  const yesterday = new Date(now);
+  yesterday.setHours(0, 0, 0, 0);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yKey = dateKey(yesterday);
+
+  const days = new Set(history.filter(completed).map((s) => dateKey(new Date(s.completedAt))));
+  const frozen = new Set(frozenDates);
+  if (days.has(yKey) || frozen.has(yKey)) {
+    return { available: false, targetDate: null, usedThisWeek, maxPerWeek };
+  }
+
+  const dayBefore = new Date(yesterday);
+  dayBefore.setDate(dayBefore.getDate() - 1);
+  const priorStreak = currentStreak(history, dayBefore, frozenDates);
+  if (priorStreak <= 0) {
+    return { available: false, targetDate: null, usedThisWeek, maxPerWeek };
+  }
+
+  return { available: true, targetDate: yKey, usedThisWeek, maxPerWeek };
 }
 
 export interface FenceLineDay {
@@ -88,6 +146,8 @@ export interface FenceLineDay {
   sessions: number;
   /** An emergency pass was used: drawn as a repaired joint, never a gap. */
   repaired: boolean;
+  /** Bridged as a rest day via streak freeze. */
+  frozen: boolean;
 }
 
 /** Oldest first, `days` long, ending today. */
@@ -95,14 +155,24 @@ export function fenceLine(
   history: readonly HistorySession[],
   days: number,
   now = new Date(),
+  frozenDates: readonly string[] = [],
 ): FenceLineDay[] {
+  const frozen = new Set(frozenDates);
   const byDay = new Map<string, FenceLineDay>();
   const out: FenceLineDay[] = [];
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(now);
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - i);
-    const day: FenceLineDay = { key: dateKey(d), date: d, minutes: 0, sessions: 0, repaired: false };
+    const key = dateKey(d);
+    const day: FenceLineDay = {
+      key,
+      date: d,
+      minutes: 0,
+      sessions: 0,
+      repaired: false,
+      frozen: frozen.has(key),
+    };
     byDay.set(day.key, day);
     out.push(day);
   }
@@ -113,6 +183,7 @@ export function fenceLine(
     if (!completed(s)) continue;
     day.minutes += s.durationMinutes;
     day.sessions += 1;
+    day.frozen = false;
   }
   return out;
 }

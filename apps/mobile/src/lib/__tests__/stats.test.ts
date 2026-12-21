@@ -6,6 +6,7 @@ import {
   fenceLine,
   focusedDurationLabel,
   hourlyBreaches,
+  streakFreezeStatus,
   timeReclaimedMinutes,
   vulnerableHour,
   weekStats,
@@ -83,4 +84,34 @@ test("computeReachMap populates 7x24 grid and computes max density cell", () => 
   assert.equal(map.totalReclaimedMinutes, (4 + 1 + 2) * 6);
   assert.ok(map.maxDensityCell);
   assert.equal(map.maxDensityCell?.hour, 10);
+});
+
+test("streak freeze bridges a rest day without inflating completed-day count", () => {
+  // Completed Mar 8 and Mar 9; missed Mar 10 (yesterday); today is Mar 11.
+  const h = [s(8, 10, 25), s(9, 10, 25)];
+  assert.equal(currentStreak(h, NOW), 0);
+
+  const status = streakFreezeStatus(h, [], NOW);
+  assert.equal(status.available, true);
+  assert.equal(status.targetDate, "2026-03-10");
+  assert.equal(status.usedThisWeek, 0);
+
+  // After freezing 2026-03-10, streak recovers to 2 completed days (not 3).
+  const frozen = ["2026-03-10"];
+  assert.equal(currentStreak(h, NOW, frozen), 2);
+  // Adding a session today grows it to 3.
+  assert.equal(currentStreak([...h, s(11, 10, 25)], NOW, frozen), 3);
+  // Weekly budget (1/week) is now spent.
+  assert.equal(streakFreezeStatus(h, frozen, NOW).available, false);
+  // Fence line marks Mar 10 as frozen.
+  const line = fenceLine(h, 4, NOW, frozen);
+  assert.deepEqual(
+    line.map((d) => [d.key, d.frozen]),
+    [
+      ["2026-03-08", false],
+      ["2026-03-09", false],
+      ["2026-03-10", true],
+      ["2026-03-11", false],
+    ],
+  );
 });
