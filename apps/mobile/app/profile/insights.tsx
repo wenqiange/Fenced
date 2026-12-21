@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,7 +8,7 @@ import type { WeeklyCoachBrief } from "@fenced/ai/client";
 import { computeEnergyCurve } from "@fenced/core";
 import { radii } from "@fenced/ui";
 import { FenceLineStreakBanner } from "../../src/components/fence";
-import { Badge, Button, FenceCard, IconButton, SectionHeader, Txt } from "../../src/components/ui";
+import { Badge, Button, FenceCard, IconButton, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
@@ -100,7 +100,7 @@ export default function InsightsScreen() {
       setBrief(result);
       await AsyncStorage.setItem(COACH_CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), brief: result }));
     } catch {
-      setError("Coach unavailable — the numbers above are still the source of truth.");
+      setError(tr("coach.error"));
     } finally {
       setLoading(false);
     }
@@ -109,7 +109,7 @@ export default function InsightsScreen() {
   function fenceWeakHour() {
     if (!weak) return;
     addFencedHour({
-      label: `${formatHour(weak.hour)} guard`,
+      label: tr("radar.guardLabel", { hour: formatHour(weak.hour) }),
       daysOfWeek: [1, 2, 3, 4, 5],
       startTime: `${pad(weak.hour)}:00`,
       endTime: `${pad((weak.hour + 1) % 24)}:00`,
@@ -129,28 +129,28 @@ export default function InsightsScreen() {
       <ScrollView contentContainerStyle={s.scroll}>
         <View style={s.grid}>
           <Stat icon="time-outline" value={formatFocusHours(progress.weekFocusMinutes)} label={tr("stats.focused")} color={t.accent} />
-          <Stat icon="git-commit-outline" value={`${progress.streakDays}d`} label={tr("stats.streak")} color={t.accentAlt} />
-          <Stat icon="checkmark-done-outline" value={completionRate == null ? "—" : `${completionRate}%`} label={tr("stats.finished")} color={t.success} />
-          <Stat icon="hourglass-outline" value={`~${formatFocusHours(reclaimed)}`} label={tr("stats.reclaimed")} color={t.info} />
+          <Stat icon="git-commit-outline" value={`${progress.streakDays}d`} label={tr("stats.streak")} color={t.accentAlt} infoTip={<InfoTip id="streak" size={16} />} />
+          <Stat icon="checkmark-done-outline" value={completionRate == null ? "—" : `${completionRate}%`} label={tr("stats.finished")} color={t.success} infoTip={<InfoTip id="completionRate" size={16} />} />
+          <Stat icon="hourglass-outline" value={`~${formatFocusHours(reclaimed)}`} label={tr("stats.reclaimed")} color={t.info} infoTip={<InfoTip id="distractionDebt" size={16} />} />
         </View>
         <Txt variant="caption" tone="muted" style={{ marginTop: 6 }}>
           {tr("estimate", { minutes: MINUTES_PER_INTERCEPT })}
         </Txt>
 
-        <SectionHeader title={tr("fenceLine")} />
+        <SectionHeader title={tr("fenceLine")} accessory={<InfoTip id="streak" />} />
         <FenceCard>
           <FenceLineStreakBanner days={30} />
         </FenceCard>
 
-        <SectionHeader title="Breach radar" />
+        <SectionHeader title={tr("radar.title")} accessory={<InfoTip id="breachRadar" />} />
         <FenceCard>
           <View style={{ flexDirection: "row", gap: 14, marginBottom: 12 }}>
-            <Legend color={t.accent} icon="shield-checkmark-outline" label="Sessions" />
-            <Legend color={t.breach} icon="hand-left-outline" label="Shield hits" />
+            <Legend color={t.accent} icon="shield-checkmark-outline" label={tr("radar.sessions")} />
+            <Legend color={t.breach} icon="hand-left-outline" label={tr("radar.hits")} />
           </View>
           <View
             accessible
-            accessibilityLabel={`Sessions and shield hits by hour of day. ${totalHits} shield hits in total.${weak ? ` Most around ${formatHour(weak.hour)}.` : ""}`}
+            accessibilityLabel={`${tr("radar.a11y", { hits: totalHits })}${weak ? ` ${tr("radar.a11yWeak", { hour: formatHour(weak.hour) })}` : ""}`}
             style={s.radar}
           >
             {buckets.map((b) => (
@@ -177,26 +177,25 @@ export default function InsightsScreen() {
               <Ionicons name="bulb-outline" size={18} color={t.breach} />
               <View style={{ flex: 1 }}>
                 <Txt variant="callout">
-                  Reaches for fenced apps cluster around {formatHour(weak.hour)} ({weak.shieldHits} shield hits across {weak.sessions} session
-                  {weak.sessions === 1 ? "" : "s"}).
+                  {tr("radar.cluster", { hour: formatHour(weak.hour), hits: weak.shieldHits, count: weak.sessions })}
                 </Txt>
                 {alreadyFenced || added ? (
                   <View style={{ marginTop: 8 }}>
-                    <Badge label="Fenced Hour covers it" tone="success" />
+                    <Badge label={tr("radar.covered")} tone="success" />
                   </View>
                 ) : (
-                  <Button label={`Add a Fenced Hour at ${formatHour(weak.hour)}`} kind="secondary" icon="time-outline" onPress={fenceWeakHour} style={{ marginTop: 10 }} />
+                  <Button label={tr("radar.addBlock", { hour: formatHour(weak.hour) })} kind="secondary" icon="time-outline" onPress={fenceWeakHour} style={{ marginTop: 10 }} />
                 )}
               </View>
             </View>
           ) : (
             <Txt variant="caption" tone="muted" style={{ marginTop: 12 }}>
-              A pattern shows up once there are a few shield hits to compare. Nothing to act on yet.
+              {tr("radar.empty")}
             </Txt>
           )}
         </FenceCard>
 
-        <SectionHeader title={tr("energy.title")} />
+        <SectionHeader title={tr("energy.title")} accessory={<InfoTip id="energyCurve" />} />
         <FenceCard>
           {energyProfile.hasPersonalPeak && energyProfile.sampleSessions >= MIN_ENERGY_SESSIONS ? (
             <>
@@ -230,7 +229,7 @@ export default function InsightsScreen() {
           )}
         </FenceCard>
 
-        <SectionHeader title={tr("reach.title")} />
+        <SectionHeader title={tr("reach.title")} accessory={<InfoTip id="reachMap" />} />
         <FenceCard>
           <Txt variant="caption" tone="muted" style={{ marginBottom: 10 }}>
             {tr("reach.intro")}
@@ -303,24 +302,24 @@ export default function InsightsScreen() {
           )}
         </FenceCard>
 
-        <SectionHeader title="Distraction Debt Ledger" />
+        <SectionHeader title={tr("debt.title")} accessory={<InfoTip id="distractionDebt" />} />
         <FenceCard>
           <Txt variant="caption" tone="muted" style={{ marginBottom: 10 }}>
-            Every blocked reach earns {MINUTES_PER_INTERCEPT} minutes of guilt-free free time. Spend it intentionally instead of by accident.
+            {tr("debt.intro", { minutes: MINUTES_PER_INTERCEPT })}
           </Txt>
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
             <Txt variant="title1" numeric tone="accent">
               {formatFocusHours(debtBalance)}
             </Txt>
             <Txt variant="callout" tone="muted">
-              available to spend
+              {tr("debt.available")}
             </Txt>
           </View>
           {debtSpentNow ? (
-            <Badge label="Enjoy it — no catch" tone="success" />
+            <Badge label={tr("debt.enjoy")} tone="success" />
           ) : (
             <Button
-              label="Spend 15 minutes, guilt-free"
+              label={tr("debt.spendCta")}
               kind="secondary"
               icon="cafe-outline"
               disabled={debtBalance < 15}
@@ -332,16 +331,16 @@ export default function InsightsScreen() {
           )}
           {debtSpent > 0 && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
-              {formatFocusHours(debtSpent)} spent intentionally so far.
+              {tr("debt.spentSoFar", { amount: formatFocusHours(debtSpent) })}
             </Txt>
           )}
         </FenceCard>
 
         {llmOk && (
           <>
-            <SectionHeader title="Weekly coach" />
+            <SectionHeader title={tr("coach.title")} accessory={<InfoTip id="weeklyCoach" />} />
             <FenceCard>
-              <Badge label="AI suggests" tone="info" />
+              <Badge label={tr("coach.badge")} tone="info" />
               {brief ? (
                 <>
                   <Txt variant="headline" style={{ marginTop: 8 }}>
@@ -358,14 +357,14 @@ export default function InsightsScreen() {
                 </>
               ) : (
                 <Txt variant="callout" tone="muted" style={{ marginTop: 8 }}>
-                  The numbers above are authoritative. Generate a short brief from them (cached for a week).
+                  {tr("coach.intro")}
                 </Txt>
               )}
               {loading ? (
                 <ActivityIndicator color={t.accent} style={{ marginTop: 12 }} />
               ) : (
                 <Button
-                  label={brief ? "Cached for this week" : auth.isSignedIn ? "Generate weekly coach" : "Sign in for weekly coach"}
+                  label={brief ? tr("coach.cached") : auth.isSignedIn ? tr("coach.generate") : tr("coach.signIn")}
                   kind="secondary"
                   disabled={!auth.isSignedIn || Boolean(brief)}
                   onPress={() => void generateCoach()}
@@ -425,17 +424,34 @@ export default function InsightsScreen() {
   );
 }
 
-function Stat({ icon, value, label, color }: { icon: React.ComponentProps<typeof Ionicons>["name"]; value: string; label: string; color: string }) {
+function Stat({
+  icon,
+  value,
+  label,
+  color,
+  infoTip,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  value: string;
+  label: string;
+  color: string;
+  infoTip?: ReactNode;
+}) {
   const s = useThemedStyles(createStyles);
   return (
-    <View style={s.stat} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Ionicons name={icon} size={20} color={color} />
-      <Txt variant="title2" numeric style={{ marginTop: 6 }}>
-        {value}
-      </Txt>
-      <Txt variant="caption" tone="muted">
-        {label}
-      </Txt>
+    <View style={s.stat}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Ionicons name={icon} size={20} color={color} />
+        {infoTip}
+      </View>
+      <View accessible accessibilityLabel={`${label}: ${value}`}>
+        <Txt variant="title2" numeric style={{ marginTop: 6 }}>
+          {value}
+        </Txt>
+        <Txt variant="caption" tone="muted">
+          {label}
+        </Txt>
+      </View>
     </View>
   );
 }

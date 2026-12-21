@@ -24,6 +24,7 @@ const SAME_AS_ENGLISH = new Set([
   "session.fence.apps_one",
   "session.fence.apps_other",
   "ca:common.notes",
+  "ca:insights.radar.sessions",
   "ca:tasks.priority.urgent",
 ]);
 

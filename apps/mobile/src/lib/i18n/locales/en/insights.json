@@ -2,38 +2,68 @@
   "title": "Insights",
   "stats": {
     "focused": "Focused this week",
-    "streak": "Fence line",
+    "streak": "Streak",
     "finished": "Finished (30d)",
     "reclaimed": "Time reclaimed"
   },
-  "estimate": "Time reclaimed estimates {{minutes}} minutes of refocusing saved per blocked reach. It is an estimate, not a measurement.",
-  "fenceLine": "Fence line · 30 days",
+  "estimate": "Time reclaimed estimates {{minutes}} minutes of refocusing saved per blocked attempt. It is an estimate, not a measurement.",
+  "fenceLine": "Streak · 30 days",
+  "radar": {
+    "title": "Distractions by hour",
+    "sessions": "Sessions",
+    "hits": "Blocked attempts",
+    "a11y": "Sessions and blocked attempts by hour of day. {{hits}} blocked attempts in total.",
+    "a11yWeak": "Most around {{hour}}.",
+    "cluster_one": "Blocked attempts cluster around {{hour}} ({{hits}} attempts across {{count}} session).",
+    "cluster_other": "Blocked attempts cluster around {{hour}} ({{hits}} attempts across {{count}} sessions).",
+    "covered": "Scheduled block covers it",
+    "addBlock": "Block distractions at {{hour}}",
+    "guardLabel": "{{hour}} block",
+    "empty": "A pattern shows up once there are a few blocked attempts to compare. Nothing to act on yet."
+  },
   "energy": {
-    "title": "Biological Energy Curve",
+    "title": "Peak focus hours",
     "lark": "Morning Lark",
     "owl": "Night Owl",
-    "balanced": "Balanced Chronotype",
+    "balanced": "Balanced rhythm",
     "peak": "Peak ~{{hour}}",
-    "peakBody": "Your personal focus efficiency peaks around {{hour}}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.",
-    "noPeak": "No hour stands out as your personal peak yet. It takes at least two completed sessions in the same hour, and at least as many completed as cut short.",
+    "peakBody": "Your focus efficiency peaks around {{hour}}. Save this window for your toughest tasks.",
+    "noPeak": "No hour stands out as your personal peak yet. It takes at least two completed sessions in the same hour, and at least as many completed as ended early.",
     "empty": "Complete {{n}} sessions to discover your peak hour. Until then this is the generic baseline, not your data."
   },
   "reach": {
-    "title": "Reach Map · 7×24",
-    "intro": "Every day of the week, every hour. No shame, just a map of when you focus and when you reach for a fenced app.",
-    "cellA11y": "{{day}} {{hour}}: {{minutes}} focus minutes, {{hits}} shield hits",
+    "title": "Weekly focus & distraction map · 7×24",
+    "intro": "Every day of the week, every hour. No shame — just a map of when you focus and when you try to open a blocked app.",
+    "cellA11y": "{{day}} {{hour}}: {{minutes}} focus minutes, {{hits}} blocked attempts",
     "mostActive": "Your most active cell: {{day}} around {{hour}}.",
     "tooEarly": "Too early to call a pattern — the map keeps filling as you focus."
   },
+  "debt": {
+    "title": "Earned free time",
+    "intro": "Every blocked attempt estimates {{minutes}} minutes of guilt-free free time. Spend it intentionally instead of by accident.",
+    "available": "available to spend",
+    "enjoy": "Enjoy it — no catch",
+    "spendCta": "Spend 15 minutes, guilt-free",
+    "spentSoFar": "{{amount}} spent intentionally so far."
+  },
+  "coach": {
+    "title": "Weekly coach",
+    "badge": "AI suggests",
+    "intro": "The numbers above are authoritative. Generate a short brief from them (cached for a week).",
+    "cached": "Cached for this week",
+    "generate": "Generate weekly coach",
+    "signIn": "Sign in for weekly coach",
+    "error": "Coach unavailable — the numbers above are still the source of truth."
+  },
   "notice": {
-    "ios": "We can't see what you do in your apps. Apple doesn't tell us. Shield hits are counted on this phone.",
-    "other": "App names for shield hits are stored on this phone only."
+    "ios": "We can't see what you do in your apps. Apple doesn't tell us. Blocked attempts are counted on this phone.",
+    "other": "App names for blocked attempts are stored on this phone only."
   },
   "recent": {
     "title": "Recent sessions",
-    "empty": "No sessions yet. Your first panel shows up here.",
-    "leftEarly": "left early",
-    "hits_one": "{{count}} hit",
-    "hits_other": "{{count}} hits"
+    "empty": "No sessions yet. Your first session shows up here.",
+    "leftEarly": "ended early",
+    "hits_one": "{{count}} blocked",
+    "hits_other": "{{count}} blocked"
   }
 }

@@ -8,22 +8,52 @@
   },
   "estimate": "El temps recuperat calcula {{minutes}} minuts estalviats de tornar-te a concentrar per cada intent bloquejat. És una estimació, no una mesura.",
   "fenceLine": "Ratxa · 30 dies",
+  "radar": {
+    "title": "Distraccions per hora",
+    "sessions": "Sessions",
+    "hits": "Intents bloquejats",
+    "a11y": "Sessions i intents bloquejats per hora del dia. {{hits}} intents bloquejats en total.",
+    "a11yWeak": "La majoria al voltant de {{hour}}.",
+    "cluster_one": "Els intents bloquejats es concentren al voltant de {{hour}} ({{hits}} intents en {{count}} sessió).",
+    "cluster_other": "Els intents bloquejats es concentren al voltant de {{hour}} ({{hits}} intents en {{count}} sessions).",
+    "covered": "Ja tens un horari bloquejat aquí",
+    "addBlock": "Bloquejar distraccions a les {{hour}}",
+    "guardLabel": "Bloqueig {{hour}}",
+    "empty": "Veuràs un patró quan hi hagi alguns intents bloquejats per comparar. De moment no cal actuar."
+  },
   "energy": {
-    "title": "Corba d'energia biològica",
+    "title": "Les teves millors hores de concentració",
     "lark": "Alosa matinera",
     "owl": "Mussol nocturn",
-    "balanced": "Cronotip equilibrat",
+    "balanced": "Ritme equilibrat",
     "peak": "Pic ~{{hour}}",
-    "peakBody": "La teva concentració rendeix més al voltant d'aquesta hora: {{hour}}. Reserva aquesta franja per a les tasques de més càrrega: més concentració amb menys fricció.",
+    "peakBody": "La teva concentració rendeix més al voltant de {{hour}}. Reserva aquesta franja per a les tasques més exigents.",
     "noPeak": "Encara no destaca cap hora com el teu pic personal. Calen almenys dues sessions completades a la mateixa hora, i com a mínim tantes de completades com d'interrompudes.",
     "empty": "Completa {{n}} sessions per descobrir la teva hora pic. Fins llavors, això és la referència genèrica, no les teves dades."
   },
   "reach": {
-    "title": "Mapa d'impulsos · 7×24",
+    "title": "Mapa setmanal de concentració i distraccions · 7×24",
     "intro": "Cada dia de la setmana, cada hora. Sense culpa: només un mapa de quan et concentres i quan intentes obrir una app bloquejada.",
     "cellA11y": "{{day}} {{hour}}: minuts de concentració, {{minutes}}; intents bloquejats, {{hits}}",
     "mostActive": "La teva casella més activa: {{day}}, {{hour}}.",
     "tooEarly": "Encara és aviat per parlar d'un patró: el mapa s'anirà omplint a mesura que et concentris."
+  },
+  "debt": {
+    "title": "Temps lliure guanyat",
+    "intro": "Cada intent bloquejat suma uns {{minutes}} minuts estimats de temps lliure sense culpa. Gaudeix-los a propòsit, no per impuls.",
+    "available": "disponible per gastar",
+    "enjoy": "Gaudeix-lo sense culpa",
+    "spendCta": "Gastar 15 minuts sense culpa",
+    "spentSoFar": "{{amount}} gastat a propòsit fins ara."
+  },
+  "coach": {
+    "title": "Resum setmanal amb IA",
+    "badge": "Suggeriment d'IA",
+    "intro": "Les dades de dalt són la referència real. Genera un resum breu a partir d'aquestes xifres (es desa una setmana).",
+    "cached": "Desat per a aquesta setmana",
+    "generate": "Generar resum setmanal",
+    "signIn": "Inicia sessió per veure el resum",
+    "error": "Resum no disponible ara: les dades de dalt continuen sent la teva referència."
   },
   "notice": {
     "ios": "No podem veure què fas a les teves apps. Apple no ens ho diu. Els intents bloquejats es compten en aquest telèfon.",
@@ -31,9 +61,9 @@
   },
   "recent": {
     "title": "Sessions recents",
-    "empty": "Encara no hi ha sessions. El teu primer tram apareixerà aquí.",
+    "empty": "Encara no hi ha sessions. La teva primera sessió apareixerà aquí.",
     "leftEarly": "sortida anticipada",
-    "hits_one": "{{count}} intent",
-    "hits_other": "{{count}} intents"
+    "hits_one": "{{count}} bloqueig",
+    "hits_other": "{{count}} bloqueigs"
   }
 }
