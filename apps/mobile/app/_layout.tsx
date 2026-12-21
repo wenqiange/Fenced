@@ -6,6 +6,7 @@ export { ErrorBoundary } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { View, ActivityIndicator, StyleSheet, Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { loadFonts } from "../src/lib/fonts";
 import { WEB_FONT_STACK } from "../src/lib/web-font";
 import { ActiveSessionBanner } from "../src/components/session/ActiveSessionBanner";
 import { AuthProvider } from "../src/lib/auth";
@@ -38,7 +39,9 @@ function Bootstrap({ children }: { children: ReactNode }) {
       }
     }, 1500);
 
-    void Promise.all([hydrateOnboarding(), hydrateAppState()])
+    // The font load joins the hydration gate so the splash covers it and the
+    // first paint renders in Geist instead of flashing the system font.
+    void Promise.all([hydrateOnboarding(), hydrateAppState(), loadFonts()])
       .catch((err) => {
         console.warn("[boot] Hydration error:", err);
       })

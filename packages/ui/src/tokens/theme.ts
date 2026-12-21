@@ -95,7 +95,9 @@ export const lightTheme: ThemeColors = {
   accent: colors.pine,
   accentSoft: colors.sand,
   onAccentSoft: colors.pine,
-  accentAlt: colors.timber,
+  // Timber on paper is the brand's risky pair (2.8:1 raw); the marks role
+  // needs 3:1, so it takes the brand doc's darker timber. Text keeps timberInk.
+  accentAlt: "#A8732F",
   primary: colors.pine,
   primaryPressed: colors.pine600,
   track: "#E8E4DE",
@@ -164,7 +166,9 @@ export const darkTheme: ThemeColors = {
   breachSoft: "#332A1B",
   breachInk: "#E88A3C",
   timberInk: "#D9A566",
-  controlBorder: "#5A524A",
+  // 1.4.11: a control border must read 3:1 against what it sits on; the old
+  // #5A524A was 2.4:1 on the slate background.
+  controlBorder: "#7A7166",
   shadow: "#000000",
   statusBar: "light",
 };
