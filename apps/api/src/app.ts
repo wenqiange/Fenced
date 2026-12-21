@@ -115,6 +115,31 @@ app.use("/calendar/feed/*", rateLimit({ name: "feed", windowMs: 60 * 1000, max: 
 app.use("/auth/*", rateLimit({ name: "auth", windowMs: 60 * 1000, max: 30 }));
 app.use("/oauth/*", rateLimit({ name: "oauth", windowMs: 60 * 1000, max: 20 }));
 app.use("/webhooks/*", rateLimit({ name: "webhooks", windowMs: 60 * 1000, max: 60 }));
+app.use("/api/feedback", rateLimit({ name: "feedback", windowMs: 60 * 1000, max: 10 }));
+
+const FeedbackPayload = z.object({
+  message: z.string().trim().min(3).max(2000),
+  category: z.enum(["bug", "feature", "general"]).default("general"),
+  locale: z.string().max(16).optional(),
+});
+
+app.post("/api/feedback", async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON payload" }, 400);
+  }
+  const parsed = FeedbackPayload.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Malformed feedback", details: parsed.error.issues }, 400);
+  }
+  // Structured non-PII intake log (no user identifiers stored).
+  console.info(
+    `[feedback] category=${parsed.data.category} locale=${parsed.data.locale ?? "unknown"} len=${parsed.data.message.length}`,
+  );
+  return c.json({ ok: true, receivedAt: new Date().toISOString() }, 201);
+});
 
 app.get("/health", async (c) => {
   let dbOk = false;
