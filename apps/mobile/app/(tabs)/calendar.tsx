@@ -5,11 +5,12 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { radii } from "@fenced/ui";
 import { EventSheet, type EventDraft } from "../../src/components/calendar/EventSheet";
-import { AnimatedPressable, IconButton, SegmentedControl, Txt } from "../../src/components/ui";
+import { AnimatedPressable, EmptyState, IconButton, SegmentedControl, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useNow } from "../../src/hooks/use-now";
 import { layoutDay, monthMatrix } from "../../src/lib/calendar-grid";
-import { useLanguage } from "../../src/lib/i18n";
+import { getCalendarEmptyState } from "../../src/lib/empty-states";
+import { useLanguage, useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatTime, formatWeekdayInitial } from "../../src/lib/i18n/format";
 import { getFencedHoursForToday, parseHour, type LocalCalendarEvent } from "../../src/lib/local-store";
 import { dateKey } from "../../src/lib/stats";
@@ -33,6 +34,7 @@ function startOfWeek(d: Date): Date {
 
 export default function CalendarScreen() {
   useLanguage(); // this tab stays mounted while the language changes
+  const { t: tr } = useTranslation("calendar");
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const [mode, setMode] = useState<ViewMode>("day");
@@ -53,6 +55,44 @@ export default function CalendarScreen() {
     [dayEvents, selected],
   );
   const fenced = useMemo(() => getFencedHoursForToday(selected), [fencedHours, selected]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const weekEventCount = useMemo(() => {
+    const start = startOfWeek(selected);
+    const keys = new Set<string>();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start);
+      d.setDate(d.getDate() + i);
+      keys.add(dateKey(d));
+    }
+    return events.filter((e) => keys.has(dateKey(new Date(e.startAt)))).length;
+  }, [events, selected]);
+
+  const monthEventCount = useMemo(() => {
+    const year = selected.getFullYear();
+    const month = selected.getMonth();
+    return events.filter((e) => {
+      const d = new Date(e.startAt);
+      return d.getFullYear() === year && d.getMonth() === month;
+    }).length;
+  }, [events, selected]);
+
+  const calendarEmpty = useMemo(
+    () =>
+      getCalendarEmptyState({
+        mode,
+        dayEventCount: dayEvents.length,
+        dayAllDayCount: allDay.length,
+        dayFencedCount: fenced.length,
+        periodEventCount: mode === "week" ? weekEventCount : monthEventCount,
+      }),
+    [mode, dayEvents.length, allDay.length, fenced.length, weekEventCount, monthEventCount],
+  );
+
+  const openNewFocusBlock = () => {
+    const d = new Date(selected);
+    d.setHours(isToday ? Math.min(23, now.getHours() + 1) : 9, 0, 0, 0);
+    setDraft({ mode: "create", start: d });
+  };
 
   // Open the day view around "now" (or 8am on other days).
   useEffect(() => {
@@ -98,11 +138,7 @@ export default function CalendarScreen() {
             <IconButton
               icon="add"
               label="New event or focus block"
-              onPress={() => {
-                const d = new Date(selected);
-                d.setHours(isToday ? now.getHours() + 1 : 9, 0, 0, 0);
-                setDraft({ mode: "create", start: d });
-              }}
+              onPress={openNewFocusBlock}
               color={t.accent}
             />
           </View>
@@ -145,6 +181,22 @@ export default function CalendarScreen() {
                   </Txt>
                 </AnimatedPressable>
               ))}
+            </View>
+          )}
+          {/* Pinned above the auto-scrolled 24h timeline so empty days show guidance immediately. */}
+          {calendarEmpty === "day-empty" && (
+            <View style={s.emptyWrap}>
+              <EmptyState
+                variant="calendar-slots"
+                compact
+                card
+                testID="calendar-empty-state"
+                title={tr("empty.dayTitle")}
+                body={tr("empty.dayBody")}
+                ctaLabel={tr("empty.planCta")}
+                ctaIcon="calendar-outline"
+                onCtaPress={openNewFocusBlock}
+              />
             </View>
           )}
           <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: 140 }}>
@@ -227,7 +279,16 @@ export default function CalendarScreen() {
         </>
       )}
 
-      {mode === "week" && <WeekView selected={selected} onSelect={setSelected} events={events} onOpen={(e) => setDraft({ mode: "edit", event: e })} />}
+      {mode === "week" && (
+        <WeekView
+          selected={selected}
+          onSelect={setSelected}
+          events={events}
+          onOpen={(e) => setDraft({ mode: "edit", event: e })}
+          empty={calendarEmpty === "week-empty"}
+          onPlanBlock={openNewFocusBlock}
+        />
+      )}
 
       {mode === "month" && (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 140 }}>
@@ -272,6 +333,20 @@ export default function CalendarScreen() {
               );
             })}
           </View>
+          {calendarEmpty === "month-empty" && (
+            <EmptyState
+              variant="calendar-slots"
+              compact
+              card
+              testID="calendar-empty-state"
+              style={{ marginTop: 16 }}
+              title={tr("empty.monthTitle")}
+              body={tr("empty.monthBody")}
+              ctaLabel={tr("empty.planCta")}
+              ctaIcon="calendar-outline"
+              onCtaPress={openNewFocusBlock}
+            />
+          )}
         </ScrollView>
       )}
 
@@ -285,12 +360,17 @@ function WeekView({
   onSelect,
   events,
   onOpen,
+  empty,
+  onPlanBlock,
 }: {
   selected: Date;
   onSelect: (d: Date) => void;
   events: LocalCalendarEvent[];
   onOpen: (e: LocalCalendarEvent) => void;
+  empty: boolean;
+  onPlanBlock: () => void;
 }) {
+  const { t: tr } = useTranslation("calendar");
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const start = startOfWeek(selected);
@@ -301,6 +381,20 @@ function WeekView({
   });
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 140 }}>
+      {empty && (
+        <EmptyState
+          variant="calendar-slots"
+          compact
+          card
+          testID="calendar-empty-state"
+          style={{ marginTop: 8, marginBottom: 12 }}
+          title={tr("empty.weekTitle")}
+          body={tr("empty.weekBody")}
+          ctaLabel={tr("empty.planCta")}
+          ctaIcon="calendar-outline"
+          onCtaPress={onPlanBlock}
+        />
+      )}
       {days.map((d) => {
         const list = events.filter((e) => sameDay(new Date(e.startAt), d));
         const isSel = sameDay(d, selected);
@@ -346,6 +440,7 @@ const createStyles = (t: ThemeColors) =>
     headerTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     navRow: { flexDirection: "row", alignItems: "center" },
     todayChip: { minHeight: 32, paddingHorizontal: 12, justifyContent: "center", borderRadius: radii.pill, backgroundColor: t.accentTint },
+    emptyWrap: { paddingHorizontal: 20, paddingBottom: 10 },
     strip: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingHorizontal: 20, paddingBottom: 8 },
     stripItem: {
       flexDirection: "row",

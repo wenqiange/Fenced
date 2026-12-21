@@ -1,5 +1,24 @@
 {
   "gravityTitle": "{{title}} (Focus block {{index}}/{{total}})",
   "gravityNotes": "Planned backwards from deadline (priority: {{pull}}%)",
-  "keystoneNotes": "Morning plan: priority focus block"
+  "keystoneNotes": "Morning plan: priority focus block",
+  "empty": {
+    "dayTitle": "No focus blocks on this day",
+    "dayBody": "Reserve a quiet time block on your calendar so your work has a real slot before the day fills up.",
+    "weekTitle": "Nothing planned this week",
+    "weekBody": "Block out focus sessions ahead of time — or plan backwards from a deadline from any task.",
+    "monthTitle": "This month is wide open",
+    "monthBody": "Add a focus block to protect study time on any day, or tap a date to plan it hour by hour.",
+    "planCta": "Plan a focus block"
+  },
+  "timeBlock": {
+    "noOpenTasksTitle": "No open tasks to schedule",
+    "noOpenTasksBody": "Add a task with a time estimate first, then come back to place focus blocks into your open calendar slots.",
+    "goToTasksCta": "Add a task",
+    "noGapsTitle": "No free slots in this range",
+    "noGapsTodayBody": "Today's free windows are full, or open tasks are waiting on another task. Try the 7-day view to find space ahead.",
+    "noGapsWeekBody": "No free windows fit the remaining tasks this week, or they are waiting on other tasks. Check your calendar to open up a slot.",
+    "tryWeekCta": "Try next 7 days",
+    "openCalendarCta": "Open Calendar"
+  }
 }

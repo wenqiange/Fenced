@@ -41,6 +41,7 @@
     "hubTitle": "Horarios bloqueados",
     "hubSection": "Horarios bloqueados (Fenced Hours)",
     "hubSubtitle": "Franjas recurrentes en las que las apps que te distraen se bloquean solas.",
+    "emptyTitle": "Aún no tienes horarios bloqueados",
     "empty": "Aún no tienes ningún horario. Añade un bloque entre semana para verlo en Hoy y Calendario.",
     "addWeekday": "Añadir bloque entre semana",
     "defaultAfternoon": "Foco de tarde",
@@ -61,6 +62,11 @@
     "title": "Agenda de hoy",
     "calendar": "Calendario",
     "empty": "No hay nada apuntado para hoy. Añade una tarea con fecha o planifica el día aquí arriba.",
+    "emptyNoTasksTitle": "Aún no tienes tareas para hoy",
+    "emptyNoTasksBody": "Añade tu primera tarea con fecha o duración: puedes escribir normal, como «redacción mañana 15:00 45m». Toda valla empieza por un listón.",
+    "emptyNoTasksCta": "Añadir tu primera tarea",
+    "emptyClearTitle": "Hoy tienes la agenda libre",
+    "emptyClearCta": "Añadir una tarea",
     "focusBlock": "bloque de foco"
   },
   "week": {

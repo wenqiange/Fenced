@@ -74,5 +74,13 @@
     "title": "Depende de",
     "note": "La planificación automática retiene esta tarea hasta que estas estén hechas."
   },
+  "empty": {
+    "noTasksTitle": "Aún no tienes tareas",
+    "noTasksBody": "Escribe una tarea abajo: fechas, prioridad y duración se detectan solas (prueba «redacción mañana 15:00 #uni !alta 45m»).",
+    "noTasksCta": "Añadir tu primera tarea",
+    "noMatchesTitle": "Ninguna tarea coincide con los filtros",
+    "noMatchesBody": "Quita la búsqueda, la etiqueta o el filtro para ver el resto de tus tareas.",
+    "noMatchesCta": "Limpiar filtros"
+  },
   "fenceTime": "Empezar sesión de foco para esta tarea"
 }

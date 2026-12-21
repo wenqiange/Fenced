@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from "react-nati
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { EmptyState } from "../src/components/ui";
 import { useAppState } from "../src/hooks/use-app-state";
 import { useTranslation } from "../src/lib/i18n";
 import { formatDate } from "../src/lib/i18n/format";
@@ -59,12 +60,17 @@ export default function FenceHubScreen() {
         <Text style={styles.sectionSub}>{tr("fencedHours.hubSubtitle")}</Text>
 
         {state.fencedHours.length === 0 ? (
-          <View style={styles.card}>
-            <Text style={styles.cardBody}>{tr("fencedHours.empty")}</Text>
-            <Pressable style={styles.chipButton} onPress={addStudyBlock}>
-              <Text style={styles.chipButtonText}>{tr("fencedHours.addWeekday")}</Text>
-            </Pressable>
-          </View>
+          <EmptyState
+            variant="calendar-slots"
+            compact
+            card
+            testID="fence-hub-empty-state"
+            title={tr("fencedHours.emptyTitle")}
+            body={tr("fencedHours.empty")}
+            ctaLabel={tr("fencedHours.addWeekday")}
+            ctaIcon="time-outline"
+            onCtaPress={addStudyBlock}
+          />
         ) : (
           state.fencedHours.map((h) => (
             <View key={h.id} style={styles.card}>

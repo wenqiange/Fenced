@@ -13,10 +13,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState, useEffect } from "react";
 import type { ScheduledBlock } from "@fenced/core";
 import type { ReplanAdvice, SoftPreference } from "@fenced/ai/client";
+import { EmptyState } from "../src/components/ui";
 import { useAppState } from "../src/hooks/use-app-state";
 import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
 import { canUseLlmUi } from "../src/lib/ai-access";
+import { getTimeBlockEmptyState } from "../src/lib/empty-states";
+import { useTranslation } from "../src/lib/i18n";
 import { addCalendarEvents } from "../src/lib/local-store";
 import {
   describePlacementReason,
@@ -30,6 +33,7 @@ import {
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 
 export default function TimeBlockScreen() {
+  const { t: tr } = useTranslation("calendar");
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
@@ -142,6 +146,11 @@ export default function TimeBlockScreen() {
   const eligibleCount = state.tasks.filter((t) => !t.completed).length;
   const freeTotal = proposal.days.reduce((sum, d) => sum + d.freeMinutes, 0);
   const usedTotal = proposal.days.reduce((sum, d) => sum + d.usedMinutes, 0);
+  const timeBlockEmpty = getTimeBlockEmptyState({
+    proposedBlockCount: proposal.blocks.length,
+    openTaskCount: eligibleCount,
+    horizon,
+  });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -242,15 +251,50 @@ export default function TimeBlockScreen() {
           </View>
         )}
 
-        {proposal.blocks.length === 0 ? (
-          <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>Nothing to place</Text>
-            <Text style={styles.emptyText}>
-              {eligibleCount === 0
-                ? "Add open tasks first."
-                : "No free gaps left, or open tasks are blocked by incomplete dependencies."}
-            </Text>
-          </View>
+        {timeBlockEmpty !== "none" ? (
+          <EmptyState
+            variant="calendar-slots"
+            compact
+            card
+            testID="time-block-empty-state"
+            title={
+              timeBlockEmpty === "no-open-tasks"
+                ? tr("timeBlock.noOpenTasksTitle")
+                : tr("timeBlock.noGapsTitle")
+            }
+            body={
+              timeBlockEmpty === "no-open-tasks"
+                ? tr("timeBlock.noOpenTasksBody")
+                : timeBlockEmpty === "no-gaps-today"
+                  ? tr("timeBlock.noGapsTodayBody")
+                  : tr("timeBlock.noGapsWeekBody")
+            }
+            ctaLabel={
+              timeBlockEmpty === "no-open-tasks"
+                ? tr("timeBlock.goToTasksCta")
+                : timeBlockEmpty === "no-gaps-today"
+                  ? tr("timeBlock.tryWeekCta")
+                  : tr("timeBlock.openCalendarCta")
+            }
+            ctaIcon={
+              timeBlockEmpty === "no-open-tasks"
+                ? "add-circle-outline"
+                : "calendar-outline"
+            }
+            onCtaPress={() => {
+              if (timeBlockEmpty === "no-open-tasks") {
+                router.replace({
+                  pathname: "/(tabs)/tasks",
+                  params: { focusQuickAdd: String(Date.now()) },
+                });
+              } else if (timeBlockEmpty === "no-gaps-today") {
+                setHorizon("week");
+                setSoftPrefs(null);
+              } else {
+                router.replace("/(tabs)/calendar");
+              }
+            }}
+          />
         ) : (
           dayGroups.map((group) => (
             <View key={group.dayKey} style={styles.dayGroup}>

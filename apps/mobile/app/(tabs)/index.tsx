@@ -14,10 +14,11 @@ import {
   RitualCard,
   useRitualPrompt,
 } from "../../src/components/today/DailyRitual";
-import { AnimatedPressable, FenceCard, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
+import { AnimatedPressable, EmptyState, FenceCard, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useProgress } from "../../src/hooks/use-progress";
+import { getTodayEmptyState } from "../../src/lib/empty-states";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatTime } from "../../src/lib/i18n/format";
@@ -137,6 +138,11 @@ export default function TodayScreen() {
     }
     return items.sort((a, b) => (a.at ?? "").localeCompare(b.at ?? ""));
   }, [tasks, events, today]);
+
+  const todayEmpty = useMemo(
+    () => getTodayEmptyState({ tasks, agendaCount: agenda.length }),
+    [tasks, agenda.length],
+  );
 
   const check = (id: string) => {
     hapticTaskCheck();
@@ -301,12 +307,22 @@ export default function TodayScreen() {
 
         <SectionHeader title={tr("agenda.title")} action={tr("agenda.calendar")} onAction={() => router.push("/(tabs)/calendar")} />
         <FenceCard style={{ paddingVertical: 4 }}>
-          {agenda.length === 0 ? (
-            <View style={{ paddingVertical: 16 }}>
-              <Txt variant="callout" tone="muted">
-                {tr("agenda.empty")}
-              </Txt>
-            </View>
+          {todayEmpty !== "none" ? (
+            <EmptyState
+              variant="open-gate"
+              compact
+              testID="today-empty-state"
+              title={todayEmpty === "no-tasks" ? tr("agenda.emptyNoTasksTitle") : tr("agenda.emptyClearTitle")}
+              body={todayEmpty === "no-tasks" ? tr("agenda.emptyNoTasksBody") : tr("agenda.empty")}
+              ctaLabel={todayEmpty === "no-tasks" ? tr("agenda.emptyNoTasksCta") : tr("agenda.emptyClearCta")}
+              ctaIcon="add-circle-outline"
+              onCtaPress={() =>
+                router.push({
+                  pathname: "/(tabs)/tasks",
+                  params: { focusQuickAdd: String(Date.now()) },
+                })
+              }
+            />
           ) : (
             agenda.map((item, i) =>
               item.kind === "task" ? (

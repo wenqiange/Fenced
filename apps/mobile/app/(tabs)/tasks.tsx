@@ -1,20 +1,21 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, SectionList, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { describeRrule, parseTaskInput, type ParsedTask } from "@fenced/nlp";
 import type { AiParsedTask } from "@fenced/ai/client";
 import { HIT_TARGET, radii } from "@fenced/ui";
-import { AnimatedPressable, Badge, Chip, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Badge, Chip, EmptyState, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { canUseLlmUi } from "../../src/lib/ai-access";
+import { getTasksEmptyState } from "../../src/lib/empty-states";
 import { hapticTaskCheck } from "../../src/lib/haptics";
-import { useLanguage } from "../../src/lib/i18n";
+import { useLanguage, useTranslation } from "../../src/lib/i18n";
 import { formatDateTime } from "../../src/lib/i18n/format";
 import { addTask, deleteTask, groupTasks, toggleTask, type LocalTask } from "../../src/lib/local-store";
 import { dateKey } from "../../src/lib/stats";
@@ -55,8 +56,11 @@ const fmtDue = (iso: string) => formatDateTime(new Date(iso), { month: "short", 
 
 export default function TasksScreen() {
   const language = useLanguage(); // this tab stays mounted while the language changes
+  const { t: tr } = useTranslation("tasks");
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
+  const { focusQuickAdd } = useLocalSearchParams<{ focusQuickAdd?: string }>();
+  const quickAddRef = useRef<TextInput>(null);
   const tasks = useAppSelector((st) => st.tasks);
   const projects = useAppSelector((st) => st.projects);
   const auth = useAuth();
@@ -75,6 +79,13 @@ export default function TasksScreen() {
     setAiPreview(null);
     setAiError(null);
   }, [input]);
+
+  // Focus the NLP quick-add box when navigated here from an empty-state CTA.
+  useEffect(() => {
+    if (!focusQuickAdd) return;
+    const timer = setTimeout(() => quickAddRef.current?.focus(), 80);
+    return () => clearTimeout(timer);
+  }, [focusQuickAdd]);
 
   const localPreview = useMemo(
     () => (input.trim() ? parseTaskInput(input.trim(), undefined, language) : null),
@@ -115,6 +126,18 @@ export default function TasksScreen() {
     }
     return groupTasks(filtered).map((sec) => ({ title: sec.title, data: sec.tasks }));
   }, [filtered, filter]);
+
+  const tasksEmpty = useMemo(
+    () => getTasksEmptyState({ totalTasks: tasks.length, visibleSectionsCount: sections.length }),
+    [tasks.length, sections.length],
+  );
+
+  function clearAllFilters() {
+    setSearch("");
+    setFilter("all");
+    setTag(null);
+    setProjectId(null);
+  }
 
   function submitTask() {
     const text = input.trim();
@@ -207,14 +230,24 @@ export default function TasksScreen() {
           stickySectionHeadersEnabled={false}
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
-            <View style={s.empty}>
-              <Ionicons name="leaf-outline" size={28} color={t.textMuted} />
-              <Txt variant="callout" tone="muted" align="center">
-                {tasks.length === 0
-                  ? 'No tasks yet. Try "essay tomorrow 3pm #uni !high 45m"'
-                  : "Nothing matches these filters."}
-              </Txt>
-            </View>
+            tasksEmpty !== "none" ? (
+              <EmptyState
+                variant="open-gate"
+                card
+                compact
+                testID="tasks-empty-state"
+                style={{ marginTop: 16 }}
+                title={tasksEmpty === "no-tasks" ? tr("empty.noTasksTitle") : tr("empty.noMatchesTitle")}
+                body={tasksEmpty === "no-tasks" ? tr("empty.noTasksBody") : tr("empty.noMatchesBody")}
+                ctaLabel={tasksEmpty === "no-tasks" ? tr("empty.noTasksCta") : tr("empty.noMatchesCta")}
+                ctaIcon={tasksEmpty === "no-tasks" ? "add-circle-outline" : "refresh-outline"}
+                onCtaPress={
+                  tasksEmpty === "no-tasks"
+                    ? () => quickAddRef.current?.focus()
+                    : clearAllFilters
+                }
+              />
+            ) : null
           }
           renderSectionHeader={({ section }) => (
             <Txt variant="label" tone={section.title === "Overdue" ? "breach" : "muted"} style={s.sectionHeader}>
@@ -273,6 +306,7 @@ export default function TasksScreen() {
           )}
           <View style={s.inputRow}>
             <TextInput
+              ref={quickAddRef}
               style={s.input}
               placeholder="Add a task — 'essay tomorrow 3pm #uni !high 45m'"
               placeholderTextColor={t.textMuted}

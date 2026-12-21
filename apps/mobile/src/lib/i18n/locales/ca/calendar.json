@@ -1,5 +1,24 @@
 {
   "gravityTitle": "{{title}} (Bloc de concentració {{index}}/{{total}})",
   "gravityNotes": "Planificat enrere des de la data límit (prioritat: {{pull}}%)",
-  "keystoneNotes": "Pla del matí: bloc de tasca clau"
+  "keystoneNotes": "Pla del matí: bloc de tasca clau",
+  "empty": {
+    "dayTitle": "No hi ha blocs de concentració aquest dia",
+    "dayBody": "Reserva un bloc de temps protegit al calendari perquè la teva feina tingui un forat real abans que s'ompli el dia.",
+    "weekTitle": "Res planificat aquesta setmana",
+    "weekBody": "Reserva sessions de concentració amb antelació o planifica enrere des de la data límit des de qualsevol tasca.",
+    "monthTitle": "Aquest mes està del tot lliure",
+    "monthBody": "Afegeix un bloc de concentració per protegir temps d'estudi qualsevol dia, o toca una data per planificar-la hora a hora.",
+    "planCta": "Planificar un bloc de concentració"
+  },
+  "timeBlock": {
+    "noOpenTasksTitle": "No hi ha tasques obertes per planificar",
+    "noOpenTasksBody": "Afegeix primer una tasca amb durada estimada i torna aquí per repartir blocs de concentració als forats lliures del calendari.",
+    "goToTasksCta": "Afegir una tasca",
+    "noGapsTitle": "No queden forats lliures en aquest rang",
+    "noGapsTodayBody": "Avui no queden forats lliures suficients o les tasques obertes depenen d'una altra. Prova la vista de 7 dies per trobar-hi espai.",
+    "noGapsWeekBody": "Les tasques pendents no caben als forats d'aquesta setmana o depenen d'altres tasques. Revisa el calendari per alliberar un espai.",
+    "tryWeekCta": "Provar els pròxims 7 dies",
+    "openCalendarCta": "Obrir Calendari"
+  }
 }

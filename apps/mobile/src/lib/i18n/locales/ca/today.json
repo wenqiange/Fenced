@@ -41,6 +41,7 @@
     "hubTitle": "Horaris bloquejats",
     "hubSection": "Horaris bloquejats (Fenced Hours)",
     "hubSubtitle": "Franges recurrents en què les apps que et distreuen es bloquegen soles.",
+    "emptyTitle": "Encara no tens horaris bloquejats",
     "empty": "Encara no tens cap horari. Afegeix un bloc entre setmana per veure'l a Avui i Calendari.",
     "addWeekday": "Afegir bloc entre setmana",
     "defaultAfternoon": "Concentració de tarda",
@@ -61,6 +62,11 @@
     "title": "Agenda d'avui",
     "calendar": "Calendari",
     "empty": "No hi ha res apuntat per a avui. Afegeix una tasca amb data o planifica el dia aquí dalt.",
+    "emptyNoTasksTitle": "Encara no tens tasques per a avui",
+    "emptyNoTasksBody": "Afegeix la primera tasca amb data o durada: pots escriure de manera natural, com «redacció demà 15:00 45m». Tota tanca comença amb un llistó.",
+    "emptyNoTasksCta": "Afegir la primera tasca",
+    "emptyClearTitle": "Avui tens l'agenda lliure",
+    "emptyClearCta": "Afegir una tasca",
     "focusBlock": "bloc de concentració"
   },
   "week": {

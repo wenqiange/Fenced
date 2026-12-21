@@ -1,5 +1,24 @@
 {
   "gravityTitle": "{{title}} (Bloque de foco {{index}}/{{total}})",
   "gravityNotes": "Planificado hacia atrás desde la fecha límite (prioridad: {{pull}}%)",
-  "keystoneNotes": "Plan de la mañana: bloque de tarea clave"
+  "keystoneNotes": "Plan de la mañana: bloque de tarea clave",
+  "empty": {
+    "dayTitle": "No hay bloques de foco este día",
+    "dayBody": "Reserva un bloque de tiempo protegido en tu calendario para que tu trabajo tenga un hueco real antes de que se llene el día.",
+    "weekTitle": "Nada planificado esta semana",
+    "weekBody": "Reserva sesiones de foco con antelación o planifica hacia atrás desde la fecha límite en cualquier tarea.",
+    "monthTitle": "Este mes está completamente libre",
+    "monthBody": "Añade un bloque de foco para proteger tiempo de estudio en cualquier día, o toca una fecha para planificarla hora a hora.",
+    "planCta": "Planificar un bloque de foco"
+  },
+  "timeBlock": {
+    "noOpenTasksTitle": "No hay tareas abiertas para planificar",
+    "noOpenTasksBody": "Añade primero una tarea con duración estimada y vuelve aquí para repartir bloques de foco en los huecos libres de tu calendario.",
+    "goToTasksCta": "Añadir una tarea",
+    "noGapsTitle": "No quedan huecos libres en este rango",
+    "noGapsTodayBody": "Hoy no quedan huecos libres suficientes o las tareas abiertas dependen de otra. Prueba la vista de 7 días para buscar espacio.",
+    "noGapsWeekBody": "No caben las tareas pendientes en los huecos de esta semana o dependen de otras tareas. Revisa tu calendario para liberar un hueco.",
+    "tryWeekCta": "Probar próximos 7 días",
+    "openCalendarCta": "Abrir Calendario"
+  }
 }

@@ -41,6 +41,7 @@
     "hubTitle": "Scheduled blocks",
     "hubSection": "Scheduled blocks (Fenced Hours)",
     "hubSubtitle": "Recurring times when distracting apps are blocked automatically.",
+    "emptyTitle": "No scheduled blocks yet",
     "empty": "No schedule yet. Add a weekday block to see it on Today and Calendar.",
     "addWeekday": "Add weekday block",
     "defaultAfternoon": "Afternoon focus",
@@ -61,6 +62,11 @@
     "title": "Today's agenda",
     "calendar": "Calendar",
     "empty": "Nothing on the books for today. Add a task with a date, or plan the day above.",
+    "emptyNoTasksTitle": "No tasks for today yet",
+    "emptyNoTasksBody": "Add your first task with a date or estimate — plain language works, like \"essay tomorrow 3pm 45m\". Every fence starts with one picket.",
+    "emptyNoTasksCta": "Add your first task",
+    "emptyClearTitle": "Today's schedule is open",
+    "emptyClearCta": "Add a task",
     "focusBlock": "focus block"
   },
   "week": {

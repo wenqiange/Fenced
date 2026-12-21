@@ -74,5 +74,13 @@
     "title": "Waits on",
     "note": "Auto-schedule holds this task until these are done."
   },
+  "empty": {
+    "noTasksTitle": "No tasks yet",
+    "noTasksBody": "Write a task below — dates, priorities, and estimates are parsed automatically (try \"essay tomorrow 3pm #uni !high 45m\").",
+    "noTasksCta": "Add your first task",
+    "noMatchesTitle": "No tasks match these filters",
+    "noMatchesBody": "Clear your search, tag, or filter to see the rest of your tasks.",
+    "noMatchesCta": "Clear filters"
+  },
   "fenceTime": "Start a focus session for this task"
 }
