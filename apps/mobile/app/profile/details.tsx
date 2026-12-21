@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -7,6 +7,7 @@ import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
 import { syncAllowed } from "../../src/lib/sync/bootstrap";
+import { useToast } from "../../src/components/ui";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useTranslation } from "../../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -22,6 +23,7 @@ export default function ProfileDetailsScreen() {
     auth.user?.displayName ?? onboarding.displayName ?? tr("common:student")
   );
   const [saving, setSaving] = useState(false);
+  const toast = useToast();
 
   const saveName = async () => {
     const name = displayName.trim();
@@ -31,9 +33,9 @@ export default function ProfileDetailsScreen() {
     // Same COPPA gate as the sync engine: a child awaiting consent stays local.
     const synced = syncAllowed(auth.isSignedIn) ? await pushOnboardingProfile(api, name, auth.user?.email) : null;
     setSaving(false);
-    Alert.alert(
-      tr("details.savedTitle"),
+    toast.show(
       synced === false ? tr("details.savedOffline") : tr("details.savedSynced"),
+      synced ? "success" : "default",
     );
   };
 

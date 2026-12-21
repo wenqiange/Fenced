@@ -7,7 +7,6 @@ import {
   Pressable,
   Switch,
   ActivityIndicator,
-  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,6 +23,7 @@ import {
   useThemedStyles,
   type ThemeColors,
 } from "../../src/lib/theme";
+import { ConfirmDialog, useToast } from "../../src/components/ui";
 
 /**
  * Must match the API's `APP_OAUTH_RETURN_URL`: the OAuth callback redirects
@@ -77,6 +77,8 @@ export default function CalendarSyncScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [calendars, setCalendars] = useState<GoogleCalendar[] | null>(null);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const [disconnecting, setDisconnecting] = useState<Connection | null>(null);
+  const toast = useToast();
 
   const canConnect = Boolean(
     status?.googleConfigured && status?.allowedForAgeBand
@@ -117,20 +119,14 @@ export default function CalendarSyncScreen() {
           await api.calendarSync.syncNow.mutate({});
           await pullCalendarEvents(api);
         } else if (outcome === "denied") {
-          Alert.alert(tr("sync.alerts.notConnectedTitle"), tr("sync.alerts.notConnectedDenied"));
+          toast.show(tr("sync.alerts.notConnectedDenied"), "error");
         } else {
-          Alert.alert(
-            tr("sync.alerts.couldNotConnectTitle"),
-            String(params.message ?? tr("sync.alerts.googleRejected"))
-          );
+          toast.show(String(params.message ?? tr("sync.alerts.googleRejected")), "error");
         }
       }
       await refresh();
     } catch (err) {
-      Alert.alert(
-        tr("sync.alerts.couldNotConnectTitle"),
-        err instanceof Error ? err.message : tr("common:unknownError")
-      );
+      toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
     } finally {
       setBusy(null);
     }
@@ -145,20 +141,20 @@ export default function CalendarSyncScreen() {
       await pullCalendarEvents(api);
       const failed = results.find((r) => r.error);
       if (failed?.error) {
-        Alert.alert(tr("sync.alerts.syncWithErrorsTitle"), failed.error);
+        toast.show(failed.error, "error");
       } else {
         const total = results.reduce(
           (sum, r) => sum + r.pulled + r.pushed + r.deletedLocally + r.deletedRemotely,
           0
         );
-        Alert.alert(
-          tr("sync.alerts.syncCompleteTitle"),
-          total === 0 ? tr("sync.alerts.upToDate") : tr("sync.alerts.changesApplied", { count: total })
+        toast.show(
+          total === 0 ? tr("sync.alerts.upToDate") : tr("sync.alerts.changesApplied", { count: total }),
+          "success",
         );
       }
       await refresh();
     } catch (err) {
-      Alert.alert(tr("sync.alerts.syncFailedTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
+      toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
     } finally {
       setBusy(null);
     }
@@ -170,7 +166,7 @@ export default function CalendarSyncScreen() {
       await api.calendarSync.setPreferences.mutate({ connectionId, syncEnabled });
       await refresh();
     } catch (err) {
-      Alert.alert(tr("sync.alerts.couldNotUpdateTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
+      toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
     } finally {
       setBusy(null);
     }
@@ -182,7 +178,7 @@ export default function CalendarSyncScreen() {
       await api.calendarSync.setPreferences.mutate({ connectionId, syncDirection });
       await refresh();
     } catch (err) {
-      Alert.alert(tr("sync.alerts.couldNotUpdateTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
+      toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
     } finally {
       setBusy(null);
     }
@@ -197,10 +193,7 @@ export default function CalendarSyncScreen() {
       setCalendars(list);
       setPickerFor(connectionId);
     } catch (err) {
-      Alert.alert(
-        tr("sync.alerts.couldNotListTitle"),
-        err instanceof Error ? err.message : tr("common:unknownError")
-      );
+      toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
     } finally {
       setBusy(null);
     }
@@ -218,43 +211,13 @@ export default function CalendarSyncScreen() {
       setCalendars(null);
       await refresh();
     } catch (err) {
-      Alert.alert(tr("sync.alerts.couldNotSwitchTitle"), err instanceof Error ? err.message : tr("common:unknownError"));
+      toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
     } finally {
       setBusy(null);
     }
   };
 
-  const disconnect = (connection: Connection) => {
-    Alert.alert(
-      tr("sync.alerts.disconnectTitle"),
-      tr("sync.alerts.disconnectBody"),
-      [
-        { text: tr("common:cancel"), style: "cancel" },
-        {
-          text: tr("sync.disconnectBtn"),
-          style: "destructive",
-          onPress: () => {
-            void (async () => {
-              setBusy(`disconnect:${connection.id}`);
-              try {
-                await api.calendarSync.disconnect.mutate({
-                  connectionId: connection.id,
-                });
-                await refresh();
-              } catch (err) {
-                Alert.alert(
-                  tr("sync.alerts.couldNotDisconnectTitle"),
-                  err instanceof Error ? err.message : tr("common:unknownError")
-                );
-              } finally {
-                setBusy(null);
-              }
-            })();
-          },
-        },
-      ]
-    );
-  };
+  const disconnect = (connection: Connection) => setDisconnecting(connection);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -467,6 +430,29 @@ export default function CalendarSyncScreen() {
           </>
         )}
       </ScrollView>
+      <ConfirmDialog
+        visible={disconnecting !== null}
+        onClose={() => setDisconnecting(null)}
+        title={tr("sync.alerts.disconnectTitle")}
+        message={tr("sync.alerts.disconnectBody")}
+        confirmLabel={tr("sync.disconnectBtn")}
+        onConfirm={() => {
+          const connection = disconnecting;
+          setDisconnecting(null);
+          if (!connection) return;
+          void (async () => {
+            setBusy(`disconnect:${connection.id}`);
+            try {
+              await api.calendarSync.disconnect.mutate({ connectionId: connection.id });
+              await refresh();
+            } catch (err) {
+              toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
+            } finally {
+              setBusy(null);
+            }
+          })();
+        }}
+      />
     </SafeAreaView>
   );
 }

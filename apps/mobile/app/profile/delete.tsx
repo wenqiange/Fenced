@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { ConfirmDialog, useToast } from "../../src/components/ui";
 import { resetAppState } from "../../src/lib/local-store";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useAuth } from "../../src/lib/auth";
@@ -19,17 +20,10 @@ export default function DeleteAccountScreen() {
   const auth = useAuth();
   const api = useApi();
   const [deleting, setDeleting] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const toast = useToast();
 
-  const confirmDeletion = () => {
-    Alert.alert(
-      tr("deleteAccount.confirmTitle"),
-      tr("deleteAccount.confirmBody"),
-      [
-        { text: tr("common:cancel"), style: "cancel" },
-        { text: tr("deleteAccount.confirmAction"), style: "destructive", onPress: executeDeletion },
-      ]
-    );
-  };
+  const confirmDeletion = () => setConfirmingDelete(true);
 
   const executeDeletion = async () => {
     setDeleting(true);
@@ -40,10 +34,7 @@ export default function DeleteAccountScreen() {
         await api.user.deleteAccount.mutate();
       } catch {
         setDeleting(false);
-        Alert.alert(
-          tr("deleteAccount.errorTitle"),
-          tr("deleteAccount.errorBody"),
-        );
+        toast.show(tr("deleteAccount.errorBody"), "error");
         return;
       }
     }
@@ -107,6 +98,17 @@ export default function DeleteAccountScreen() {
           <Text style={styles.deleteText}>{tr("deleteAccount.cta")}</Text>
         </Pressable>
       </ScrollView>
+      <ConfirmDialog
+        visible={confirmingDelete}
+        onClose={() => setConfirmingDelete(false)}
+        title={tr("deleteAccount.confirmTitle")}
+        message={tr("deleteAccount.confirmBody")}
+        confirmLabel={tr("deleteAccount.confirmAction")}
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          void executeDeletion();
+        }}
+      />
     </SafeAreaView>
   );
 }

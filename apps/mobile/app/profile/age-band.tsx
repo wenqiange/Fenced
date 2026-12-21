@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,6 +15,7 @@ import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
+import { useToast } from "../../src/components/ui";
 
 export default function AgeBandScreen() {
   const t = useThemeColors();
@@ -28,6 +28,7 @@ export default function AgeBandScreen() {
   const nowYear = new Date().getFullYear();
   const [selectedMonth, setSelectedMonth] = useState(1);
   const [selectedYear, setSelectedYear] = useState(nowYear - 15);
+  const toast = useToast();
 
   const currentBand = onboarding.ageBand ?? "teen";
   const jurisdiction = onboarding.jurisdiction ?? "US";
@@ -39,9 +40,9 @@ export default function AgeBandScreen() {
     }
 
     setEditing(false);
-    Alert.alert(
-      tr("ageBand.updatedTitle"),
-      tr("ageBand.updatedBody", { band: tr(`ageBandNames.${res.ageBand}`).toUpperCase() })
+    toast.show(
+      tr("ageBand.updatedBody", { band: tr(`ageBandNames.${res.ageBand}`).toUpperCase() }),
+      "success",
     );
   };
 

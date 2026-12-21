@@ -7,7 +7,6 @@ import {
   Pressable,
   Switch,
   ActivityIndicator,
-  Alert,
   Linking,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -25,6 +24,7 @@ import {
   useThemedStyles,
   type ThemeColors,
 } from "../../src/lib/theme";
+import { ConfirmDialog, useToast } from "../../src/components/ui";
 
 interface Feed {
   httpsUrl: string;
@@ -65,6 +65,8 @@ export default function CalendarExportScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [confirming, setConfirming] = useState<"rotate" | "disable" | null>(null);
+  const toast = useToast();
 
   const refresh = useCallback(async () => {
     try {
@@ -92,7 +94,7 @@ export default function CalendarExportScreen() {
     try {
       await action();
     } catch (err) {
-      Alert.alert(tr("common:somethingWrong"), err instanceof Error ? err.message : tr("common:unknownError"));
+      toast.show(err instanceof Error ? err.message : tr("common:unknownError"), "error");
     } finally {
       setBusy(null);
     }
@@ -113,59 +115,18 @@ export default function CalendarExportScreen() {
     run("copy", async () => {
       if (!feed) return;
       await Clipboard.setStringAsync(feed.httpsUrl);
-      Alert.alert(
-        tr("export.alerts.linkCopiedTitle"),
-        tr("export.alerts.linkCopiedBody")
-      );
+      toast.show(tr("export.alerts.linkCopiedBody"));
     });
 
-  const rotate = () => {
-    Alert.alert(
-      tr("export.alerts.rotateTitle"),
-      tr("export.alerts.rotateBody"),
-      [
-        { text: tr("common:cancel"), style: "cancel" },
-        {
-          text: tr("export.alerts.rotateAction"),
-          style: "destructive",
-          onPress: () =>
-            void run("rotate", async () => {
-              setFeed((await api.calendar.rotateFeedToken.mutate()) as Feed);
-              setRevealed(true);
-            }),
-        },
-      ]
-    );
-  };
+  const rotate = () => setConfirming("rotate");
 
-  const disable = () => {
-    Alert.alert(
-      tr("export.alerts.disableTitle"),
-      tr("export.alerts.disableBody"),
-      [
-        { text: tr("common:cancel"), style: "cancel" },
-        {
-          text: tr("export.turnOff"),
-          style: "destructive",
-          onPress: () =>
-            void run("disable", async () => {
-              await api.calendar.disableFeed.mutate();
-              setFeed(null);
-              setRevealed(false);
-            }),
-        },
-      ]
-    );
-  };
+  const disable = () => setConfirming("disable");
 
   const openIn = (url: string) =>
     run("open", async () => {
       const supported = await Linking.canOpenURL(url);
       if (!supported) {
-        Alert.alert(
-          tr("export.alerts.cantOpenTitle"),
-          tr("export.alerts.cantOpenBody")
-        );
+        toast.show(tr("export.alerts.cantOpenBody"), "error");
         return;
       }
       await Linking.openURL(url);
@@ -183,10 +144,7 @@ export default function CalendarExportScreen() {
       file.write(content);
 
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(
-          tr("export.alerts.sharingUnavailableTitle"),
-          tr("export.alerts.sharingUnavailableBody", { uri: file.uri })
-        );
+        toast.show(tr("export.alerts.sharingUnavailableBody", { uri: file.uri }));
         return;
       }
 
@@ -388,6 +346,29 @@ export default function CalendarExportScreen() {
           </>
         )}
       </ScrollView>
+      <ConfirmDialog
+        visible={confirming !== null}
+        onClose={() => setConfirming(null)}
+        title={confirming === "rotate" ? tr("export.alerts.rotateTitle") : tr("export.alerts.disableTitle")}
+        message={confirming === "rotate" ? tr("export.alerts.rotateBody") : tr("export.alerts.disableBody")}
+        confirmLabel={confirming === "rotate" ? tr("export.alerts.rotateAction") : tr("export.turnOff")}
+        onConfirm={() => {
+          const which = confirming;
+          setConfirming(null);
+          if (which === "rotate") {
+            void run("rotate", async () => {
+              setFeed((await api.calendar.rotateFeedToken.mutate()) as Feed);
+              setRevealed(true);
+            });
+          } else if (which === "disable") {
+            void run("disable", async () => {
+              await api.calendar.disableFeed.mutate();
+              setFeed(null);
+              setRevealed(false);
+            });
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }
