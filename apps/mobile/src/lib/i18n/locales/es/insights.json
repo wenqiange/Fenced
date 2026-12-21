@@ -14,7 +14,7 @@
     "owl": "Búho nocturno",
     "balanced": "Cronotipo equilibrado",
     "peak": "Pico ~{{hour}}",
-    "peakBody": "Tu mejor momento de concentración ronda las {{hour}}. Reserva esa franja para las tareas de más carga: más concentración con menos fricción.",
+    "peakBody": "Tu concentración rinde más alrededor de esta hora: {{hour}}. Reserva esa franja para las tareas de más carga: más concentración con menos fricción.",
     "noPeak": "Todavía no destaca ninguna hora como tu pico personal. Hacen falta al menos dos sesiones completadas en la misma hora, y como mínimo tantas completadas como interrumpidas.",
     "empty": "Completa {{n}} sesiones para descubrir tu hora pico. Hasta entonces, esto es la referencia genérica, no tus datos."
   },
@@ -22,7 +22,7 @@
     "title": "Mapa de impulsos · 7×24",
     "intro": "Cada día de la semana, cada hora. Sin culpa: solo un mapa de cuándo te concentras y cuándo intentas abrir una app bloqueada.",
     "cellA11y": "{{day}} {{hour}}: minutos de concentración, {{minutes}}; intentos bloqueados, {{hits}}",
-    "mostActive": "Tu casilla más activa: {{day}}, hacia las {{hour}}.",
+    "mostActive": "Tu casilla más activa: {{day}}, {{hour}}.",
     "tooEarly": "Aún es pronto para hablar de un patrón: el mapa se irá llenando a medida que te concentres."
   },
   "notice": {

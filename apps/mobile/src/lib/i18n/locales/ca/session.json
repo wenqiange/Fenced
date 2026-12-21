@@ -1,7 +1,7 @@
 {
   "title": "Protegeix la teva concentració",
-  "planSingle": "{{minutes}} min · acaba a les {{time}}",
-  "planWaves": "{{cycles}} × {{minutes}} min, descansos de {{breakMinutes}} min · acaba a les {{time}}",
+  "planSingle": "{{minutes}} min · final: {{time}}",
+  "planWaves": "{{cycles}} × {{minutes}} min, descansos de {{breakMinutes}} min · final: {{time}}",
   "room": "Sala d'estudi en silenci",
   "target": "Objectiu de la sessió",
   "noTask": "Cap tasca concreta",

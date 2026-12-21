@@ -14,7 +14,7 @@
     "owl": "Mussol nocturn",
     "balanced": "Cronotip equilibrat",
     "peak": "Pic ~{{hour}}",
-    "peakBody": "El teu millor moment de concentració volta les {{hour}}. Reserva aquesta franja per a les tasques de més càrrega: més concentració amb menys fricció.",
+    "peakBody": "La teva concentració rendeix més al voltant d'aquesta hora: {{hour}}. Reserva aquesta franja per a les tasques de més càrrega: més concentració amb menys fricció.",
     "noPeak": "Encara no destaca cap hora com el teu pic personal. Calen almenys dues sessions completades a la mateixa hora, i com a mínim tantes de completades com d'interrompudes.",
     "empty": "Completa {{n}} sessions per descobrir la teva hora pic. Fins llavors, això és la referència genèrica, no les teves dades."
   },
@@ -22,7 +22,7 @@
     "title": "Mapa d'impulsos · 7×24",
     "intro": "Cada dia de la setmana, cada hora. Sense culpa: només un mapa de quan et concentres i quan intentes obrir una app bloquejada.",
     "cellA11y": "{{day}} {{hour}}: minuts de concentració, {{minutes}}; intents bloquejats, {{hits}}",
-    "mostActive": "La teva casella més activa: {{day}}, cap a les {{hour}}.",
+    "mostActive": "La teva casella més activa: {{day}}, {{hour}}.",
     "tooEarly": "Encara és aviat per parlar d'un patró: el mapa s'anirà omplint a mesura que et concentris."
   },
   "notice": {

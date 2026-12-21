@@ -14,8 +14,10 @@ import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { canUseLlmUi } from "../../src/lib/ai-access";
+import { useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatHour } from "../../src/lib/i18n/format";
 import { addFencedHour, formatFocusHours, spendDistractionDebt, totalDistractionDebtSpent } from "../../src/lib/local-store";
+import { sessionLabel } from "../../src/lib/session-label";
 import {
   computeReachMap,
   hourlyBreaches,
@@ -26,11 +28,14 @@ import {
 import { buildWeeklyMetrics } from "../../src/lib/weekly-metrics";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
+/** Below this the energy curve is only the generic baseline. */
+const MIN_ENERGY_SESSIONS = 5;
 const COACH_CACHE_KEY = "fenced.ai.weeklyCoach.v1";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function InsightsScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["insights", "common"]);
   const s = useThemedStyles(createStyles);
   const history = useAppSelector((st) => st.sessionHistory);
   const fencedHours = useAppSelector((st) => st.fencedHours);
@@ -70,7 +75,8 @@ export default function InsightsScreen() {
   const debtBalance = Math.max(0, Math.round(reclaimed) - debtSpent);
   const [debtSpentNow, setDebtSpentNow] = useState(false);
   const maxCellDensity = Math.max(1, ...reachMap.grid.flat().map((c) => c.focusMinutes + c.shieldHits * 5));
-  const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  // Jan 1 2024 was a Monday, the first row of the grid.
+  const dayLabels = Array.from({ length: 7 }, (_, i) => formatDate(new Date(2024, 0, 1 + i), { weekday: "short" }));
 
   useEffect(() => {
     if (!llmOk) return;
@@ -114,24 +120,24 @@ export default function InsightsScreen() {
   return (
     <SafeAreaView style={s.container}>
       <View style={s.header}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label={tr("common:back")} onPress={() => router.back()} />
         <Txt variant="title2" accessibilityRole="header">
-          Insights
+          {tr("title")}
         </Txt>
       </View>
 
       <ScrollView contentContainerStyle={s.scroll}>
         <View style={s.grid}>
-          <Stat icon="time-outline" value={formatFocusHours(progress.weekFocusMinutes)} label="Focused this week" color={t.accent} />
-          <Stat icon="git-commit-outline" value={`${progress.streakDays}d`} label="Fence line" color={t.accentAlt} />
-          <Stat icon="checkmark-done-outline" value={completionRate == null ? "—" : `${completionRate}%`} label="Finished (30d)" color={t.success} />
-          <Stat icon="hourglass-outline" value={`~${formatFocusHours(reclaimed)}`} label="Time reclaimed" color={t.info} />
+          <Stat icon="time-outline" value={formatFocusHours(progress.weekFocusMinutes)} label={tr("stats.focused")} color={t.accent} />
+          <Stat icon="git-commit-outline" value={`${progress.streakDays}d`} label={tr("stats.streak")} color={t.accentAlt} />
+          <Stat icon="checkmark-done-outline" value={completionRate == null ? "—" : `${completionRate}%`} label={tr("stats.finished")} color={t.success} />
+          <Stat icon="hourglass-outline" value={`~${formatFocusHours(reclaimed)}`} label={tr("stats.reclaimed")} color={t.info} />
         </View>
         <Txt variant="caption" tone="muted" style={{ marginTop: 6 }}>
-          Time reclaimed estimates {MINUTES_PER_INTERCEPT} minutes of refocusing saved per blocked reach. It is an estimate, not a measurement.
+          {tr("estimate", { minutes: MINUTES_PER_INTERCEPT })}
         </Txt>
 
-        <SectionHeader title="Fence line · 30 days" />
+        <SectionHeader title={tr("fenceLine")} />
         <FenceCard>
           <FenceLineStreakBanner days={30} />
         </FenceCard>
@@ -190,44 +196,44 @@ export default function InsightsScreen() {
           )}
         </FenceCard>
 
-        <SectionHeader title="Biological Energy Curve" />
+        <SectionHeader title={tr("energy.title")} />
         <FenceCard>
-          {energyProfile.hasPersonalPeak && energyProfile.sampleSessions >= 5 ? (
+          {energyProfile.hasPersonalPeak && energyProfile.sampleSessions >= MIN_ENERGY_SESSIONS ? (
             <>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
                 <Txt variant="headline">
                   {energyProfile.chronotype === "morning_lark"
-                    ? "Morning Lark"
+                    ? tr("energy.lark")
                     : energyProfile.chronotype === "night_owl"
-                    ? "Night Owl"
-                    : "Balanced Chronotype"}
+                    ? tr("energy.owl")
+                    : tr("energy.balanced")}
                 </Txt>
                 <Badge
-                  label={`Peak ~${formatHour(energyProfile.peakHour)}`}
+                  label={tr("energy.peak", { hour: formatHour(energyProfile.peakHour) })}
                   tone="accent"
                 />
               </View>
               <Txt variant="callout" tone="muted">
-                Your personal focus efficiency peaks around {formatHour(energyProfile.peakHour)}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.
+                {tr("energy.peakBody", { hour: formatHour(energyProfile.peakHour) })}
               </Txt>
             </>
-          ) : energyProfile.sampleSessions >= 5 ? (
+          ) : energyProfile.sampleSessions >= MIN_ENERGY_SESSIONS ? (
             /* Sessions exist but no hour has enough finished ones to be named. */
             <Txt variant="callout" tone="muted">
-              No hour stands out as your personal peak yet. It takes at least two completed sessions in the same hour, and at least as many completed as cut short.
+              {tr("energy.noPeak")}
             </Txt>
           ) : (
             /* Never present the generic circadian baseline as a personal finding. */
             <Txt variant="callout" tone="muted">
-              Complete 5 sessions to discover your peak hour. Until then this is the generic baseline, not your data.
+              {tr("energy.empty", { n: MIN_ENERGY_SESSIONS })}
             </Txt>
           )}
         </FenceCard>
 
-        <SectionHeader title="Reach Map · 7×24" />
+        <SectionHeader title={tr("reach.title")} />
         <FenceCard>
           <Txt variant="caption" tone="muted" style={{ marginBottom: 10 }}>
-            Every day of the week, every hour. No shame, just a map of when you focus and when you reach for a fenced app.
+            {tr("reach.intro")}
           </Txt>
           <View style={{ flexDirection: "row" }}>
             <View style={{ width: 28 }} />
@@ -242,7 +248,7 @@ export default function InsightsScreen() {
           {reachMap.grid.map((row, dayIdx) => (
             <View key={dayIdx} style={{ flexDirection: "row", alignItems: "center", marginTop: 3 }}>
               <Txt variant="micro" tone="muted" style={{ width: 28 }}>
-                {DAY_LABELS[dayIdx]}
+                {dayLabels[dayIdx]}
               </Txt>
               <View style={{ flex: 1, flexDirection: "row", gap: 1 }}>
                 {row.map((cell) => {
@@ -259,7 +265,12 @@ export default function InsightsScreen() {
                     <View
                       key={cell.hour}
                       accessible
-                      accessibilityLabel={`${DAY_LABELS[dayIdx]} ${formatHour(cell.hour)}: ${cell.focusMinutes} focus minutes, ${cell.shieldHits} shield hits`}
+                      accessibilityLabel={tr("reach.cellA11y", {
+                        day: dayLabels[dayIdx],
+                        hour: formatHour(cell.hour),
+                        minutes: cell.focusMinutes,
+                        hits: cell.shieldHits,
+                      })}
                       style={{
                         flex: 1,
                         height: 14,
@@ -279,12 +290,15 @@ export default function InsightsScreen() {
               three sessions in three different cells prove nothing. */}
           {reachMap.maxDensityCell && reachMap.maxDensityCell.sessions >= 3 && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
-              Your most active cell: {DAY_LABELS[reachMap.maxDensityCell.dayOfWeek]} around {formatHour(reachMap.maxDensityCell.hour)}.
+              {tr("reach.mostActive", {
+                day: dayLabels[reachMap.maxDensityCell.dayOfWeek],
+                hour: formatHour(reachMap.maxDensityCell.hour),
+              })}
             </Txt>
           )}
           {reachMap.maxDensityCell && reachMap.maxDensityCell.sessions < 3 && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
-              Too early to call a pattern — the map keeps filling as you focus.
+              {tr("reach.tooEarly")}
             </Txt>
           )}
         </FenceCard>
@@ -370,17 +384,15 @@ export default function InsightsScreen() {
         <View style={s.notice}>
           <Ionicons name="information-circle-outline" size={20} color={t.accent} />
           <Txt variant="caption" tone="muted" style={{ flex: 1 }}>
-            {Platform.OS === "ios"
-              ? "We can't see what you do in your apps. Apple doesn't tell us. Shield hits are counted on this phone."
-              : "App names for shield hits are stored on this phone only."}
+            {tr(Platform.OS === "ios" ? "notice.ios" : "notice.other")}
           </Txt>
         </View>
 
-        <SectionHeader title="Recent sessions" />
+        <SectionHeader title={tr("recent.title")} />
         <FenceCard style={{ paddingVertical: 4 }}>
           {history.length === 0 ? (
             <Txt variant="callout" tone="muted" style={{ paddingVertical: 12 }}>
-              No sessions yet. Your first panel shows up here.
+              {tr("recent.empty")}
             </Txt>
           ) : (
             history.slice(0, 20).map((h, i, arr) => (
@@ -392,16 +404,16 @@ export default function InsightsScreen() {
                 />
                 <View style={{ flex: 1 }}>
                   <Txt variant="body" numberOfLines={1}>
-                    {h.presetLabel}
+                    {h.linkedTaskId ? h.presetLabel : sessionLabel(h.presetLabel)}
                   </Txt>
                   <Txt variant="caption" tone="muted" numeric>
                     {formatDate(new Date(h.completedAt), { weekday: "short", month: "short", day: "numeric" })} ·{" "}
-                    {h.durationMinutes} min{h.status === "abandoned" ? " · left early" : ""}
+                    {h.durationMinutes} min{h.status === "abandoned" ? ` · ${tr("recent.leftEarly")}` : ""}
                   </Txt>
                 </View>
                 {h.shieldHits > 0 && (
                   <Txt variant="caption" tone="breach" numeric>
-                    {h.shieldHits} hit{h.shieldHits === 1 ? "" : "s"}
+                    {tr("recent.hits", { count: h.shieldHits })}
                   </Txt>
                 )}
               </View>

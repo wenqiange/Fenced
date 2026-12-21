@@ -1,7 +1,7 @@
 {
   "title": "Protege tu concentración",
-  "planSingle": "{{minutes}} min · termina a las {{time}}",
-  "planWaves": "{{cycles}} × {{minutes}} min, descansos de {{breakMinutes}} min · termina a las {{time}}",
+  "planSingle": "{{minutes}} min · fin: {{time}}",
+  "planWaves": "{{cycles}} × {{minutes}} min, descansos de {{breakMinutes}} min · fin: {{time}}",
   "room": "Sala de estudio en silencio",
   "target": "Objetivo de la sesión",
   "noTask": "Sin tarea concreta",
