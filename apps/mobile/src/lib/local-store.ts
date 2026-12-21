@@ -244,8 +244,8 @@ export const DEFAULT_GLOBAL_CIRCLES: LocalCircle[] = [
     name: "Biblioteca Global Silenciosa",
     description: "Espacio abierto 24/7 de body doubling silencioso para estudiantes y autodidactas.",
     inviteCode: "GLOBAL-24",
-    // No invented focus totals: a demo room starts at zero until real
-    // sessions land in it. Counts and subjects derive from the member list.
+    // Demo rooms never accumulate focus minutes — nothing in the app credits
+    // them — so the figure stays zero. Counts and subjects derive from members.
     circleFocusMinutes: 0,
     activeCount: 4,
     totalMembers: 5,

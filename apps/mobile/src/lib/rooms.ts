@@ -12,12 +12,15 @@ export const GLOBAL_LIBRARY_ROOM_ID = "fenced-global-library";
 export function refreshDemoRoom(circle: LocalCircle): LocalCircle {
   if (circle.id !== GLOBAL_LIBRARY_ROOM_ID) return circle;
   const members = circle.members ?? [];
-  if (members.length === 0) return { ...circle, demo: true };
+  // Nothing in the app credits this room with real focus minutes, so any
+  // stored figure is invented — reset it to zero along with the counts.
+  if (members.length === 0) return { ...circle, demo: true, circleFocusMinutes: 0 };
   const focusing = members.filter((m) => m.isFocusing);
   const subjects = [...new Set(members.map((m) => m.currentSubject).filter((s): s is string => !!s))];
   return {
     ...circle,
     demo: true,
+    circleFocusMinutes: 0,
     activeCount: focusing.length,
     totalMembers: members.length,
     focusingSubjects: subjects.length ? subjects : circle.focusingSubjects,

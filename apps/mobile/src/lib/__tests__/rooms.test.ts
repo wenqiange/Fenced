@@ -37,6 +37,9 @@ describe("demo room migration", () => {
     assert.equal(refreshed.activeCount, 4);
     assert.equal(refreshed.totalMembers, 5);
     assert.deepEqual(refreshed.focusingSubjects, ["Biología Celular", "Física Cuántica", "Historia de España", "Álgebra Lineal"]);
+    // The stored 14,250 "focused" minutes are invented — nothing credits this
+    // room with real sessions — so the reset drops them to zero.
+    assert.equal(refreshed.circleFocusMinutes, 0);
   });
 
   it("other rooms are left untouched", () => {
@@ -57,7 +60,8 @@ describe("demo room migration", () => {
     const legacy: LocalCircle = { ...storedRoom, members: undefined };
     const refreshed = refreshDemoRoom(legacy);
     assert.equal(refreshed.demo, true);
-    assert.equal(refreshed.activeCount, 14); // nothing better to derive from
+    assert.equal(refreshed.circleFocusMinutes, 0);
+    assert.equal(refreshed.activeCount, 14); // counts kept, nothing better to derive from
     assert.equal(refreshed.totalMembers, 840);
   });
 });
