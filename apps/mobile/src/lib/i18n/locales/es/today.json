@@ -61,7 +61,26 @@
     "historyEmpty": "Completa una sesión de foco para verla aquí.",
     "hits_one": "{{count}} intento bloqueado",
     "hits_other": "{{count}} intentos bloqueados",
-    "startNow": "Empezar sesión de foco ahora"
+    "startNow": "Empezar sesión de foco ahora",
+    "profiles": {
+      "sectionTitle": "Perfiles contextuales",
+      "sectionSubtitle": "Horarios de bloqueo en un toque con su duración de foco.",
+      "active": "Activo",
+      "apply": "Activar",
+      "appliedToast": "Perfil {{name}} activado",
+      "study": {
+        "name": "Estudio",
+        "detail": "Entre semana 15:00–17:30 · 45m de foco"
+      },
+      "work": {
+        "name": "Trabajo",
+        "detail": "Entre semana 09:00–12:00 · 50m de foco profundo"
+      },
+      "sleep": {
+        "name": "Descanso nocturno",
+        "detail": "Todos los días 22:30–23:59 · calma antes de dormir"
+      }
+    }
   },
   "agenda": {
     "title": "Agenda de hoy",

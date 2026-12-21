@@ -3,8 +3,13 @@ import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { ConfirmDialog, EmptyState } from "../src/components/ui";
+import { ConfirmDialog, EmptyState, useToast } from "../src/components/ui";
 import { useAppState } from "../src/hooks/use-app-state";
+import {
+  CONTEXTUAL_PROFILES,
+  isProfileActive,
+  type ContextualBlockingProfile,
+} from "../src/lib/blocking-profiles";
 import { useTranslation } from "../src/lib/i18n";
 import { formatDate } from "../src/lib/i18n/format";
 import { fencedHourDisplayLabel, sessionLabel } from "../src/lib/session-label";
@@ -25,7 +30,29 @@ export default function FenceHubScreen() {
   const { t: tr } = useTranslation(["today", "common"]);
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
+  const toast = useToast();
   const [removing, setRemoving] = useState<{ id: string; label: string; time: string } | null>(null);
+
+  function applyProfile(profile: ContextualBlockingProfile) {
+    const label = tr(`fencedHours.profiles.${profile.kind}.name`);
+    const existing = state.fencedHours.find(
+      (h) =>
+        h.label.trim().toLowerCase() === profile.scheduleTag.toLowerCase() ||
+        h.label.trim().toLowerCase() === label.toLowerCase(),
+    );
+    if (existing) {
+      if (!existing.enabled) toggleFencedHour(existing.id);
+    } else {
+      addFencedHour({
+        label,
+        daysOfWeek: [...profile.defaultSchedule.daysOfWeek],
+        startTime: profile.defaultSchedule.startTime,
+        endTime: profile.defaultSchedule.endTime,
+        strictDelayMinutes: profile.defaultStrictDelayMinutes,
+      });
+    }
+    toast.show(tr("fencedHours.profiles.appliedToast", { name: label }));
+  }
 
   function addStudyBlock() {
     const intent = getOnboardingState().intent;
@@ -58,7 +85,44 @@ export default function FenceHubScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.sectionTitle}>{tr("fencedHours.hubSection")}</Text>
+        <Text style={styles.sectionTitle}>{tr("fencedHours.profiles.sectionTitle")}</Text>
+        <Text style={styles.sectionSub}>{tr("fencedHours.profiles.sectionSubtitle")}</Text>
+        <View style={styles.profileList}>
+          {CONTEXTUAL_PROFILES.map((profile) => {
+            const name = tr(`fencedHours.profiles.${profile.kind}.name`);
+            const detail = tr(`fencedHours.profiles.${profile.kind}.detail`);
+            const active = isProfileActive(profile.kind, state.fencedHours, name);
+            return (
+              <Pressable
+                key={profile.kind}
+                style={[styles.profileCard, active && styles.profileCardActive]}
+                onPress={() => applyProfile(profile)}
+                accessibilityRole="button"
+              >
+                <View style={[styles.profileIcon, active && styles.profileBadgeActive]}>
+                  <Ionicons
+                    name={profile.icon}
+                    size={20}
+                    color={active ? t.onPrimary : t.accent}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.profileName}>{name}</Text>
+                  <Text style={styles.profileDetail}>{detail}</Text>
+                </View>
+                <View style={[styles.profileBadge, active && styles.profileBadgeActive]}>
+                  <Text style={[styles.profileBadgeText, active && styles.profileBadgeTextActive]}>
+                    {active
+                      ? tr("fencedHours.profiles.active")
+                      : tr("fencedHours.profiles.apply")}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>{tr("fencedHours.hubSection")}</Text>
         <Text style={styles.sectionSub}>{tr("fencedHours.hubSubtitle")}</Text>
 
         {state.fencedHours.length === 0 ? (
@@ -170,6 +234,39 @@ const createStyles = (t: ThemeColors) =>
       letterSpacing: 0.5,
     },
     sectionSub: { fontSize: 14, color: t.textMuted, marginTop: 6, marginBottom: 12 },
+    profileList: { gap: 10 },
+    profileCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      backgroundColor: t.surface,
+      borderRadius: 16,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: t.border,
+    },
+    profileCardActive: {
+      borderColor: t.primary,
+    },
+    profileIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      backgroundColor: t.accentSoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    profileName: { fontSize: 15, fontWeight: "700", color: t.text },
+    profileDetail: { fontSize: 12, color: t.textMuted, marginTop: 2 },
+    profileBadge: {
+      backgroundColor: t.accentSoft,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 8,
+    },
+    profileBadgeActive: { backgroundColor: t.primary },
+    profileBadgeText: { fontSize: 12, fontWeight: "700", color: t.accent },
+    profileBadgeTextActive: { color: t.onPrimary },
     card: {
       backgroundColor: t.surface,
       borderRadius: 16,

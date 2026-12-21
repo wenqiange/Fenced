@@ -61,7 +61,26 @@
     "historyEmpty": "Completa una sessió de concentració per veure-la aquí.",
     "hits_one": "{{count}} intent bloquejat",
     "hits_other": "{{count}} intents bloquejats",
-    "startNow": "Començar sessió de concentració ara"
+    "startNow": "Començar sessió de concentració ara",
+    "profiles": {
+      "sectionTitle": "Perfils contextuals",
+      "sectionSubtitle": "Horaris de bloqueig en un toc amb la seva durada de concentració.",
+      "active": "Actiu",
+      "apply": "Activar",
+      "appliedToast": "Perfil {{name}} activat",
+      "study": {
+        "name": "Estudi",
+        "detail": "Entre setmana 15:00–17:30 · 45m de concentració"
+      },
+      "work": {
+        "name": "Feina",
+        "detail": "Entre setmana 09:00–12:00 · 50m de concentració profunda"
+      },
+      "sleep": {
+        "name": "Descans nocturn",
+        "detail": "Cada dia 22:30–23:59 · calma abans de dormir"
+      }
+    }
   },
   "agenda": {
     "title": "Agenda d'avui",

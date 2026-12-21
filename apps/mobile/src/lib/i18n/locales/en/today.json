@@ -61,7 +61,26 @@
     "historyEmpty": "Complete a focus session to see it here.",
     "hits_one": "{{count}} blocked attempt",
     "hits_other": "{{count}} blocked attempts",
-    "startNow": "Start a focus session now"
+    "startNow": "Start a focus session now",
+    "profiles": {
+      "sectionTitle": "Contextual profiles",
+      "sectionSubtitle": "One-tap blocking schedules with matching focus presets.",
+      "active": "Active",
+      "apply": "Apply",
+      "appliedToast": "{{name}} profile activated",
+      "study": {
+        "name": "Study",
+        "detail": "Weekdays 15:00–17:30 · 45m focus"
+      },
+      "work": {
+        "name": "Work",
+        "detail": "Weekdays 09:00–12:00 · 50m deep work"
+      },
+      "sleep": {
+        "name": "Sleep wind-down",
+        "detail": "Daily 22:30–23:59 · strict evening calm"
+      }
+    }
   },
   "agenda": {
     "title": "Today's agenda",
