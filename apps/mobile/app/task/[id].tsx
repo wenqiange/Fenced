@@ -12,6 +12,7 @@ import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { localId } from "../../src/lib/ids";
 import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, deleteCalendarEvent, type LocalTask } from "../../src/lib/local-store";
+import { isFloatingRecurring } from "../../src/lib/tasks";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 const PRIORITIES: Priority[] = ["none", "low", "medium", "high", "urgent"];
@@ -330,6 +331,11 @@ export default function TaskDetailScreen() {
                 );
               })}
             </View>
+          )}
+          {isFloatingRecurring(task) && (
+            <Txt variant="caption" tone="muted" style={{ marginTop: 8 }}>
+              Repeating task — changing the date moves every future occurrence.
+            </Txt>
           )}
           {describeRrule(task.rrule) && (
             <View style={[s.chips, { alignItems: "center" }]}>

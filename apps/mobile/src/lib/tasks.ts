@@ -27,9 +27,10 @@ export function rescheduleOffset(task: Pick<LocalTask, "dueAt">, dayOffset: numb
  * A repeating task whose rule floats off its due date ("weekly", "monthly"
  * typed in plain language, or any multi-step INTERVAL cycle). The series is
  * anchored at `dueAt`, so moving the date would silently shift every future
- * occurrence. The UI must not offer date-move actions for these; daily rules
- * without an interval are exempt (shifting a daily series changes nothing
- * about the pattern).
+ * occurrence. Quick and bulk reschedules (overdue list, rituals) must not
+ * offer moves for these; an explicit date edit on the task's own screen is
+ * allowed, with a warning. Daily rules without an interval are exempt
+ * (shifting a daily series changes nothing about the pattern).
  */
 export function isFloatingRecurring(task: Pick<LocalTask, "rrule">): boolean {
   if (!task.rrule) return false;
