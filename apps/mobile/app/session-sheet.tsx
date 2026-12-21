@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -69,8 +69,23 @@ export default function SessionSheetScreen() {
   const active = useAppSelector((st) => st.activeSession);
 
   const intentDefault = getDefaultSessionMinutes();
+  // A session linked to a task starts at the task's estimate (or the fence
+  // recommendation), not at a generic default. The estimate becomes an option
+  // even when it is not one of the preset durations.
+  const linkedEstimate = params.linkedTaskId ? tasks.find((x) => x.id === params.linkedTaskId)?.estimateMinutes ?? null : null;
+  const durationOptions = useMemo(() => {
+    const base = [...SINGLE_DURATIONS];
+    if (linkedEstimate != null && linkedEstimate > 0 && !base.includes(linkedEstimate)) base.push(linkedEstimate);
+    return base.sort((a, b) => a - b);
+  }, [linkedEstimate]);
   const [mode, setMode] = useState<Mode>("single");
-  const [minutes, setMinutes] = useState(SINGLE_DURATIONS.includes(intentDefault) ? intentDefault : 25);
+  const [minutes, setMinutes] = useState(
+    linkedEstimate != null && linkedEstimate > 0
+      ? linkedEstimate
+      : SINGLE_DURATIONS.includes(intentDefault)
+        ? intentDefault
+        : 25
+  );
   const [wave, setWave] = useState<(typeof WAVES)[number]["id"]>("2x25");
   const [breakMin, setBreakMin] = useState(5);
   const [taskId, setTaskId] = useState<string | null>(params.linkedTaskId || null);
@@ -85,6 +100,10 @@ export default function SessionSheetScreen() {
   );
 
   const task = tasks.find((x) => x.id === taskId);
+  // Picking a task in the picker snaps the duration to its estimate.
+  useEffect(() => {
+    if (task?.estimateMinutes) setMinutes(task.estimateMinutes);
+  }, [task?.estimateMinutes]);
   const fence = fences.find((f) => f.id === fenceId) ?? fences.find((f) => f.isDefault) ?? fences[0];
   const plan =
     mode === "single"
@@ -159,13 +178,13 @@ export default function SessionSheetScreen() {
         />
         <View style={s.chips}>
           {mode === "single"
-            ? SINGLE_DURATIONS.map((d) => (
+            ? durationOptions.map((d) => (
                 <Chip
                   key={d}
                   label={d === 3 ? "3m Wedge" : `${d} min`}
                   selected={minutes === d}
                   onPress={() => setMinutes(d)}
-                  tone={d === 3 ? "accent" : undefined}
+                  tone={d === 3 ? "accent" : linkedEstimate != null && d === linkedEstimate ? "timber" : undefined}
                 />
               ))
             : WAVES.map((w) => (
@@ -175,6 +194,11 @@ export default function SessionSheetScreen() {
         {mode === "single" && minutes === 3 && (
           <Txt variant="caption" tone="accent" style={{ marginTop: 4 }}>
             The Picket Wedge: Just 3 minutes to break task inertia. When time is up, you choose whether to continue.
+          </Txt>
+        )}
+        {mode === "single" && task?.estimateMinutes != null && task.estimateMinutes === minutes && (
+          <Txt variant="caption" tone="accent" style={{ marginTop: 4 }}>
+            Matched to this task's {minutes}m estimate.
           </Txt>
         )}
         {mode === "waves" && (
