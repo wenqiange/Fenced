@@ -1,5 +1,5 @@
 import { endOfDay } from "date-fns";
-import { extractDate } from "./datetime";
+import { extractDate, type DateLocale } from "./datetime";
 import type { ParsedRecurrence, RecurrenceFreq } from "./types";
 
 const DAY_CODES: Array<[string, string]> = [
@@ -85,7 +85,7 @@ export interface ExtractedRecurrence {
   monthOnlyUntil: string | null;
 }
 
-export function extractRecurrence(input: string, ref: Date): ExtractedRecurrence | null {
+export function extractRecurrence(input: string, ref: Date, locale: DateLocale = "en"): ExtractedRecurrence | null {
   const base = matchFrequency(input);
   if (!base) return null;
 
@@ -96,7 +96,7 @@ export function extractRecurrence(input: string, ref: Date): ExtractedRecurrence
   let count: number | null = null;
   let monthOnlyUntil: string | null = null;
 
-  const end = matchUntil(remaining, ref);
+  const end = matchUntil(remaining, ref, locale);
   if (end) {
     until = end.date;
     monthOnlyUntil = end.monthOnly ? end.match : null;
@@ -233,12 +233,13 @@ function matchFrequency(input: string): FrequencyMatch | null {
 function matchUntil(
   input: string,
   ref: Date,
+  locale: DateLocale,
 ): { date: Date; match: string; monthOnly: boolean } | null {
-  const keyword = /\b(until|till|thru|through|hasta|fins(?:\s+a)?)\s+/i.exec(input);
+  const keyword = /\b(until|till|thru|through|hasta|fins(?:\s+al?)?)\s+/i.exec(input);
   if (!keyword) return null;
 
   const tail = input.slice(keyword.index + keyword[0].length);
-  const date = extractDate(tail, ref);
+  const date = extractDate(tail, ref, locale);
   if (!date) return null;
 
   return {

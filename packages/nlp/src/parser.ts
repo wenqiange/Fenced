@@ -12,9 +12,9 @@ const ESTIMATE_RE = /\b(\d+)\s*h\s*(\d+)\s*m\b|\b(\d+)\s*h\b|\b(\d+)\s*m\b/i;
 const TRAILING_PREPOSITION_RE = /\b(by|on|at|in|until|till|from|before|after|every|each|next)\s*$/i;
 
 /**
- * @param locale Controls ambiguous numeric-slash dates: `"es"`/`"ca"` read
- * `d/m` (day-first); anything else (including the default) keeps the
- * original `m/d` (US month-first) behaviour for backward compatibility.
+ * @param locale The app's language. Every supported language is always
+ * understood; this one is tried first (see `LANGUAGE_CHAIN`) and decides how
+ * `3/11` reads: day-first in `"es"`/`"ca"`, month-first in `"en"`.
  */
 export function parseTaskInput(input: string, referenceDate?: Date, locale: DateLocale = "en"): ParsedTask {
   const ref = referenceDate ?? new Date();
@@ -59,7 +59,7 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
 
   // Recurrence runs before the date pass so "every monday" is not eaten as a due date.
   let recurrence: ParsedRecurrence | null = null;
-  const recurrenceResult = extractRecurrence(remaining, ref);
+  const recurrenceResult = extractRecurrence(remaining, ref, locale);
   if (recurrenceResult) {
     recurrence = recurrenceResult.recurrence;
     for (const match of recurrenceResult.matches) {
