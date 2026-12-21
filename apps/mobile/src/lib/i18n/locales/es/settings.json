@@ -254,7 +254,14 @@
     "previewSurface": "Superficie y texto principal",
     "previewAccent": "Acento y acciones principales",
     "previewTimber": "Detalles en madera",
-    "fenceStyleSection": "Estilo de valla"
+    "fenceStyleSection": "Estilo de valla",
+    "shieldMessageSection": "Mensaje de pantalla de bloqueo",
+    "shieldMessageHint": "Aparece con calma si abres una app bloqueada durante una sesión.",
+    "shieldMessagePlaceholder": "Escribe un recordatorio breve para ti…",
+    "shieldPreset1": "Un bloque tranquilo cada vez.",
+    "shieldPreset2": "Esto puede esperar al final de la sesión.",
+    "shieldPreset3": "Cuida la hora que elegiste.",
+    "shieldClear": "Borrar"
   },
   "help": {
     "header": "Ayuda y comentarios",

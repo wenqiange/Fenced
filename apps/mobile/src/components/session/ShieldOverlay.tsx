@@ -3,6 +3,7 @@ import { Modal, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion, ZoomIn } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, darkTheme, fenceMaterial, motion, radii } from "@fenced/ui";
+import { useAppSelector } from "../../hooks/use-app-state";
 import { hapticShieldKnock } from "../../lib/haptics";
 import { useTranslation } from "../../lib/i18n";
 import { formatTimeWithArticle } from "../../lib/i18n/format";
@@ -23,6 +24,7 @@ export function ShieldOverlay({
   sandbox,
   styleId,
   passesLeft,
+  customMessage,
   onReturn,
   onEmergencyPass,
 }: {
@@ -32,11 +34,14 @@ export function ShieldOverlay({
   sandbox: boolean;
   styleId?: string;
   passesLeft?: number;
+  customMessage?: string;
   onReturn: () => void;
   onEmergencyPass?: () => void;
 }) {
   const { t: tr } = useTranslation("session");
   const reduce = useReducedMotion();
+  const storedMessage = useAppSelector((s) => s.settings.customShieldMessage ?? "");
+  const shieldQuote = (customMessage ?? storedMessage).trim().slice(0, 140);
   const m = fenceMaterial(styleId);
 
   useEffect(() => {
@@ -94,6 +99,24 @@ export function ShieldOverlay({
           <Txt variant="body" align="center" numeric style={{ color: t.textMuted, marginTop: 8 }}>
             {tr("shield.until", { time: until, count: minsLeft })}
           </Txt>
+        )}
+
+        {shieldQuote.length > 0 && (
+          <View
+            style={{
+              marginTop: 20,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              borderRadius: radii.md,
+              backgroundColor: t.surfaceAlt,
+              borderLeftWidth: 3,
+              borderLeftColor: colors.pine600,
+            }}
+          >
+            <Txt variant="callout" align="center" style={{ color: t.text, fontStyle: "italic" }}>
+              “{shieldQuote}”
+            </Txt>
+          </View>
         )}
 
         <AnimatedPressable

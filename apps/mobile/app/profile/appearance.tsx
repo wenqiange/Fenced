@@ -1,11 +1,13 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { FenceStylePicker } from "../../src/components/fence";
 import { SectionHeader } from "../../src/components/ui";
+import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useTranslation } from "../../src/lib/i18n";
+import { updateUserSettings } from "../../src/lib/local-store";
 import {
   useThemeColors,
   useThemedStyles,
@@ -28,6 +30,12 @@ export default function AppearanceScreen() {
   const { t: tr } = useTranslation(["settings", "common"]);
   const styles = useThemedStyles(createStyles);
   const { preference, setPreference } = useThemePreference();
+  const customShieldMessage = useAppSelector((s) => s.settings.customShieldMessage ?? "");
+  const shieldPresets = [
+    tr("appearance.shieldPreset1"),
+    tr("appearance.shieldPreset2"),
+    tr("appearance.shieldPreset3"),
+  ];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -100,6 +108,45 @@ export default function AppearanceScreen() {
 
         <SectionHeader title={tr("appearance.fenceStyleSection")} />
         <FenceStylePicker />
+
+        <View style={[styles.section, { marginTop: 20 }]}>
+          <Text style={styles.sectionTitle}>{tr("appearance.shieldMessageSection")}</Text>
+          <View style={styles.previewCard}>
+            <Text style={styles.rowSub}>{tr("appearance.shieldMessageHint")}</Text>
+            <TextInput
+              value={customShieldMessage}
+              onChangeText={(text) =>
+                updateUserSettings({ customShieldMessage: text.slice(0, 140) })
+              }
+              placeholder={tr("appearance.shieldMessagePlaceholder")}
+              placeholderTextColor={t.textMuted}
+              maxLength={140}
+              style={styles.shieldInput}
+              accessibilityLabel={tr("appearance.shieldMessageSection")}
+            />
+            <View style={styles.presetRow}>
+              {shieldPresets.map((quote) => (
+                <Pressable
+                  key={quote}
+                  style={styles.presetChip}
+                  onPress={() => updateUserSettings({ customShieldMessage: quote })}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.presetChipText}>{quote}</Text>
+                </Pressable>
+              ))}
+              {customShieldMessage.length > 0 && (
+                <Pressable
+                  style={styles.clearChip}
+                  onPress={() => updateUserSettings({ customShieldMessage: "" })}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.clearChipText}>{tr("appearance.shieldClear")}</Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -178,5 +225,32 @@ const createStyles = (t: ThemeColors) =>
     },
     previewSwatchAccent: { backgroundColor: t.primary, borderColor: t.primary },
     previewSwatchAlt: { backgroundColor: t.accentAlt, borderColor: t.accentAlt },
+    shieldInput: {
+      backgroundColor: t.bg,
+      color: t.text,
+      borderWidth: 1,
+      borderColor: t.borderStrong,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 14,
+    },
+    presetRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    presetChip: {
+      backgroundColor: t.accentSoft,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 8,
+    },
+    presetChipText: { fontSize: 12, fontWeight: "600", color: t.accent },
+    clearChip: {
+      backgroundColor: t.bg,
+      borderWidth: 1,
+      borderColor: t.borderStrong,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 8,
+    },
+    clearChipText: { fontSize: 12, fontWeight: "600", color: t.textMuted },
     previewLabel: { fontSize: 14, color: t.text },
   });

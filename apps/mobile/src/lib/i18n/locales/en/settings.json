@@ -254,7 +254,14 @@
     "previewSurface": "Surface & body text",
     "previewAccent": "Accent & filled actions",
     "previewTimber": "Timber highlights",
-    "fenceStyleSection": "Fence style"
+    "fenceStyleSection": "Fence style",
+    "shieldMessageSection": "Shield screen message",
+    "shieldMessageHint": "Shown calmly when you reach for a blocked app during a session.",
+    "shieldMessagePlaceholder": "Write a short reminder for yourself…",
+    "shieldPreset1": "One quiet block at a time.",
+    "shieldPreset2": "This can wait until the bell.",
+    "shieldPreset3": "Protect the hour you chose.",
+    "shieldClear": "Clear"
   },
   "help": {
     "header": "Help & Feedback",

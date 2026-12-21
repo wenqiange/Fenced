@@ -254,7 +254,14 @@
     "previewSurface": "Superfície i text principal",
     "previewAccent": "Accent i accions principals",
     "previewTimber": "Detalls en fusta",
-    "fenceStyleSection": "Estil de tanca"
+    "fenceStyleSection": "Estil de tanca",
+    "shieldMessageSection": "Missatge de pantalla de bloqueig",
+    "shieldMessageHint": "Apareix amb calma si obres una app bloquejada durant una sessió.",
+    "shieldMessagePlaceholder": "Escriu un recordatori breu per a tu…",
+    "shieldPreset1": "Un bloc tranquil cada vegada.",
+    "shieldPreset2": "Això pot esperar al final de la sessió.",
+    "shieldPreset3": "Protegeix l'hora que has triat.",
+    "shieldClear": "Esborrar"
   },
   "help": {
     "header": "Ajuda i comentaris",
