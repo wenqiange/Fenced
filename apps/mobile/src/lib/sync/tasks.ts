@@ -10,7 +10,7 @@ import {
   type Client,
   type PushHandler,
 } from "./common";
-import { fetchAllPages, mergeRemote } from "./merge";
+import { fetchAllPagesChecked, mergeRemote } from "./merge";
 import { enqueue, hasPendingUpsert, pendingCreateMap, pendingDeleteRemoteIds } from "./outbox";
 
 interface RemoteTask {
@@ -90,9 +90,9 @@ export const pushTask: PushHandler = async (client, op) => {
 };
 
 export async function pullTasks(client: Client): Promise<void> {
-  const remote = (await fetchAllPages((offset, limit) =>
+  const { rows: remote, truncated } = await fetchAllPagesChecked((offset, limit) =>
     client.task.list.query({ offset, limit }),
-  )) as RemoteTask[];
+  ) as { rows: RemoteTask[]; truncated: boolean };
 
   const local = getAppState().tasks;
   // Remote → local ids, including rows this pull is about to create.
@@ -103,6 +103,7 @@ export async function pullTasks(client: Client): Promise<void> {
   const { rows, pushBack } = mergeRemote<LocalTask, RemoteTask>({
     local,
     remote,
+    truncated,
     hasPendingUpsert: (id) => hasPendingUpsert("task", id),
     pendingDeletes: pendingDeleteRemoteIds("task"),
     pendingCreates: pendingCreateMap("task"),

@@ -24,6 +24,11 @@ export interface MergeOptions<L extends SyncedRow, R extends { id: string }> {
    * instead of being treated as deleted on the server.
    */
   inScope?: (row: L) => boolean;
+  /**
+   * True when a paginated pull hit its page cap before draining the server.
+   * When truncated, missing synced rows must NOT be inferred as deleted.
+   */
+  truncated?: boolean;
 }
 
 export interface MergeResult<L> {
@@ -89,11 +94,40 @@ export function mergeRemote<L extends SyncedRow, R extends { id: string }>(
       continue;
     }
     if (seen.has(l.remoteId) || o.pendingDeletes.has(l.remoteId)) continue;
+    if (o.truncated) {
+      rows.push(l);
+      continue;
+    }
     const covered = o.inScope ? o.inScope(l) : true;
     if (!covered || o.hasPendingUpsert(l.id)) rows.push(l);
   }
 
   return { rows, pushBack };
+}
+
+/**
+ * Drains an offset-paged endpoint and reports whether `maxPages` was hit
+ * before the server returned a short page (so callers can skip delete
+ * inference when truncated).
+ */
+export async function fetchAllPagesChecked<T>(
+  page: (offset: number, limit: number) => Promise<T[]>,
+  limit = 100,
+  maxPages = 50,
+): Promise<{ rows: T[]; truncated: boolean }> {
+  const out: T[] = [];
+  let truncated = false;
+  for (let i = 0; i < maxPages; i++) {
+    const rows = await page(i * limit, limit);
+    out.push(...rows);
+    if (rows.length < limit) {
+      return { rows: out, truncated: false };
+    }
+    if (i === maxPages - 1) {
+      truncated = true;
+    }
+  }
+  return { rows: out, truncated };
 }
 
 /** Drains an offset-paged endpoint so nothing is silently truncated. */
@@ -102,11 +136,6 @@ export async function fetchAllPages<T>(
   limit = 100,
   maxPages = 50,
 ): Promise<T[]> {
-  const out: T[] = [];
-  for (let i = 0; i < maxPages; i++) {
-    const rows = await page(i * limit, limit);
-    out.push(...rows);
-    if (rows.length < limit) break;
-  }
-  return out;
+  const { rows } = await fetchAllPagesChecked(page, limit, maxPages);
+  return rows;
 }

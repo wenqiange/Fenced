@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchAllPages, mergeRemote } from "../merge";
+import { fetchAllPages, fetchAllPagesChecked, mergeRemote } from "../merge";
 
 interface L {
   id: string;
@@ -87,4 +87,68 @@ test("fetchAllPages drains past 100 rows", async () => {
   const data = Array.from({ length: 230 }, (_, i) => i);
   const all = await fetchAllPages(async (offset, limit) => data.slice(offset, offset + limit));
   assert.equal(all.length, 230);
+});
+
+test("fetchAllPagesChecked flags truncation when maxPages is reached", async () => {
+  const data = Array.from({ length: 50 }, (_, i) => i);
+  const capped = await fetchAllPagesChecked(
+    async (offset, limit) => data.slice(offset, offset + limit),
+    10,
+    3,
+  );
+  assert.equal(capped.rows.length, 30);
+  assert.equal(capped.truncated, true);
+
+  const full = await fetchAllPagesChecked(
+    async (offset, limit) => data.slice(offset, offset + limit),
+    10,
+    10,
+  );
+  assert.equal(full.rows.length, 50);
+  assert.equal(full.truncated, false);
+});
+
+test("mergeRemote skips delete inference when pull is truncated", () => {
+  const { rows } = mergeRemote<L, R>({
+    ...base,
+    truncated: true,
+    local: [
+      { id: "a", remoteId: "1", updatedAt: "2026-01-01T00:00:00Z", title: "page-1" },
+      { id: "b", remoteId: "2", updatedAt: "2026-01-01T00:00:00Z", title: "beyond-cap" },
+    ],
+    remote: [{ id: "1", title: "page-1-updated", updatedAt: "2026-01-02T00:00:00Z" }],
+  });
+  assert.deepEqual(
+    rows.map((r) => [r.id, r.title]).sort(),
+    [
+      ["a", "page-1-updated"],
+      ["b", "beyond-cap"],
+    ],
+  );
+});
+
+test("mergeRemote adopts in-flight creates via pendingCreates without duplicating", () => {
+  const { rows } = mergeRemote<L, R>({
+    ...base,
+    hasPendingUpsert: () => false,
+    pendingCreates: new Map([["client-uuid-1", "local-1"]]),
+    local: [{ id: "local-1", remoteId: null, updatedAt: "2026-01-01T00:00:00Z", title: "draft" }],
+    remote: [{ id: "client-uuid-1", title: "draft", updatedAt: "2026-01-01T00:00:01Z" }],
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].id, "local-1");
+  assert.equal(rows[0].remoteId, "client-uuid-1");
+});
+
+test("mergeRemote preserves pending local edits on an adopted in-flight create", () => {
+  const { rows } = mergeRemote<L, R>({
+    ...base,
+    hasPendingUpsert: (id) => id === "local-1",
+    pendingCreates: new Map([["client-uuid-1", "local-1"]]),
+    local: [{ id: "local-1", remoteId: null, updatedAt: "2026-01-01T00:00:05Z", title: "edited-while-in-flight" }],
+    remote: [{ id: "client-uuid-1", title: "initial", updatedAt: "2026-01-01T00:00:01Z" }],
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].id, "local-1");
+  assert.equal(rows[0].title, "edited-while-in-flight");
 });
