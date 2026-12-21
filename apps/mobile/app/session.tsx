@@ -27,6 +27,7 @@ import {
 } from "../src/lib/local-store";
 import { resolvePostSessionRoute, shouldCompleteFirstSession } from "../src/lib/onboarding-flow";
 import { getOnboardingState, markFirstSessionCompleted } from "../src/lib/onboarding-state";
+import { isTutorialDemo } from "../src/lib/tutorial-state";
 import {
   beginSession,
   finishSession,
@@ -115,7 +116,7 @@ function SessionBody() {
     if (unacknowledged && !summary) {
       setSummary(unacknowledged);
       setUnacknowledgedCompletedSession(null);
-      completeFirstSessionIfNeeded();
+      completeFirstSessionIfNeeded(unacknowledged);
       return;
     }
 
@@ -131,7 +132,7 @@ function SessionBody() {
     if (unack && !summary) {
       setSummary(unack);
       setUnacknowledgedCompletedSession(null);
-      completeFirstSessionIfNeeded();
+      completeFirstSessionIfNeeded(unack);
     }
   }, [session, summary]);
 
@@ -168,7 +169,10 @@ function SessionBody() {
     return () => sub.remove();
   });
 
-  function completeFirstSessionIfNeeded() {
+  function completeFirstSessionIfNeeded(entry?: { presetId?: string | null; presetLabel?: string } | null) {
+    // The 1-minute tutorial demo never counts as the first session: acknowledging
+    // or leaving it from the banner must not finish onboarding or offer setup early.
+    if (isTutorialDemo(entry)) return;
     const pending = shouldCompleteFirstSession(getOnboardingState());
     if (!pending && !startedBeforeFirstSession.current) return;
     startedBeforeFirstSession.current = false;
@@ -192,7 +196,8 @@ function SessionBody() {
     setSummary(finishSession(cur, "abandoned"));
     setUnacknowledgedCompletedSession(null);
     // A first session cut short still finishes onboarding — never trap the user.
-    completeFirstSessionIfNeeded();
+    // The tutorial demo is excluded inside completeFirstSessionIfNeeded.
+    completeFirstSessionIfNeeded(cur);
   }
 
   function toggleMute() {

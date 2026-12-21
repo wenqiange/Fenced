@@ -32,6 +32,21 @@ export function isTutorialMiniSession(
   return session?.presetId === TUTORIAL_MINI_SESSION_PRESET_ID;
 }
 
+/**
+ * Identifies a recorded tutorial demo. A live mini-session carries the preset id,
+ * but a history entry only stores the preset label — check both, so the 1-minute
+ * demo never counts as the user's first focus session (session.tsx acknowledges
+ * finished sessions here, after the runtime already excluded them by preset id).
+ */
+export function isTutorialDemo(
+  entry: { presetId?: string | null; presetLabel?: string } | null | undefined,
+): boolean {
+  return (
+    entry?.presetId === TUTORIAL_MINI_SESSION_PRESET_ID ||
+    entry?.presetLabel === TUTORIAL_MINI_SESSION_LABEL
+  );
+}
+
 export function canLaunchTutorialMiniSession(
   activeSession: Pick<ActiveSession, "presetId"> | null | undefined,
 ): boolean {

@@ -9,6 +9,7 @@ import {
   TUTORIAL_TOTAL_STEPS,
   buildTutorialMiniSessionPlan,
   canLaunchTutorialMiniSession,
+  isTutorialDemo,
   isTutorialMiniSession,
   nextTutorialStep,
   prevTutorialStep,
@@ -67,4 +68,16 @@ test("relaunch route and close action return to caller or fall back to tabs", ()
   assert.equal(TUTORIAL_ROUTE, "/tutorial");
   assert.equal(resolveTutorialCloseAction(true), "back");
   assert.equal(resolveTutorialCloseAction(false), "tabs");
+});
+
+test("isTutorialDemo flags the mini-session in live and history forms", () => {
+  const live = startSession(buildTutorialMiniSessionPlan(), "tut-1", T0);
+  assert.equal(isTutorialDemo(live), true);
+  // History entries only store the preset label, never the preset id.
+  assert.equal(isTutorialDemo({ presetLabel: TUTORIAL_MINI_SESSION_LABEL }), true);
+  const realLive = startSession({ presetLabel: "Biology", durationMinutes: 25 }, "real-1", T0);
+  assert.equal(isTutorialDemo(realLive), false);
+  assert.equal(isTutorialDemo({ presetLabel: "Biology" }), false);
+  assert.equal(isTutorialDemo(null), false);
+  assert.equal(isTutorialDemo(undefined), false);
 });
