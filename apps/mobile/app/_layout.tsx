@@ -2,8 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Stack } from "expo-router";
 export { ErrorBoundary } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { View, ActivityIndicator, StyleSheet, Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { WEB_FONT_STACK } from "../src/lib/web-font";
 import { ActiveSessionBanner } from "../src/components/session/ActiveSessionBanner";
 import { AuthProvider } from "../src/lib/auth";
 import { ApiProvider } from "../src/lib/api";
@@ -66,6 +67,14 @@ function Bootstrap({ children }: { children: ReactNode }) {
 /** Inside ThemeProvider so the chrome (status bar, screen backgrounds) follows the palette. */
 function ThemedRoot() {
   const t = useThemeColors();
+
+  useEffect(() => {
+    // Web: one global font stack, or every node without an explicit family
+    // falls back to the browser default (Times New Roman on Windows).
+    if (Platform.OS === "web" && typeof document !== "undefined") {
+      document.body.style.fontFamily = WEB_FONT_STACK;
+    }
+  }, []);
 
   return (
     <Bootstrap>

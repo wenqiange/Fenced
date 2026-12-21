@@ -1,6 +1,7 @@
-import { Text, type TextProps, type TextStyle } from "react-native";
+import { Platform, Text, type TextProps, type TextStyle } from "react-native";
 import { microLabel, tabularNums, typography } from "@fenced/ui";
 import { useThemeColors, type ThemeColors } from "../../lib/theme";
+import { WEB_FONT_STACK } from "../../lib/web-font";
 
 export type TextVariant = keyof typeof typography | "label";
 export type TextTone = "default" | "muted" | "accent" | "breach" | "success" | "error" | "onPrimary" | "timber";
@@ -43,6 +44,7 @@ export function Txt({ variant = "body", tone = "default", numeric, align, weight
         numeric && tabularNums,
         align && { textAlign: align },
         weight && { fontWeight: weight },
+        Platform.OS === "web" && { fontFamily: WEB_FONT_STACK },
         style,
       ]}
       {...rest}
