@@ -14,6 +14,7 @@ import {
   type LocalTask,
 } from "../../lib/local-store";
 import { dateKey } from "../../lib/stats";
+import { isFloatingRecurring } from "../../lib/tasks";
 import { formatBlockRange, proposeBlocksForDay } from "../../lib/time-block";
 import { hapticLatchClose, hapticSelection } from "../../lib/haptics";
 import { playSfx } from "../../lib/sound-engine";
@@ -135,23 +136,31 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
                 <Txt variant="body" numberOfLines={1}>
                   {task.title}
                 </Txt>
-                <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-                  {[
-                    { label: "Today", fn: () => moveTo(task, 0) },
-                    { label: "Tomorrow", fn: () => moveTo(task, 1) },
-                    { label: "Someday", fn: () => updateTask(task.id, { dueAt: null }) },
-                  ].map((a) => (
-                    <AnimatedPressable
-                      key={a.label}
-                      onPress={a.fn}
-                      haptic="selection"
-                      accessibilityLabel={`Move ${task.title} to ${a.label}`}
-                      style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: "center", borderRadius: radii.pill, backgroundColor: t.track }}
-                    >
-                      <Txt variant="caption">{a.label}</Txt>
-                    </AnimatedPressable>
-                  ))}
-                </View>
+                {isFloatingRecurring(task) ? (
+                  // Re-anchoring a floating series by moving its date would
+                  // shift every future occurrence; only completing advances it.
+                  <Txt variant="micro" tone="muted" style={{ marginTop: 6 }}>
+                    Repeats — completing it advances the schedule.
+                  </Txt>
+                ) : (
+                  <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+                    {[
+                      { label: "Today", fn: () => moveTo(task, 0) },
+                      { label: "Tomorrow", fn: () => moveTo(task, 1) },
+                      { label: "Someday", fn: () => updateTask(task.id, { dueAt: null }) },
+                    ].map((a) => (
+                      <AnimatedPressable
+                        key={a.label}
+                        onPress={a.fn}
+                        haptic="selection"
+                        accessibilityLabel={`Move ${task.title} to ${a.label}`}
+                        style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: "center", borderRadius: radii.pill, backgroundColor: t.track }}
+                      >
+                        <Txt variant="caption">{a.label}</Txt>
+                      </AnimatedPressable>
+                    ))}
+                  </View>
+                )}
               </View>
             ))}
             <Button label="Next" onPress={() => setStep(1)} style={{ marginTop: 16 }} />
@@ -312,13 +321,18 @@ export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onC
                 </Txt>
               </View>
             ))}
-            <Button
-              label="Move all to tomorrow"
-              kind="secondary"
-              icon="arrow-forward"
-              onPress={() => leftovers.forEach((x) => moveTo(x, 1))}
-              style={{ marginTop: 12 }}
-            />
+            {/* Floating recurring tasks are skipped: moving their date would
+                shift every future occurrence. Completing them advances the
+                schedule on its own. */}
+            {leftovers.some((x) => !isFloatingRecurring(x)) && (
+              <Button
+                label="Move all to tomorrow"
+                kind="secondary"
+                icon="arrow-forward"
+                onPress={() => leftovers.filter((x) => !isFloatingRecurring(x)).forEach((x) => moveTo(x, 1))}
+                style={{ marginTop: 12 }}
+              />
+            )}
           </>
         )}
         <Txt variant="callout" tone="muted" align="center" style={{ marginTop: 20 }}>
