@@ -45,4 +45,38 @@ describe("energy curve: a personal peak only comes from real data", () => {
     assert.equal(profile.hasPersonalPeak, true);
     assert.equal(profile.peakHour, 11);
   });
+
+  it("a heavily focused hour beats a thin one whose baseline is higher", () => {
+    // 20 completed at 21:00 vs 2 at 09:00: volume wins, no Morning Lark.
+    const profile = computeEnergyCurve([
+      ...Array.from({ length: 20 }, () => completed(21)),
+      completed(9), completed(9),
+    ]);
+    assert.equal(profile.hasPersonalPeak, true);
+    assert.equal(profile.peakHour, 21);
+    assert.equal(profile.chronotype, "night_owl");
+  });
+
+  it("volume beats a marginal hour with a partial success rate", () => {
+    // 20 completed at 23:00 vs 1-of-2 at 09:00.
+    const profile = computeEnergyCurve([
+      ...Array.from({ length: 20 }, () => completed(23)),
+      completed(9), abandoned(9),
+    ]);
+    assert.equal(profile.peakHour, 23);
+    assert.equal(profile.chronotype, "night_owl");
+  });
+
+  it("an hour the user never finished is never named, even with attempts", () => {
+    // Five singles elsewhere + two ABANDONED at 09:00: no hour has 2
+    // completions, so nothing personal may be claimed (and the UI gate
+    // holding 5 completed sessions must not rescue it).
+    const profile = computeEnergyCurve([
+      completed(8), completed(11), completed(14), completed(17), completed(20),
+      abandoned(9), abandoned(9),
+    ]);
+    assert.equal(profile.hasPersonalPeak, false);
+    assert.equal(profile.chronotype, "balanced");
+    assert.equal(profile.sampleSessions, 5);
+  });
 });

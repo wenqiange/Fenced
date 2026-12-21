@@ -59,15 +59,19 @@ describe("@fenced/core - Moat Features F1 to F8", () => {
   });
 
   it("F5: computeEnergyCurve and rebuildDay place tasks in peak biological windows", () => {
+    // Local-time ISO strings: the personal peak hour must not depend on the
+    // machine's timezone.
+    const localAt = (day: number, h: number, m: number) => new Date(2026, 2, day, h, m).toISOString();
     const history = [
-      { startedAt: "2026-03-01T09:00:00Z", durationMinutes: 45, status: "completed" as const, shieldHits: 0 },
-      { startedAt: "2026-03-02T09:30:00Z", durationMinutes: 50, status: "completed" as const, shieldHits: 1 },
-      { startedAt: "2026-03-03T15:00:00Z", durationMinutes: 30, status: "abandoned" as const, shieldHits: 5 },
+      { startedAt: localAt(1, 10, 0), durationMinutes: 45, status: "completed" as const, shieldHits: 0 },
+      { startedAt: localAt(2, 10, 30), durationMinutes: 50, status: "completed" as const, shieldHits: 1 },
+      { startedAt: localAt(3, 16, 0), durationMinutes: 30, status: "abandoned" as const, shieldHits: 5 },
     ];
 
     const profile = computeEnergyCurve(history);
     assert.equal(profile.hourlyCurve.length, 24);
-    assert.ok(profile.peakHour >= 0 && profile.peakHour < 24);
+    assert.equal(profile.hasPersonalPeak, true);
+    assert.equal(profile.peakHour, 10); // two completed sessions at 10:00
 
     const tasks = [
       { id: "t1", title: "Urgent Math", estimateMinutes: 50, priority: "urgent" as const },
@@ -76,6 +80,9 @@ describe("@fenced/core - Moat Features F1 to F8", () => {
 
     const schedule = rebuildDay(tasks, 8, 17, profile);
     assert.equal(schedule.length, 2);
+    // The heaviest task lands in the personal peak hour — not merely "in range"
+    // while an untouched baseline hour (09:00) wins on curve value alone.
+    assert.equal(schedule.find((s) => s.taskId === "t1")?.startHour, profile.peakHour);
     assert.ok(schedule.every((s) => s.startHour >= 8 && s.startHour <= 17));
   });
 

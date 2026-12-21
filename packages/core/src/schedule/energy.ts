@@ -77,19 +77,21 @@ export function computeEnergyCurve(history: SessionRecord[]): EnergyProfile {
     }
   }
 
-  // The peak is picked ONLY from hours with real data (2+ attempts). An
-  // untouched hour keeps its baseline value, but a baseline must never win
-  // the "personal peak" against hours the user actually focused in.
-  let personalPeakHour = -1;
-  let personalPeakScore = -1;
+  // The peak comes ONLY from hours where the user actually finished work:
+  // at least 2 completed sessions, scored by volume × success rate so a thin
+  // hour can never outweigh a heavily focused one. The generic baseline (the
+  // 40% blend in the curve) never decides between hours that have data.
+  let peakHour = -1;
+  let peakScore = 0;
   for (let h = 0; h < 24; h++) {
-    if (hourAttempts[h] < 2) continue;
-    if (hourlyCurve[h] > personalPeakScore) {
-      personalPeakScore = hourlyCurve[h];
-      personalPeakHour = h;
+    if (hourCompletions[h] < 2) continue;
+    const score = (hourCompletions[h] * hourCompletions[h]) / hourAttempts[h];
+    if (score > peakScore) {
+      peakScore = score;
+      peakHour = h;
     }
   }
-  const hasPersonalPeak = personalPeakHour >= 0;
+  const hasPersonalPeak = peakHour >= 0;
 
   // Baseline best hour — the fallback value while there is no personal data.
   let baselineHour = 0;
@@ -101,7 +103,7 @@ export function computeEnergyCurve(history: SessionRecord[]): EnergyProfile {
     }
   }
 
-  const peakHour = hasPersonalPeak ? personalPeakHour : baselineHour;
+  const peakHourResolved = hasPersonalPeak ? peakHour : baselineHour;
   let chronotype: Chronotype = "balanced";
   if (hasPersonalPeak) {
     if (peakHour < 10) chronotype = "morning_lark";
@@ -111,7 +113,7 @@ export function computeEnergyCurve(history: SessionRecord[]): EnergyProfile {
   return {
     chronotype,
     hourlyCurve,
-    peakHour,
+    peakHour: peakHourResolved,
     sampleSessions: history.filter((s) => s.status === "completed").length,
     hasPersonalPeak,
   };
@@ -138,8 +140,17 @@ export function rebuildDay(
     availableHours.push({ hour: h, energy: energyProfile.hourlyCurve[h] ?? 0.5 });
   }
 
-  // Sort available hours by energy descending to match highest-value tasks to peak hours
-  availableHours.sort((a, b) => b.energy - a.energy);
+  // Sort available hours by energy descending to match highest-value tasks to peak hours.
+  // A personal peak outranks untouched baseline hours: when the user has real
+  // data, their own high-energy window is the best slot for the heaviest task.
+  availableHours.sort((a, b) => {
+    if (energyProfile.hasPersonalPeak) {
+      const aPeak = a.hour === energyProfile.peakHour ? 1 : 0;
+      const bPeak = b.hour === energyProfile.peakHour ? 1 : 0;
+      if (aPeak !== bPeak) return bPeak - aPeak;
+    }
+    return b.energy - a.energy;
+  });
 
   const schedule: RebuiltDaySlot[] = [];
   const assignedHours = new Set<number>();
