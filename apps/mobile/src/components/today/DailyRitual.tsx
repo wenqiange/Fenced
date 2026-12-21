@@ -22,6 +22,7 @@ import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, BottomSheetModal, Button, FenceCard, SectionHeader, Txt } from "../ui";
 
 const MAX_KEYSTONES = 3;
+const REPEATING_NOTE = "Repeating tasks advance by completing them, not by moving dates.";
 
 function atHour(base: Date, dayOffset: number, hour = 9): string {
   const d = new Date(base);
@@ -123,7 +124,11 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
         {step === 0 && (
           <>
             <Txt variant="callout" tone="muted" style={{ marginTop: 4 }}>
-              {carryOver.length === 0 ? "Nothing overdue. Clean slate." : "These slipped. Give each one a day — no guilt, just a decision."}
+              {carryOver.length === 0
+                ? "Nothing overdue. Clean slate."
+                : carryOver.every(isFloatingRecurring)
+                  ? `These slipped, but there's no date to pick. ${REPEATING_NOTE}`
+                  : "These slipped. Give each one a day — no guilt, just a decision."}
             </Txt>
             {carryOver.map((task) => (
               <View key={task.id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: t.borderSubtle }}>
@@ -279,6 +284,10 @@ export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onC
   const leftovers = tasks.filter(
     (x) => !x.completed && (keystones.includes(x.id) || (x.dueAt && new Date(x.dueAt) <= new Date())),
   );
+  // Floating recurring tasks are skipped: moving their date would shift every
+  // future occurrence. Completing them advances the schedule on its own.
+  const movable = leftovers.filter((x) => !isFloatingRecurring(x));
+  const skipped = leftovers.length - movable.length;
 
   const unlatch = () => {
     updateDayPlan({ eveningDoneAt: new Date().toISOString() });
@@ -317,17 +326,20 @@ export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onC
                 </Txt>
               </View>
             ))}
-            {/* Floating recurring tasks are skipped: moving their date would
-                shift every future occurrence. Completing them advances the
-                schedule on its own. */}
-            {leftovers.some((x) => !isFloatingRecurring(x)) && (
+            {movable.length > 0 && (
               <Button
                 label="Move all to tomorrow"
                 kind="secondary"
                 icon="arrow-forward"
-                onPress={() => leftovers.filter((x) => !isFloatingRecurring(x)).forEach((x) => moveTo(x, 1))}
+                onPress={() => movable.forEach((x) => moveTo(x, 1))}
                 style={{ marginTop: 12 }}
               />
+            )}
+            {skipped > 0 && (
+              <Txt variant="caption" tone="muted" style={{ marginTop: 8 }}>
+                {movable.length > 0 ? `${skipped} repeating ${skipped === 1 ? "task stays" : "tasks stay"} put. ` : ""}
+                {REPEATING_NOTE}
+              </Txt>
             )}
           </>
         )}
