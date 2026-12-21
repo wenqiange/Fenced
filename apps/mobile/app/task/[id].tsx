@@ -12,7 +12,7 @@ import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { localId } from "../../src/lib/ids";
 import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, deleteCalendarEvent, type LocalTask } from "../../src/lib/local-store";
-import { isFloatingRecurring } from "../../src/lib/tasks";
+import { isFloatingRecurring, rescheduleWithNudge } from "../../src/lib/tasks";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 const PRIORITIES: Priority[] = ["none", "low", "medium", "high", "urgent"];
@@ -197,6 +197,9 @@ export default function TaskDetailScreen() {
   }
 
   const due = task.dueAt ? new Date(task.dueAt) : null;
+  // Not todayMoveIsOfferable: that also hides floating series, whose date may
+  // be edited here (with the warning below). Only a move into the past is hidden.
+  const showToday = new Date(rescheduleWithNudge(task, 0)) > new Date();
   const patch = (p: Parameters<typeof updateTask>[1]) => updateTask(task.id, p);
   const saveText = () => {
     const nextTitle = title.trim() || task.title;
@@ -309,10 +312,12 @@ export default function TaskDetailScreen() {
             {due ? due.toLocaleString(undefined, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "No date"}
           </Txt>
           <View style={s.chips}>
-            <Chip label="Today" onPress={() => patch({ dueAt: dayFrom(due, 0).toISOString() })} />
+            {showToday && <Chip label="Today" onPress={() => patch({ dueAt: rescheduleWithNudge(task, 0) })} />}
             <Chip label="Tomorrow" onPress={() => patch({ dueAt: dayFrom(due, 1).toISOString() })} />
             <Chip label="Next Monday" onPress={() => patch({ dueAt: nextMonday(due).toISOString() })} />
-            {due && <Chip label="Clear" icon="close" onPress={() => patch({ dueAt: null })} />}
+            {/* Without a date, a series re-anchors at whatever time it gets
+                completed; "Stop repeating" is the way out for those. */}
+            {due && !task.rrule && <Chip label="Clear" icon="close" onPress={() => patch({ dueAt: null })} />}
           </View>
           {due && (
             <View style={[s.chips, { alignItems: "center" }]}>
@@ -332,7 +337,7 @@ export default function TaskDetailScreen() {
               })}
             </View>
           )}
-          {isFloatingRecurring(task) && (
+          {due && isFloatingRecurring(task) && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 8 }}>
               Repeating task — changing the date moves every future occurrence.
             </Txt>
