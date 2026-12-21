@@ -6,6 +6,7 @@ import {
   cancelStrictUnlock,
   emergencyPassesLeft,
   focusedMinutes,
+  focusedSeconds,
   formatClock,
   isShieldPaused,
   remainingMs,
@@ -21,6 +22,13 @@ test("remaining time is wall-clock based", () => {
   const s = startSession({ presetLabel: "Deep", durationMinutes: 25 }, "s1", T0);
   assert.equal(remainingMs(s, at(10)), 15 * 60_000);
   assert.equal(remainingMs(s, at(40)), 0);
+});
+
+test("focused seconds keep sub-minute precision while minutes round to 0", () => {
+  const s = startSession({ presetLabel: "x", durationMinutes: 25 }, "s1", T0);
+  assert.equal(focusedMinutes(s, new Date(T0.getTime() + 20_000)), 0);
+  assert.equal(focusedSeconds(s, new Date(T0.getTime() + 20_000)), 20);
+  assert.equal(focusedSeconds(s, at(10)), 600);
 });
 
 test("single block finishes at its end", () => {

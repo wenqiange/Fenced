@@ -4,6 +4,7 @@ import {
   computeReachMap,
   currentStreak,
   fenceLine,
+  focusedDurationLabel,
   hourlyBreaches,
   timeReclaimedMinutes,
   vulnerableHour,
@@ -64,6 +65,14 @@ test("vulnerable hour needs evidence", () => {
 
 test("time reclaimed estimate", () => {
   assert.equal(timeReclaimedMinutes([s(9, 15, 25, 2), s(10, 15, 25, 3)]), 30);
+});
+
+test("focused duration label never rounds a short session to 0m", () => {
+  assert.equal(focusedDurationLabel(0, 20), "<1m");
+  assert.equal(focusedDurationLabel(0, 59), "<1m");
+  assert.equal(focusedDurationLabel(0, 0), "0m");
+  assert.equal(focusedDurationLabel(25), "25m");
+  assert.equal(focusedDurationLabel(2, 90), "2m");
 });
 
 test("computeReachMap populates 7x24 grid and computes max density cell", () => {

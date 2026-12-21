@@ -117,6 +117,15 @@ export function fenceLine(
   return out;
 }
 
+/**
+ * Summary label for focus time. A session left after 20 real seconds must
+ * read "<1m", never the "0m" that rounding minutes produces.
+ */
+export function focusedDurationLabel(durationMinutes: number, focusedSeconds?: number): string {
+  if (focusedSeconds != null && focusedSeconds > 0 && focusedSeconds < 60) return "<1m";
+  return `${durationMinutes}m`;
+}
+
 export interface HourBucket {
   hour: number;
   sessions: number;

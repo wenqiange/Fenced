@@ -133,6 +133,17 @@ export function focusedMinutes(s: ActiveSession, now: Date): number {
   return Math.max(0, Math.round(full + Math.min(partial, s.durationMinutes)));
 }
 
+/**
+ * Same, in unrounded seconds: summaries must not show "0m" after 20 seconds
+ * of real focus (they render "<1m" instead).
+ */
+export function focusedSeconds(s: ActiveSession, now: Date): number {
+  const full = s.cycleIndex * s.durationMinutes * 60;
+  if (s.phase === "break") return full + s.durationMinutes * 60;
+  const partial = (now.getTime() - new Date(s.phaseStartedAt).getTime()) / 1000;
+  return Math.max(0, full + Math.min(partial, s.durationMinutes * 60));
+}
+
 export function totalFocusMinutes(s: Pick<ActiveSession, "durationMinutes" | "totalCycles">) {
   return s.durationMinutes * s.totalCycles;
 }

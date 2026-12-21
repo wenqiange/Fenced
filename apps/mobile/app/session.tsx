@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, StyleSheet, TextInput, View } from "react-native";
+import { BackHandler, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import Animated, { FadeIn, FadeInUp } from "react-native-reanimated";
@@ -44,7 +44,7 @@ import {
   strictUnlockRemainingMs,
 } from "../src/lib/session-engine";
 import { AMBIENT_SOUNDS, currentAmbient, playAmbient, playSfx, stopAmbient } from "../src/lib/sound-engine";
-import { MINUTES_PER_INTERCEPT } from "../src/lib/stats";
+import { MINUTES_PER_INTERCEPT, focusedDurationLabel } from "../src/lib/stats";
 import { pushOnboardingProfile } from "../src/lib/sync/profile";
 import { FocusThemeProvider, useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 import { updateUserSettings } from "../src/lib/local-store";
@@ -279,7 +279,9 @@ function SessionBody() {
         />
       </View>
 
-      <View style={s.center}>
+      {/* Scrollable center: on short desktop viewports the tall timer block
+          used to get clipped instead of scrolling. */}
+      <ScrollView style={s.center} contentContainerStyle={s.centerContent} showsVerticalScrollIndicator={false}>
         <Txt
           variant="display"
           numeric
@@ -312,7 +314,7 @@ function SessionBody() {
             </Txt>
           </Animated.View>
         )}
-      </View>
+      </ScrollView>
 
       <View style={s.bottom}>
         {sandbox && !onBreak && (
@@ -443,64 +445,83 @@ function SessionSummary({
   const [marked, setMarked] = useState(false);
   const complete = entry.status === "completed";
   const hits = entry.shieldHits;
+  // Never round 20 real seconds to "0m": legacy entries fall back to minutes.
+  const focusedLabel = focusedDurationLabel(entry.durationMinutes, entry.focusedSeconds);
+  const seconds = entry.focusedSeconds ?? entry.durationMinutes * 60;
 
   return (
-    <SafeAreaView style={[s.container, { justifyContent: "center", paddingHorizontal: 24 }]}>
-      <Animated.View entering={FadeIn.duration(300)}>
-        <FenceAssemblyView progress={complete ? 1 : entry.durationMinutes / Math.max(1, entry.plannedMinutes)} pickets={PICKETS} styleId={styleId} state={complete ? "complete" : "left-early"} />
-      </Animated.View>
-      <Animated.View entering={FadeInUp.delay(450).duration(350)}>
-        <Txt variant="title1" align="center" style={{ marginTop: 24 }} accessibilityRole="header">
-          {complete ? "Panel complete" : "You left early"}
-        </Txt>
-        <Txt variant="body" tone="muted" align="center" numeric style={{ marginTop: 6 }}>
-          {complete
-            ? `${entry.durationMinutes} minutes of focus, fenced.`
-            : `${entry.durationMinutes} of ${entry.plannedMinutes} minutes. The panel stays as it is.`}
-        </Txt>
-
-        <View style={s.stats}>
-          <Stat value={`${entry.durationMinutes}m`} label="Focused" />
-          <Stat value={String(hits)} label={hits === 1 ? "Shield hit" : "Shield hits"} />
-          <Stat value={`~${hits * MINUTES_PER_INTERCEPT}m`} label="Reclaimed" />
-        </View>
-        {hits > 0 && (
-          <Txt variant="caption" tone="muted" align="center">
-            You reached for a fenced app {hits} time{hits === 1 ? "" : "s"}. The fence held.
-          </Txt>
-        )}
-
-        {entry.plannedMinutes <= 3 && complete && onKeepGoing && (
-          <View style={{ marginTop: 16, padding: 14, borderRadius: radii.md, backgroundColor: t.surfaceAlt, gap: 6 }}>
-            <Txt variant="headline" align="center" tone="accent">
-              Inertia broken! 🪵
-            </Txt>
-            <Txt variant="caption" tone="muted" align="center">
-              You overcame the friction of starting. Want to roll this momentum into a 25-minute deep block?
-            </Txt>
-            <Button
-              label="Keep momentum · 25 min block"
-              kind="primary"
-              onPress={onKeepGoing}
-              style={{ marginTop: 6 }}
-            />
-          </View>
-        )}
-
-        {onMarkDone && taskTitle && !marked && (
-          <Button
-            label={`Mark "${taskTitle}" done`}
-            kind="secondary"
-            icon="checkmark-circle-outline"
-            style={{ marginTop: 24 }}
-            onPress={() => {
-              onMarkDone();
-              setMarked(true);
-            }}
+    <SafeAreaView style={s.container}>
+      <ScrollView contentContainerStyle={s.summaryScroll} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={FadeIn.duration(300)}>
+          {/* The fence shows the real progress, partial pickets included. */}
+          <FenceAssemblyView
+            progress={Math.min(1, seconds / Math.max(1, entry.plannedMinutes * 60))}
+            pickets={PICKETS}
+            styleId={styleId}
+            state={complete ? "complete" : "left-early"}
           />
-        )}
-        <Button label="Done" onPress={onDone} style={{ marginTop: 12 }} />
-      </Animated.View>
+        </Animated.View>
+        <Animated.View entering={FadeInUp.delay(450).duration(350)} style={{ width: "100%" }}>
+          <Txt variant="title1" align="center" style={{ marginTop: 24 }} accessibilityRole="header">
+            {complete ? "Panel complete" : "You left early"}
+          </Txt>
+          <Txt variant="body" tone="muted" align="center" numeric style={{ marginTop: 6 }}>
+            {complete
+              ? `${entry.durationMinutes} minutes of focus, fenced.`
+              : `${focusedLabel} of ${entry.plannedMinutes} minutes. The panel stays as it is.`}
+          </Txt>
+
+          <View style={s.stats}>
+            <Stat value={focusedLabel} label="Focused" />
+            <Stat value={String(hits)} label={hits === 1 ? "Shield hit" : "Shield hits"} />
+            <Stat value={`~${hits * MINUTES_PER_INTERCEPT}m`} label="Reclaimed" />
+          </View>
+          {hits > 0 && (
+            <Txt variant="caption" tone="muted" align="center">
+              You reached for a fenced app {hits} time{hits === 1 ? "" : "s"}. The fence held.
+            </Txt>
+          )}
+          {hits > 0 && (
+            <Txt variant="micro" tone="muted" align="center" style={{ marginTop: 4 }}>
+              Reclaimed is an estimate — about {MINUTES_PER_INTERCEPT} min of refocus saved per blocked reach. It is not extra focus time.
+            </Txt>
+          )}
+
+          {entry.plannedMinutes <= 3 && complete && onKeepGoing && (
+            <View style={{ marginTop: 16, padding: 14, borderRadius: radii.md, backgroundColor: t.surfaceAlt, gap: 6 }}>
+              <Txt variant="headline" align="center" tone="accent">
+                Inertia broken! 🪵
+              </Txt>
+              <Txt variant="caption" tone="muted" align="center">
+                You overcame the friction of starting. Want to roll this momentum into a 25-minute deep block?
+              </Txt>
+              <Button
+                label="Keep momentum · 25 min block"
+                kind="primary"
+                onPress={onKeepGoing}
+                style={{ marginTop: 6 }}
+              />
+            </View>
+          )}
+
+          {onMarkDone && taskTitle && !marked && (
+            <Button
+              label={`Mark "${taskTitle}" done`}
+              kind="secondary"
+              icon="checkmark-circle-outline"
+              style={{ marginTop: 24 }}
+              onPress={() => {
+                onMarkDone();
+                setMarked(true);
+              }}
+            />
+          )}
+        </Animated.View>
+      </ScrollView>
+      {/* Sticky CTA: "Done" stays visible even on short desktop viewports. */}
+      <View style={s.summaryFooter}>
+        <Button label="Done" onPress={onDone} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -522,7 +543,8 @@ const styles = (t: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: t.bg },
     top: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 8, gap: 4 },
-    center: { flex: 1, justifyContent: "center", paddingHorizontal: 24 },
+    center: { flex: 1 },
+    centerContent: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24 },
     timer: { fontSize: 72, lineHeight: 80, letterSpacing: 1, fontWeight: "300", color: t.text },
     fence: { marginTop: 36, paddingHorizontal: 8 },
     passBanner: {
@@ -539,6 +561,8 @@ const styles = (t: ThemeColors) =>
     bottom: { paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
     bottomRow: { flexDirection: "row", alignItems: "center" },
     quiet: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
+    summaryScroll: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 16 },
+    summaryFooter: { paddingHorizontal: 24, paddingVertical: 12, borderTopWidth: 1, borderColor: t.borderSubtle },
     sandboxBtn: {
       flexDirection: "row",
       gap: 6,

@@ -89,6 +89,8 @@ export interface SessionHistoryEntry {
   completedAt: string;
   /** Focus minutes actually done. */
   durationMinutes: number;
+  /** Unrounded focus seconds; summaries show "<1m" instead of rounding to 0. */
+  focusedSeconds?: number;
   plannedMinutes: number;
   strictDelayMinutes: number;
   shieldHits: number;
@@ -187,6 +189,8 @@ export interface LocalCircle {
   totalMembers: number;
   focusingSubjects: string[];
   members?: LocalCircleMember[];
+  /** Seeded sample room: its people and figures are demo data and must be labelled as such. */
+  demo?: boolean;
 }
 
 export interface LocalAppState {
@@ -240,8 +244,11 @@ export const DEFAULT_GLOBAL_CIRCLES: LocalCircle[] = [
     description: "Espacio abierto 24/7 de body doubling silencioso para estudiantes y autodidactas.",
     inviteCode: "GLOBAL-24",
     circleFocusMinutes: 14250,
-    activeCount: 14,
-    totalMembers: 840,
+    // Consistent with the member list below (4 of 5 focusing), never invented
+    // headline numbers: the room is labelled as a demo sample everywhere.
+    activeCount: 4,
+    totalMembers: 5,
+    demo: true,
     focusingSubjects: ["Matemáticas", "Derecho", "Selectividad", "Programación"],
     members: [
       { id: "gm-1", userId: "u-1", displayName: "Lucía", avatarSeed: "lucia", isFocusing: true, currentSubject: "Biología Celular" },
@@ -388,6 +395,7 @@ function normalizeHistory(raw: Raw<SessionHistoryEntry> & { id: string; complete
       raw.startedAt ?? new Date(new Date(raw.completedAt).getTime() - duration * 60_000).toISOString(),
     completedAt: raw.completedAt,
     durationMinutes: duration,
+    focusedSeconds: raw.focusedSeconds,
     plannedMinutes: raw.plannedMinutes ?? duration,
     strictDelayMinutes: raw.strictDelayMinutes ?? 0,
     shieldHits: raw.shieldHits ?? 0,
