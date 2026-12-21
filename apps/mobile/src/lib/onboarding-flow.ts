@@ -123,6 +123,10 @@ export function inferLegacyOnboardingFlags<T extends Partial<OnboardingFlowSlice
  * When a remote profile sync marks `completed: true` on a fresh device (without
  * touching the local two-phase flags), treat that returning account as already
  * through both phases so it lands straight in the main app.
+ *
+ * Requires `!current.completed` so a device that already marked `completed: true`
+ * locally (e.g. via "Not now" or starting the first session) never has its open
+ * deferred setup overwritten by a subsequent cold-start profile pull.
  */
 export function reconcileRemoteOnboardingPatch<T extends OnboardingFlowSlice>(
   current: T,
@@ -132,6 +136,7 @@ export function reconcileRemoteOnboardingPatch<T extends OnboardingFlowSlice>(
     patch.completed === true &&
     patch.firstSessionCompleted === undefined &&
     patch.deferredSetupCompleted === undefined &&
+    !current.completed &&
     !current.firstSessionCompleted
   ) {
     return {

@@ -145,6 +145,36 @@ test("remote profile pull with completed: true marks a returning user fully onbo
   assert.equal(localFirst.deferredSetupCompleted, undefined);
 });
 
+test('"Not now" followed by cold-start profile pull keeps deferred setup pending', () => {
+  // User tapped "Not now" on first-session: only `completed` is set locally.
+  const afterNotNow: OnboardingFlowSlice = {
+    ...fresh,
+    completed: true,
+    firstSessionCompleted: false,
+    deferredSetupCompleted: false,
+  };
+
+  // Cold start hydrates the persisted payload without misclassifying it as legacy.
+  const hydrated: OnboardingFlowSlice = {
+    ...afterNotNow,
+    ...inferLegacyOnboardingFlags(afterNotNow),
+  };
+  assert.equal(hydrated.firstSessionCompleted, false);
+  assert.equal(hydrated.deferredSetupCompleted, false);
+
+  // SyncBootstrap pulls the profile, which patches `completed: true` without phase flags.
+  const patch = reconcileRemoteOnboardingPatch(hydrated, { completed: true });
+  const afterPull: OnboardingFlowSlice = { ...hydrated, ...patch };
+
+  assert.equal(afterPull.firstSessionCompleted, false);
+  assert.equal(afterPull.deferredSetupCompleted, false);
+  // Tutorial must stay gated and setup banner must remain eligible.
+  assert.equal(
+    shouldAutoShowTutorial({ hasSeenTutorial: false, onboarding: afterPull }),
+    false,
+  );
+});
+
 test("tutorial auto-shows only after deferred setup is complete and unseen", () => {
   assert.equal(shouldAutoShowTutorial({ hasSeenTutorial: false, onboarding: { deferredSetupCompleted: false } }), false);
   assert.equal(shouldAutoShowTutorial({ hasSeenTutorial: false, onboarding: { deferredSetupCompleted: true } }), true);
