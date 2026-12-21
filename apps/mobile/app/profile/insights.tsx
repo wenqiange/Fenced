@@ -66,6 +66,7 @@ export default function InsightsScreen() {
   const totalHits = buckets.reduce((sum, b) => sum + b.shieldHits, 0);
   const alreadyFenced = weak && fencedHours.some((h) => h.enabled && Number(h.startTime.slice(0, 2)) <= weak.hour && Number(h.endTime.slice(0, 2)) > weak.hour);
   const reachMap = useMemo(() => computeReachMap(history), [history]);
+  const completedSessions = history.filter((h) => h.status === "completed").length;
   const debtSpent = useMemo(() => totalDistractionDebtSpent(), [history]);
   const debtBalance = Math.max(0, Math.round(reclaimed) - debtSpent);
   const [debtSpentNow, setDebtSpentNow] = useState(false);
@@ -192,22 +193,31 @@ export default function InsightsScreen() {
 
         <SectionHeader title="Biological Energy Curve" />
         <FenceCard>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-            <Txt variant="headline">
-              {energyProfile.chronotype === "morning_lark"
-                ? "Morning Lark"
-                : energyProfile.chronotype === "night_owl"
-                ? "Night Owl"
-                : "Balanced Chronotype"}
+          {energyProfile.sampleSessions >= 5 ? (
+            <>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                <Txt variant="headline">
+                  {energyProfile.chronotype === "morning_lark"
+                    ? "Morning Lark"
+                    : energyProfile.chronotype === "night_owl"
+                    ? "Night Owl"
+                    : "Balanced Chronotype"}
+                </Txt>
+                <Badge
+                  label={`Peak ~${hourLabel(energyProfile.peakHour)}`}
+                  tone="accent"
+                />
+              </View>
+              <Txt variant="callout" tone="muted">
+                Your personal focus efficiency peaks around {hourLabel(energyProfile.peakHour)}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.
+              </Txt>
+            </>
+          ) : (
+            /* Never present the generic circadian baseline as a personal finding. */
+            <Txt variant="callout" tone="muted">
+              Complete 5 sessions to discover your peak hour. Until then this is the generic baseline, not your data.
             </Txt>
-            <Badge
-              label={`Peak ~${hourLabel(energyProfile.peakHour)}`}
-              tone="accent"
-            />
-          </View>
-          <Txt variant="callout" tone="muted">
-            Your personal focus efficiency peaks around {hourLabel(energyProfile.peakHour)}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.
-          </Txt>
+          )}
         </FenceCard>
 
         <SectionHeader title="Reach Map · 7×24" />
@@ -261,9 +271,14 @@ export default function InsightsScreen() {
               </View>
             </View>
           ))}
-          {reachMap.maxDensityCell && (
+          {reachMap.maxDensityCell && completedSessions >= 3 && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
               Your most active cell: {DAY_LABELS[reachMap.maxDensityCell.dayOfWeek]} around {hourLabel(reachMap.maxDensityCell.hour)}.
+            </Txt>
+          )}
+          {reachMap.maxDensityCell && completedSessions < 3 && (
+            <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
+              Too early to call a pattern — the map keeps filling as you focus.
             </Txt>
           )}
         </FenceCard>
