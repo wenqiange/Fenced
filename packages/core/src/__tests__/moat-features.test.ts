@@ -152,7 +152,8 @@ describe("@fenced/core - Moat Features F1 to F8", () => {
     assert.equal(yard.fencesCompleted, 3);
     assert.equal(yard.totalPicketsPlanted, 15); // 155 min / 10
     assert.equal(yard.tier, "sapling");
-    assert.equal(yard.durabilityScore, 75); // 3 completed out of 4 total
+    // Gentle decay, never a pass/fail ratio: 3 completed (1.0) + 1 early exit (0.7) over 4.
+    assert.equal(yard.durabilityScore, 93);
   });
 
   it("F4: summarizeCirclePresence aggregates active members without DM leak", () => {

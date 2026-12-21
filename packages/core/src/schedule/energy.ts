@@ -12,6 +12,12 @@ export interface EnergyProfile {
   /** Hourly focus efficiency scores from 0.0 to 1.0 for hours 0..23. */
   hourlyCurve: number[];
   peakHour: number;
+  /**
+   * Sessions behind the curve. Below ~5 the "peak hour" is the generic
+   * circadian baseline, not a personal pattern — UI must not present it
+   * as a finding until there is real data.
+   */
+  sampleSessions: number;
 }
 
 export interface EnergyTaskInput {
@@ -81,6 +87,7 @@ export function computeEnergyCurve(history: SessionRecord[]): EnergyProfile {
     chronotype,
     hourlyCurve,
     peakHour: bestHour,
+    sampleSessions: history.length,
   };
 }
 

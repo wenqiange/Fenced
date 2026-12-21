@@ -12,6 +12,15 @@ export interface YardGardenState {
   };
 }
 
+/** How many recent sessions the durability average looks at. */
+const DURABILITY_WINDOW = 10;
+/**
+ * A session cut short still left real pickets behind, so it keeps most of its
+ * credit. Onboarding promises "no dead trees, no penalties" — durability must
+ * decay gently, never collapse to 0 after one early exit.
+ */
+const EARLY_EXIT_CREDIT = 0.7;
+
 /**
  * Feature 3 (The Fence Yard):
  * Computes tactile garden progression earned through completed focus blocks.
@@ -22,22 +31,23 @@ export function computeYardProgression(history: {
   durationMinutes: number;
 }[]): YardGardenState {
   let completed = 0;
-  let abandoned = 0;
   let totalMinutes = 0;
 
   for (const s of history) {
     if (s.status === "completed") {
       completed++;
       totalMinutes += s.durationMinutes;
-    } else if (s.status === "abandoned") {
-      abandoned++;
     }
   }
 
   const pickets = Math.floor(totalMinutes / 10);
-  const durability = completed + abandoned === 0
+  // Moving credit over the newest sessions (history arrives newest-first).
+  const window = history.slice(0, DURABILITY_WINDOW);
+  const durability = window.length === 0
     ? 100
-    : Math.round((completed / (completed + abandoned)) * 100);
+    : Math.round(
+        (window.reduce((sum, s) => sum + (s.status === "completed" ? 1 : EARLY_EXIT_CREDIT), 0) / window.length) * 100
+      );
 
   let tier: YardTier = "sapling";
   if (completed >= 50) tier = "stone_bastion";
