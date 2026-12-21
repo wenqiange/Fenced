@@ -147,14 +147,19 @@ export default function TaskDetailScreen() {
           }))
         );
 
+        const scheduledMinutes = placements.reduce((sum, p) => sum + p.durationMinutes, 0);
         const fmt = (iso: string) =>
           new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
         setPlanResult({
           ids: created.map((e) => e.id),
+          // The planner caps one block per gap, so a long estimate can land
+          // partially scheduled — say so instead of implying the whole task fits.
           line: `${created.length} focus block${created.length === 1 ? "" : "s"} created · ${fmt(created[0].startAt)} – ${fmt(
             created[created.length - 1].endAt
-          )}`,
+          )}${scheduledMinutes < estimateMinutes ? ` · ${scheduledMinutes} of ${estimateMinutes} min fit the free gaps` : ""}`,
         });
+      } catch {
+        setPlanError("Planning failed — check your calendar and try again.");
       } finally {
         setPlanning(false);
       }
