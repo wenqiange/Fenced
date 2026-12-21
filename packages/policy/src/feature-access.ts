@@ -22,7 +22,11 @@ export type Feature =
   | "product-analytics"
   | "leaderboards"
   | "location-zones"
-  | "marketing-email";
+  | "marketing-email"
+  | "outbound-webhooks"
+  | "team-workspaces";
+
+export type PlanTier = "free" | "pro" | "team";
 
 const ALWAYS_AVAILABLE: Feature[] = [
   "focus-sessions",
@@ -49,7 +53,21 @@ const ADULT_ONLY: Feature[] = [
   "llm-planning-chat",
   "product-analytics",
   "marketing-email",
+  "outbound-webhooks",
+  "team-workspaces",
 ];
+
+const PRO_FEATURES = new Set<Feature>([
+  "external-calendar-sync",
+  "calendar-feed-publish",
+  "llm-parsing",
+  "llm-replan-advice",
+  "llm-weekly-coach",
+  "llm-planning-chat",
+  "outbound-webhooks",
+]);
+
+const TEAM_FEATURES = new Set<Feature>(["team-workspaces"]);
 
 const ADULT_AND_TEEN_OPT_IN: Feature[] = [
   "leaderboards",
@@ -93,6 +111,23 @@ export function canAccess(
   }
   // Fail closed for unknown bands
   return false;
+}
+
+/**
+ * Resolves feature access across both youth-compliance age band AND billing plan.
+ * Age-band restrictions ALWAYS win over paid tiers: a minor on Pro/Team can
+ * never unlock adult-only features.
+ */
+export function canAccessWithPlan(
+  feature: Feature,
+  ageBand: AgeBand | string,
+  plan: PlanTier = "free",
+  options?: { isMinor?: boolean }
+): boolean {
+  if (!canAccess(feature, ageBand, options)) return false;
+  if (TEAM_FEATURES.has(feature)) return plan === "team";
+  if (PRO_FEATURES.has(feature)) return plan === "pro" || plan === "team";
+  return true;
 }
 
 /**

@@ -12,6 +12,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
+export const planTierEnum = pgEnum("plan_tier", ["free", "pro", "team"]);
 export const ageBandEnum = pgEnum("age_band", ["child", "teen", "adult"]);
 export const assuranceMethodEnum = pgEnum("assurance_method", [
   "declared-age-range-guardian",
@@ -53,6 +54,7 @@ export const users = pgTable("users", {
   email: text("email"),
   displayName: text("display_name").notNull(),
   ageBand: ageBandEnum("age_band").notNull(),
+  planTier: planTierEnum("plan_tier").notNull().default("free"),
   jurisdiction: text("jurisdiction").notNull(),
   assuranceMethod: assuranceMethodEnum("assurance_method").notNull(),
   assuranceAt: timestamp("assurance_at", { withTimezone: true }),

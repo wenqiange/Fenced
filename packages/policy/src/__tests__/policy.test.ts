@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getConsentAge, isMinor, resolveAgeBand, resolveConsentBand } from "../age-band";
-import { canAccess, requiresParentalConsent } from "../feature-access";
+import { canAccess, canAccessWithPlan, requiresParentalConsent } from "../feature-access";
 
 describe("@fenced/policy - Compliance & Feature Access Rules", () => {
   it("resolves consent age by jurisdiction", () => {
@@ -80,6 +80,26 @@ describe("@fenced/policy - Compliance & Feature Access Rules", () => {
     assert.equal(canAccess("data-export", "child"), true);
     assert.equal(canAccess("data-export", "teen"), true);
     assert.equal(canAccess("data-export", "adult"), true);
+  });
+
+  it("enforces billing plan tiers while always letting youth compliance win", () => {
+    // Core focus loop stays free forever for every band
+    assert.equal(canAccessWithPlan("focus-sessions", "adult", "free"), true);
+    assert.equal(canAccessWithPlan("tasks", "child", "free"), true);
+
+    // Pro unlocks depth for adults
+    assert.equal(canAccessWithPlan("llm-parsing", "adult", "free"), false);
+    assert.equal(canAccessWithPlan("llm-parsing", "adult", "pro"), true);
+    assert.equal(canAccessWithPlan("outbound-webhooks", "adult", "pro"), true);
+
+    // Team workspaces require team tier
+    assert.equal(canAccessWithPlan("team-workspaces", "adult", "pro"), false);
+    assert.equal(canAccessWithPlan("team-workspaces", "adult", "team"), true);
+
+    // Youth compliance ALWAYS overrides paid plans
+    assert.equal(canAccessWithPlan("llm-parsing", "teen", "pro"), false);
+    assert.equal(canAccessWithPlan("outbound-webhooks", "teen", "team"), false);
+    assert.equal(canAccessWithPlan("external-calendar-sync", "child", "pro"), false);
   });
 });
 

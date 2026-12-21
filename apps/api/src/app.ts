@@ -30,6 +30,12 @@ import {
   syncConnection,
   verifyPushToken,
 } from "./integrations/calendar-sync";
+import {
+  mapRevenueCatEventToPlan,
+  mapStripeSubscriptionStatusToPlan,
+  verifyRevenueCatAuth,
+  verifyStripeSignature,
+} from "./integrations/billing";
 
 import { rateLimit } from "./rate-limit";
 import { processStreakRollover } from "./jobs/streak-rollover";
@@ -341,6 +347,89 @@ app.post("/webhooks/google-calendar", async (c) => {
   }
 
   return c.json({ ok: true, ignored: true });
+});
+
+/**
+ * RevenueCat consumer subscription webhook (Phase 6).
+ * Updates `users.planTier` using constant-time Bearer token verification.
+ */
+app.post("/webhooks/billing/revenuecat", async (c) => {
+  const secret = process.env.REVENUECAT_WEBHOOK_SECRET;
+  if (!secret) {
+    return c.json({ error: "REVENUECAT_WEBHOOK_SECRET is not configured" }, 503);
+  }
+  if (!verifyRevenueCatAuth(c.req.header("authorization"), secret)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  let body: { event?: { type?: string; app_user_id?: string; entitlement_ids?: string[] } };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON payload" }, 400);
+  }
+
+  const event = body.event;
+  if (!event?.type || !event.app_user_id) {
+    return c.json({ error: "Malformed RevenueCat payload" }, 400);
+  }
+
+  const nextPlan = mapRevenueCatEventToPlan(event.type, event.entitlement_ids ?? []);
+  if (!nextPlan) {
+    return c.json({ ok: true, ignored: true });
+  }
+
+  await db
+    .update(users)
+    .set({ planTier: nextPlan, updatedAt: new Date() })
+    .where(eq(users.id, event.app_user_id));
+
+  return c.json({ ok: true, planTier: nextPlan });
+});
+
+/**
+ * Stripe team/seat subscription webhook (Phase 6).
+ * Verifies `Stripe-Signature` HMAC-SHA256 with a 5-minute replay window.
+ */
+app.post("/webhooks/billing/stripe", async (c) => {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret) {
+    return c.json({ error: "STRIPE_WEBHOOK_SECRET is not configured" }, 503);
+  }
+
+  const rawBody = await c.req.text();
+  if (!verifyStripeSignature(rawBody, c.req.header("stripe-signature"), secret)) {
+    return c.json({ error: "Invalid Stripe signature" }, 401);
+  }
+
+  let payload: {
+    type?: string;
+    data?: {
+      object?: {
+        status?: string;
+        metadata?: { userId?: string; planTier?: string };
+      };
+    };
+  };
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return c.json({ error: "Invalid JSON payload" }, 400);
+  }
+
+  const sub = payload.data?.object;
+  const userId = sub?.metadata?.userId;
+  if (!userId || !sub?.status) {
+    return c.json({ ok: true, ignored: true });
+  }
+
+  const nextPlan = mapStripeSubscriptionStatusToPlan(sub.status, sub.metadata?.planTier);
+  await db
+    .update(users)
+    .set({ planTier: nextPlan, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+
+  return c.json({ ok: true, planTier: nextPlan });
 });
 
 /**
