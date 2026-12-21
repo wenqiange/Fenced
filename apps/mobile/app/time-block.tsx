@@ -15,6 +15,7 @@ import type { ScheduledBlock } from "@fenced/core";
 import type { ReplanAdvice, SoftPreference } from "@fenced/ai/client";
 import { EmptyState } from "../src/components/ui";
 import { useAppState } from "../src/hooks/use-app-state";
+import { useOnboarding } from "../src/hooks/use-onboarding";
 import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
 import { canUseLlmUi } from "../src/lib/ai-access";
@@ -36,6 +37,7 @@ export default function TimeBlockScreen() {
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
+  const { onboarding } = useOnboarding();
   const auth = useAuth();
   const api = useApi();
   const params = useLocalSearchParams<{ horizon?: string; softPrefs?: string }>();
@@ -64,7 +66,7 @@ export default function TimeBlockScreen() {
       softPrefs
         ? proposeScheduleWithAdvice(horizon, softPrefs)
         : proposeSchedule(horizon),
-    [state.tasks, state.calendarEvents, state.fencedHours, horizon, softPrefs],
+    [state.tasks, state.calendarEvents, state.fencedHours, onboarding.ageBand, horizon, softPrefs],
   );
 
   const [selected, setSelected] = useState<Record<string, boolean>>({});
@@ -349,11 +351,13 @@ export default function TimeBlockScreen() {
                 {u.title} — {u.unmetMinutes}m (
                 {u.reason === "blocked"
                   ? tr("timeBlock.unplacedBlocked")
-                  : u.reason === "too-small-gaps"
-                    ? tr("timeBlock.unplacedTooSmall")
-                    : u.reason === "no-window"
-                      ? tr("timeBlock.unplacedNoWindow")
-                      : tr("timeBlock.unplacedNoGap")}
+                  : u.reason === "daily-cap"
+                    ? tr("timeBlock.unplacedDailyCap")
+                    : u.reason === "too-small-gaps"
+                      ? tr("timeBlock.unplacedTooSmall")
+                      : u.reason === "no-window"
+                        ? tr("timeBlock.unplacedNoWindow")
+                        : tr("timeBlock.unplacedNoGap")}
                 )
               </Text>
             ))}

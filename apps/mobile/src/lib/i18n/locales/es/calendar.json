@@ -75,6 +75,7 @@
     "notesAuto": "Planificado automáticamente desde Tareas",
     "couldNotFit": "No han cabido",
     "unplacedBlocked": "depende de otra tarea",
+    "unplacedDailyCap": "límite diario de concentración alcanzado",
     "unplacedTooSmall": "huecos restantes demasiado cortos",
     "unplacedNoWindow": "sin franja disponible",
     "unplacedNoGap": "ningún hueco suficientemente largo",

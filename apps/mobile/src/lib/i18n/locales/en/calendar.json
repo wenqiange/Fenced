@@ -75,6 +75,7 @@
     "notesAuto": "Auto-scheduled from Tasks",
     "couldNotFit": "Could not fit",
     "unplacedBlocked": "blocked by another task",
+    "unplacedDailyCap": "daily focus cap reached",
     "unplacedTooSmall": "remaining gaps too small",
     "unplacedNoWindow": "no work window",
     "unplacedNoGap": "no gap large enough",

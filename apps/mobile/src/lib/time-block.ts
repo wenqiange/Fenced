@@ -1,5 +1,7 @@
 import {
   autoSchedule,
+  DAILY_FOCUS_CAP_MINUTES,
+  type AgeBand,
   type AutoScheduleResult,
   type BusyInterval,
   type PlacementReason,
@@ -17,8 +19,20 @@ import {
   parseHour,
   type LocalTask,
 } from "./local-store";
+import { getOnboardingState } from "./onboarding-state";
 
 const DEFAULT_ESTIMATE_MINUTES = 30;
+
+/**
+ * Resolves the default daily wellbeing focus cap for the user's age band.
+ * Returns `undefined` when no age band has been established yet.
+ */
+export function dailyFocusCapForAgeBand(
+  ageBand: AgeBand | null | undefined,
+): number | undefined {
+  if (!ageBand) return undefined;
+  return DAILY_FOCUS_CAP_MINUTES[ageBand];
+}
 
 export type ScheduleHorizon = "today" | "week";
 
@@ -108,6 +122,8 @@ export function proposeSchedule(
     now?: Date;
     anchor?: Date;
     knobs?: ScheduleKnobOverrides;
+    /** Explicit daily cap override; `null` disables the age-band default. */
+    maxDailyMinutes?: number | null;
   },
 ): AutoScheduleResult {
   const now = options?.now ?? new Date();
@@ -154,6 +170,11 @@ export function proposeSchedule(
     .tasks.filter((t) => t.completed)
     .map((t) => t.id);
 
+  const maxDailyMinutes =
+    options?.maxDailyMinutes === null
+      ? undefined
+      : options?.maxDailyMinutes ?? dailyFocusCapForAgeBand(getOnboardingState().ageBand);
+
   return autoSchedule({
     days,
     tasks,
@@ -162,6 +183,7 @@ export function proposeSchedule(
     minBlockMinutes: 15,
     dayStartHour: knobs.dayStartHour ?? 9,
     dayEndHour: knobs.dayEndHour ?? 18,
+    maxDailyMinutes,
   });
 }
 

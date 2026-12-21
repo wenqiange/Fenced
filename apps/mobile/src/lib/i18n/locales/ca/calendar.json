@@ -75,6 +75,7 @@
     "notesAuto": "Planificat automàticament des de Tasques",
     "couldNotFit": "No hi han cabut",
     "unplacedBlocked": "depèn d'una altra tasca",
+    "unplacedDailyCap": "límit diari de concentració assolit",
     "unplacedTooSmall": "forats restants massa curts",
     "unplacedNoWindow": "sense franja disponible",
     "unplacedNoGap": "cap forat prou llarg",
