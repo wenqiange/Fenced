@@ -24,10 +24,12 @@ import {
   getFencedHoursForToday,
   pickNextUpTask,
   toggleTask,
+  updateTask,
   type LocalTask,
 } from "../../src/lib/local-store";
 import { getDefaultSessionMinutes, INTENT_DEFAULTS } from "../../src/lib/onboarding-state";
 import { dateKey } from "../../src/lib/stats";
+import { isOverdue, overdueTasks, rescheduleOffset } from "../../src/lib/tasks";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 function greeting(h: number): string {
@@ -61,7 +63,9 @@ export default function TodayScreen() {
   const yard = useMemo(() => computeYardProgression(history || []), [history]);
 
   const todayLoad = useMemo(() => {
-    const todayTasks = tasks.filter((x) => !x.completed && (x.dueAt ? dateKey(new Date(x.dueAt)) === today : true));
+    // Overdue tasks still weigh on today's load — hiding them here is what
+    // made Today's score contradict the task detail screen.
+    const todayTasks = tasks.filter((x) => !x.completed && (x.dueAt ? dateKey(new Date(x.dueAt)) <= today : true));
     if (todayTasks.length === 0) return null;
     const prioOrder = { urgent: 5, high: 4, medium: 3, low: 2, none: 1 };
     let highestPrio: LocalTask["priority"] = "none";
@@ -102,6 +106,13 @@ export default function TodayScreen() {
   const keystoneIds = plan?.date === today ? plan.keystoneTaskIds : [];
   const keystones = keystoneIds.map((id) => tasks.find((x) => x.id === id)).filter((x): x is LocalTask => !!x);
   const nextUp = pickNextUpTask(tasks.filter((x) => !keystoneIds.includes(x.id)));
+  const overdue = useMemo(() => overdueTasks(tasks), [tasks, today]);
+
+  const moveOverdue = (id: string, offset: number) => {
+    const taskItem = tasks.find((x) => x.id === id);
+    if (!taskItem) return;
+    updateTask(id, { dueAt: rescheduleOffset(taskItem, offset) });
+  };
   const fencedToday = useMemo(() => getFencedHoursForToday(), [fencedHours]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const duration = lastPreset?.durationMinutes ?? getDefaultSessionMinutes();
@@ -154,6 +165,9 @@ export default function TodayScreen() {
             <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
               {todayLoad.reason}
             </Txt>
+            <Txt variant="micro" tone="muted" style={{ marginTop: 4 }}>
+              Day load combines every open task due today or overdue. A single task's own score lives on its detail page.
+            </Txt>
             {todayLoad.score >= 80 && (
               <View style={{ marginTop: 8, padding: 8, borderRadius: radii.sm, backgroundColor: t.surfaceAlt, flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Ionicons name="shield-half-outline" size={16} color={t.accent} />
@@ -163,6 +177,27 @@ export default function TodayScreen() {
               </View>
             )}
           </FenceCard>
+        )}
+
+        {overdue.length > 0 && (
+          <>
+            <SectionHeader title={`Overdue (${overdue.length})`} />
+            <FenceCard style={{ paddingVertical: 4 }}>
+              {overdue.map((taskItem, i) => (
+                <OverdueLine
+                  key={taskItem.id}
+                  task={taskItem}
+                  last={i === overdue.length - 1}
+                  onToday={() => moveOverdue(taskItem.id, 0)}
+                  onTomorrow={() => moveOverdue(taskItem.id, 1)}
+                  onDone={() => {
+                    hapticTaskCheck();
+                    toggleTask(taskItem.id);
+                  }}
+                />
+              ))}
+            </FenceCard>
+          </>
         )}
 
         {!onboarding.completed && (
@@ -217,7 +252,7 @@ export default function TodayScreen() {
           <>
             <SectionHeader title="Next up" />
             <FenceCard style={{ paddingVertical: 4 }}>
-              <TaskLine task={nextUp} onCheck={() => check(nextUp.id)} last />
+              <TaskLine task={nextUp} onCheck={() => check(nextUp.id)} overdue={isOverdue(nextUp)} last />
             </FenceCard>
           </>
         )}
@@ -319,12 +354,14 @@ function TaskLine({
   onCheck,
   keystone,
   showTime,
+  overdue,
   last,
 }: {
   task: LocalTask;
   onCheck: () => void;
   keystone?: boolean;
   showTime?: boolean;
+  overdue?: boolean;
   last?: boolean;
 }) {
   const t = useThemeColors();
@@ -342,7 +379,7 @@ function TaskLine({
         <Ionicons
           name={task.completed ? "checkmark-circle" : keystone ? "diamond-outline" : "ellipse-outline"}
           size={22}
-          color={task.completed ? t.success : keystone ? t.accentAlt : t.borderStrong}
+          color={task.completed ? t.success : overdue ? t.breach : keystone ? t.accentAlt : t.borderStrong}
         />
       </AnimatedPressable>
       <AnimatedPressable onPress={() => router.push(`/task/${task.id}`)} style={{ flex: 1, minHeight: 44, justifyContent: "center" }} pressScale={1}>
@@ -352,6 +389,11 @@ function TaskLine({
         {showTime && task.dueAt && (
           <Txt variant="caption" tone="muted" numeric>
             {timeOf(task.dueAt)}
+          </Txt>
+        )}
+        {overdue && !task.completed && (
+          <Txt variant="micro" tone="breach" numeric>
+            Overdue
           </Txt>
         )}
       </AnimatedPressable>
@@ -369,10 +411,61 @@ function TaskLine({
   );
 }
 
+function OverdueLine({
+  task,
+  last,
+  onToday,
+  onTomorrow,
+  onDone,
+}: {
+  task: LocalTask;
+  last?: boolean;
+  onToday: () => void;
+  onTomorrow: () => void;
+  onDone: () => void;
+}) {
+  const t = useThemeColors();
+  const s = useThemedStyles(createStyles);
+  return (
+    <Animated.View layout={LinearTransition} style={[s.line, { flexDirection: "column", alignItems: "stretch", paddingVertical: 8 }, last && { borderBottomWidth: 0 }]}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Ionicons name="alert-circle-outline" size={20} color={t.breach} />
+        <Txt variant="body" numberOfLines={1} style={{ flex: 1 }}>
+          {task.title}
+        </Txt>
+        <Txt variant="micro" tone="breach" numeric>
+          due {new Date(task.dueAt!).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+        </Txt>
+      </View>
+      <View style={{ flexDirection: "row", gap: 8, paddingLeft: 26, marginTop: 6 }}>
+        <AnimatedPressable onPress={onToday} accessibilityLabel={`Move "${task.title}" to today`} pressScale={0.97} style={s.overdueBtn}>
+          <Txt variant="caption" tone="accent">
+            Do today
+          </Txt>
+        </AnimatedPressable>
+        <AnimatedPressable onPress={onTomorrow} accessibilityLabel={`Move "${task.title}" to tomorrow`} pressScale={0.97} style={s.overdueBtn}>
+          <Txt variant="caption" tone="accent">
+            Tomorrow
+          </Txt>
+        </AnimatedPressable>
+        <AnimatedPressable onPress={onDone} accessibilityRole="checkbox" accessibilityLabel={`Mark "${task.title}" done`} pressScale={0.85} style={s.check}>
+          <Ionicons name="checkmark-circle-outline" size={22} color={t.borderStrong} />
+        </AnimatedPressable>
+      </View>
+    </Animated.View>
+  );
+}
+
 const createStyles = (t: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: t.bg },
     scroll: { padding: 20, paddingBottom: 140 },
+    overdueBtn: {
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: radii.pill,
+      backgroundColor: t.accentTint,
+    },
     startCard: {
       flexDirection: "row",
       alignItems: "center",
