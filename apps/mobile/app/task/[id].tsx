@@ -10,6 +10,7 @@ import { HIT_TARGET, radii } from "@fenced/ui";
 import { AnimatedPressable, Button, Chip, IconButton, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
+import { activeLanguage, useTranslation } from "../../src/lib/i18n";
 import { formatDateTime, formatTime } from "../../src/lib/i18n/format";
 import { localId } from "../../src/lib/ids";
 import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, deleteCalendarEvent, type LocalTask } from "../../src/lib/local-store";
@@ -56,6 +57,7 @@ export function dependentsOf(id: string, tasks: readonly LocalTask[]): Set<strin
 
 export default function TaskDetailScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["tasks", "common", "metrics", "calendar"]);
   const s = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const tasks = useAppSelector((st) => st.tasks);
@@ -84,14 +86,14 @@ export default function TaskDetailScreen() {
     setPlanError(null);
     setPlanResult(null);
     if (!task || !task.dueAt || !task.estimateMinutes) {
-      setPlanError("This task needs a due date and an estimate to plan with Deadline Gravity.");
+      setPlanError(tr("gravity.needs"));
       return;
     }
 
     const dueAtDate = new Date(task.dueAt);
     const now = new Date();
     if (dueAtDate.getTime() <= now.getTime()) {
-      setPlanError("The deadline is in the past — move the due date first.");
+      setPlanError(tr("gravity.past"));
       return;
     }
 
@@ -133,14 +135,14 @@ export default function TaskDetailScreen() {
         });
 
         if (placements.length === 0) {
-          setPlanError("No free calendar gaps before the deadline. Free up calendar time first.");
+          setPlanError(tr("gravity.noGaps"));
           return;
         }
 
         const created = addCalendarEvents(
           placements.map((p, idx) => ({
-            title: `${linkedTitle} (Focus block ${idx + 1}/${placements.length})`,
-            notes: `Planned via Deadline Gravity (pull: ${(p.gravitationalPull * 100).toFixed(0)}%)`,
+            title: tr("calendar:gravityTitle", { title: linkedTitle, index: idx + 1, total: placements.length }),
+            notes: tr("calendar:gravityNotes", { pull: (p.gravitationalPull * 100).toFixed(0) }),
             startAt: p.startAt.toISOString(),
             endAt: p.endAt.toISOString(),
             allDay: false,
@@ -156,12 +158,18 @@ export default function TaskDetailScreen() {
           ids: created.map((e) => e.id),
           // The planner caps one block per gap, so a long estimate can land
           // partially scheduled — say so instead of implying the whole task fits.
-          line: `${created.length} focus block${created.length === 1 ? "" : "s"} created · ${fmt(created[0].startAt)} – ${fmt(
-            created[created.length - 1].endAt
-          )}${scheduledMinutes < estimateMinutes ? ` · ${scheduledMinutes} of ${estimateMinutes} min scheduled` : ""}`,
+          line:
+            tr("gravity.created", {
+              count: created.length,
+              from: fmt(created[0].startAt),
+              to: fmt(created[created.length - 1].endAt),
+            }) +
+            (scheduledMinutes < estimateMinutes
+              ? ` · ${tr("gravity.partial", { scheduled: scheduledMinutes, estimate: estimateMinutes })}`
+              : ""),
         });
       } catch {
-        setPlanError("Planning failed — check your calendar and try again.");
+        setPlanError(tr("gravity.failed"));
       } finally {
         setPlanning(false);
       }
@@ -191,13 +199,14 @@ export default function TaskDetailScreen() {
   if (!task) {
     return (
       <SafeAreaView style={[s.container, { alignItems: "center", justifyContent: "center", gap: 12 }]}>
-        <Txt variant="headline">This task is gone</Txt>
-        <Button label="Go back" kind="secondary" onPress={close} />
+        <Txt variant="headline">{tr("gone")}</Txt>
+        <Button label={tr("goBack")} kind="secondary" onPress={close} />
       </SafeAreaView>
     );
   }
 
   const due = task.dueAt ? new Date(task.dueAt) : null;
+  const repeatRule = describeRrule(task.rrule, activeLanguage());
   // Not todayMoveIsOfferable: that also hides floating series, whose date may
   // be edited here (with the warning below). Only a move into the past is hidden.
   const showToday = new Date(rescheduleWithNudge(task, 0)) > new Date();
@@ -225,16 +234,16 @@ export default function TaskDetailScreen() {
   return (
     <SafeAreaView style={s.container}>
       <View style={s.header}>
-        <IconButton icon="chevron-down" label="Close" onPress={() => { saveText(); close(); }} color={t.textMuted} />
-        <Txt variant="headline">Task</Txt>
+        <IconButton icon="chevron-down" label={tr("common:close")} onPress={() => { saveText(); close(); }} color={t.textMuted} />
+        <Txt variant="headline">{tr("header")}</Txt>
         <IconButton
           icon="trash-outline"
-          label="Delete task"
+          label={tr("delete")}
           color={t.error}
           onPress={() =>
-            Alert.alert("Delete this task?", "It's removed from every device.", [
-              { text: "Cancel", style: "cancel" },
-              { text: "Delete", style: "destructive", onPress: () => { deleteTask(task.id); close(); } },
+            Alert.alert(tr("deleteTitle"), tr("deleteBody"), [
+              { text: tr("common:cancel"), style: "cancel" },
+              { text: tr("common:delete"), style: "destructive", onPress: () => { deleteTask(task.id); close(); } },
             ])
           }
         />
@@ -247,7 +256,7 @@ export default function TaskDetailScreen() {
               onPress={() => { hapticTaskCheck(); toggleTask(task.id); }}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: task.completed }}
-              accessibilityLabel={task.completed ? "Reopen task" : "Complete task"}
+              accessibilityLabel={tr(task.completed ? "reopen" : "complete")}
               style={s.hit}
               pressScale={0.85}
             >
@@ -258,10 +267,10 @@ export default function TaskDetailScreen() {
               value={title}
               onChangeText={setTitle}
               onBlur={saveText}
-              placeholder="Title"
+              placeholder={tr("title")}
               placeholderTextColor={t.textMuted}
               multiline
-              accessibilityLabel="Task title"
+              accessibilityLabel={tr("titleA11y")}
             />
           </View>
           <TextInput
@@ -269,38 +278,42 @@ export default function TaskDetailScreen() {
             value={notes}
             onChangeText={setNotes}
             onBlur={saveText}
-            placeholder="Notes"
+            placeholder={tr("common:notes")}
             placeholderTextColor={t.textMuted}
             multiline
-            accessibilityLabel="Notes"
+            accessibilityLabel={tr("common:notes")}
           />
 
           {loadInfo && (
             <View style={{ marginVertical: 8, padding: 12, borderRadius: 12, backgroundColor: t.accentSoft, borderWidth: 1, borderColor: t.borderSubtle }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                <Txt variant="headline">Fence plan for this task</Txt>
+                <Txt variant="headline">{tr("plan.title")}</Txt>
                 <Txt variant="callout" numeric tone="accent" style={{ fontWeight: "700" }}>
-                  {loadInfo.score}/100 · this task
+                  {tr("plan.score", { score: loadInfo.score })}
                 </Txt>
               </View>
               <Txt variant="caption" tone="accent" style={{ fontWeight: "700", marginTop: 2, textTransform: "uppercase" }}>
-                {loadInfo.recommendation} Fence · {loadInfo.suggestedFocusMinutes}m session ({loadInfo.suggestedStrictDelayMinutes}m shield)
+                {tr("plan.summary", {
+                  fence: tr(`metrics:fence.${loadInfo.recommendation}`),
+                  focus: loadInfo.suggestedFocusMinutes,
+                  shield: loadInfo.suggestedStrictDelayMinutes,
+                })}
               </Txt>
               <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
-                {loadInfo.reason}
+                {tr(`metrics:reason.${loadInfo.recommendation}`)}
               </Txt>
               <Txt variant="micro" tone="muted" style={{ marginTop: 4 }}>
-                This scores just this task. Today's screen scores all of today's tasks combined.
+                {tr("plan.note")}
               </Txt>
             </View>
           )}
 
-          <SectionHeader title="Priority" />
+          <SectionHeader title={tr("priority.title")} />
           <View style={s.chips}>
             {PRIORITIES.map((p) => (
               <Chip
                 key={p}
-                label={p === "none" ? "None" : p[0].toUpperCase() + p.slice(1)}
+                label={tr(`priority.${p}`)}
                 selected={task.priority === p}
                 tone={p === "urgent" || p === "high" ? "breach" : "accent"}
                 onPress={() => patch({ priority: p })}
@@ -308,22 +321,22 @@ export default function TaskDetailScreen() {
             ))}
           </View>
 
-          <SectionHeader title="Due" />
+          <SectionHeader title={tr("due.title")} />
           <Txt variant="headline" numeric style={{ marginBottom: 8 }}>
-            {due ? formatDateTime(due, { weekday: "long", month: "short", day: "numeric" }) : "No date"}
+            {due ? formatDateTime(due, { weekday: "long", month: "short", day: "numeric" }) : tr("due.none")}
           </Txt>
           <View style={s.chips}>
-            {showToday && <Chip label="Today" onPress={() => patch({ dueAt: rescheduleWithNudge(task, 0) })} />}
-            <Chip label="Tomorrow" onPress={() => patch({ dueAt: dayFrom(due, 1).toISOString() })} />
-            <Chip label="Next Monday" onPress={() => patch({ dueAt: nextMonday(due).toISOString() })} />
+            {showToday && <Chip label={tr("common:today")} onPress={() => patch({ dueAt: rescheduleWithNudge(task, 0) })} />}
+            <Chip label={tr("common:tomorrow")} onPress={() => patch({ dueAt: dayFrom(due, 1).toISOString() })} />
+            <Chip label={tr("due.nextMonday")} onPress={() => patch({ dueAt: nextMonday(due).toISOString() })} />
             {/* Without a date, a series re-anchors at whatever time it gets
                 completed; "Stop repeating" is the way out for those. */}
-            {due && !task.rrule && <Chip label="Clear" icon="close" onPress={() => patch({ dueAt: null })} />}
+            {due && !task.rrule && <Chip label={tr("due.clear")} icon="close" onPress={() => patch({ dueAt: null })} />}
           </View>
           {due && (
             <View style={[s.chips, { alignItems: "center" }]}>
-              <IconButton icon="remove-circle-outline" label="One day earlier" onPress={() => { const d = new Date(due); d.setDate(d.getDate() - 1); patch({ dueAt: d.toISOString() }); }} color={t.accent} />
-              <IconButton icon="add-circle-outline" label="One day later" onPress={() => { const d = new Date(due); d.setDate(d.getDate() + 1); patch({ dueAt: d.toISOString() }); }} color={t.accent} />
+              <IconButton icon="remove-circle-outline" label={tr("due.dayEarlier")} onPress={() => { const d = new Date(due); d.setDate(d.getDate() - 1); patch({ dueAt: d.toISOString() }); }} color={t.accent} />
+              <IconButton icon="add-circle-outline" label={tr("due.dayLater")} onPress={() => { const d = new Date(due); d.setDate(d.getDate() + 1); patch({ dueAt: d.toISOString() }); }} color={t.accent} />
               {TIMES.map(([h, m]) => {
                 const d = new Date(due);
                 d.setHours(h, m, 0, 0);
@@ -340,16 +353,16 @@ export default function TaskDetailScreen() {
           )}
           {due && isFloatingRecurring(task) && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 8 }}>
-              Repeating task — changing the date moves every future occurrence.
+              {tr("due.repeatWarning")}
             </Txt>
           )}
-          {describeRrule(task.rrule) && (
+          {repeatRule && (
             <View style={[s.chips, { alignItems: "center" }]}>
               <Ionicons name="repeat" size={16} color={t.accent} />
               <Txt variant="callout" tone="accent">
-                Repeats {describeRrule(task.rrule)!.toLowerCase()}
+                {tr("due.repeats", { rule: repeatRule.toLowerCase() })}
               </Txt>
-              <Chip label="Stop repeating" onPress={() => patch({ rrule: null })} />
+              <Chip label={tr("due.stopRepeating")} onPress={() => patch({ rrule: null })} />
             </View>
           )}
 
@@ -359,7 +372,7 @@ export default function TaskDetailScreen() {
                 <View style={s.planPending}>
                   <ActivityIndicator color={t.accent} size="small" />
                   <Txt variant="callout" tone="muted">
-                    Planning backwards from your deadline…
+                    {tr("gravity.planning")}
                   </Txt>
                 </View>
               ) : planResult ? (
@@ -368,13 +381,13 @@ export default function TaskDetailScreen() {
                     {planResult.line}
                   </Txt>
                   <View style={s.planActions}>
-                    <Button label="View in calendar" kind="secondary" icon="calendar-outline" onPress={() => router.push("/(tabs)/calendar")} />
-                    <Button label="Undo" kind="ghost" onPress={undoPlan} />
+                    <Button label={tr("gravity.view")} kind="secondary" icon="calendar-outline" onPress={() => router.push("/(tabs)/calendar")} />
+                    <Button label={tr("common:undo")} kind="ghost" onPress={undoPlan} />
                   </View>
                 </View>
               ) : (
                 <Button
-                  label="Plan with Deadline Gravity"
+                  label={tr("gravity.plan")}
                   kind="secondary"
                   icon="magnet-outline"
                   onPress={handlePlanDeadlineGravity}
@@ -388,7 +401,7 @@ export default function TaskDetailScreen() {
             </View>
           )}
 
-          <SectionHeader title="Estimate" />
+          <SectionHeader title={tr("estimate.title")} />
           <View style={s.chips}>
             {ESTIMATES.map((m) => (
               <Chip key={m} label={m < 60 ? `${m}m` : `${m / 60}h`} selected={task.estimateMinutes === m} onPress={() => patch({ estimateMinutes: task.estimateMinutes === m ? null : m })} />
@@ -403,14 +416,14 @@ export default function TaskDetailScreen() {
               }}
               keyboardType="number-pad"
               returnKeyType="done"
-              placeholder="custom"
+              placeholder={tr("estimate.custom")}
               placeholderTextColor={t.textMuted}
-              accessibilityLabel="Custom estimate in minutes"
+              accessibilityLabel={tr("estimate.customA11y")}
               style={s.smallInput}
             />
           </View>
 
-          <SectionHeader title={`Checklist${task.checklist.length ? ` · ${doneCount}/${task.checklist.length}` : ""}`} />
+          <SectionHeader title={`${tr("checklist.title")}${task.checklist.length ? ` · ${doneCount}/${task.checklist.length}` : ""}`} />
           {task.checklist.length > 0 && (
             <View style={{ marginBottom: 8 }}>
               <ProgressBar value={doneCount / task.checklist.length} />
@@ -434,7 +447,7 @@ export default function TaskDetailScreen() {
               <Txt variant="body" tone={c.done ? "muted" : "default"} style={[{ flex: 1 }, c.done && { textDecorationLine: "line-through" }]}>
                 {c.title}
               </Txt>
-              <IconButton icon="close" label={`Remove ${c.title}`} size={18} color={t.textMuted} onPress={() => patch({ checklist: task.checklist.filter((x) => x.id !== c.id) })} />
+              <IconButton icon="close" label={tr("checklist.remove", { title: c.title })} size={18} color={t.textMuted} onPress={() => patch({ checklist: task.checklist.filter((x) => x.id !== c.id) })} />
             </View>
           ))}
           <TextInput
@@ -443,33 +456,33 @@ export default function TaskDetailScreen() {
             onSubmitEditing={addItem}
             blurOnSubmit={false}
             returnKeyType="next"
-            placeholder="+ Add a step"
+            placeholder={tr("checklist.add")}
             placeholderTextColor={t.textMuted}
-            accessibilityLabel="Add a checklist step"
+            accessibilityLabel={tr("checklist.addA11y")}
             style={s.lineInput}
           />
 
-          <SectionHeader title="Tags" />
+          <SectionHeader title={tr("tags.title")} />
           <View style={s.chips}>
             {task.tags.map((tag) => (
-              <Chip key={tag} label={`#${tag}`} icon="close" tone="timber" selected onPress={() => patch({ tags: task.tags.filter((x) => x !== tag) })} accessibilityHint="Removes the tag" />
+              <Chip key={tag} label={`#${tag}`} icon="close" tone="timber" selected onPress={() => patch({ tags: task.tags.filter((x) => x !== tag) })} accessibilityHint={tr("tags.removeHint")} />
             ))}
             <TextInput
               value={tagDraft}
               onChangeText={setTagDraft}
               onSubmitEditing={addTag}
               returnKeyType="done"
-              placeholder="#add"
+              placeholder={tr("tags.add")}
               placeholderTextColor={t.textMuted}
               autoCapitalize="none"
-              accessibilityLabel="Add a tag"
+              accessibilityLabel={tr("tags.addA11y")}
               style={s.smallInput}
             />
           </View>
 
-          <SectionHeader title="Project" />
+          <SectionHeader title={tr("project.title")} />
           <View style={s.chips}>
-            <Chip label="None" selected={!task.projectId} onPress={() => patch({ projectId: null })} />
+            <Chip label={tr("project.none")} selected={!task.projectId} onPress={() => patch({ projectId: null })} />
             {projects.map((p) => (
               <Chip key={p.id} label={p.name} icon="folder-outline" selected={task.projectId === p.id} onPress={() => patch({ projectId: p.id })} />
             ))}
@@ -482,18 +495,18 @@ export default function TaskDetailScreen() {
                 setProjectDraft("");
               }}
               returnKeyType="done"
-              placeholder="+ New project"
+              placeholder={tr("project.new")}
               placeholderTextColor={t.textMuted}
-              accessibilityLabel="Create a project"
+              accessibilityLabel={tr("project.newA11y")}
               style={[s.smallInput, { minWidth: 120 }]}
             />
           </View>
 
           {blockerCandidates.length > 0 && (
             <>
-              <SectionHeader title="Waits on" />
+              <SectionHeader title={tr("waits.title")} />
               <Txt variant="caption" tone="muted" style={{ marginBottom: 8 }}>
-                Auto-schedule holds this task until these are done.
+                {tr("waits.note")}
               </Txt>
               <View style={s.chips}>
                 {blockerCandidates.slice(0, 30).map((c) => {
@@ -518,7 +531,7 @@ export default function TaskDetailScreen() {
 
           {!task.completed && (
             <Button
-              label="Fence time for this task"
+              label={tr("fenceTime")}
               icon="shield-outline"
               onPress={() => {
                 saveText();
