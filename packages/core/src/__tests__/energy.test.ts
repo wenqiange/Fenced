@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { computeEnergyCurve } from "../index";
+import { computeEnergyCurve, rebuildDay } from "../index";
 
 // Local-time ISO strings: getHours() in computeEnergyCurve reads the local
 // hour, so building from local Date parts keeps this TZ-independent.
@@ -78,5 +78,25 @@ describe("energy curve: a personal peak only comes from real data", () => {
     assert.equal(profile.hasPersonalPeak, false);
     assert.equal(profile.chronotype, "balanced");
     assert.equal(profile.sampleSessions, 5);
+  });
+
+  it("an hour that mostly fails is never the peak", () => {
+    // Five singles elsewhere + 2 completed out of 20 attempts at 14:00.
+    const profile = computeEnergyCurve([
+      completed(8), completed(10), completed(12), completed(16), completed(20),
+      completed(14), completed(14),
+      ...Array.from({ length: 18 }, () => abandoned(14)),
+    ]);
+    assert.equal(profile.hasPersonalPeak, false);
+    assert.equal(profile.chronotype, "balanced");
+    // ...and the urgent task goes to untouched 09:00, not the 10%-success hour.
+    const [slot] = rebuildDay([{ id: "t", title: "Urgent", estimateMinutes: 60, priority: "urgent" }], 8, 20, profile);
+    assert.equal(slot.startHour, 9);
+  });
+
+  it("a success rate of exactly 50% still counts", () => {
+    const profile = computeEnergyCurve([completed(15), completed(15), abandoned(15), abandoned(15)]);
+    assert.equal(profile.hasPersonalPeak, true);
+    assert.equal(profile.peakHour, 15);
   });
 });
