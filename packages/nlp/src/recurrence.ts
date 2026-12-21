@@ -138,8 +138,9 @@ interface FrequencyMatch {
 
 function matchFrequency(input: string): FrequencyMatch | null {
   // "the first of each month", "on the 1st and 15th of every month", "el 1 de cada mes", "l'últim dia del mes"
+  // but not one named month: "el 15 del mes que viene", "del mes de agosto", "del mes vinent".
   const monthDayOf = new RegExp(
-    `\\b(?:on\\s+)?(?:the\\s+|el\\s+(?:d[íi]a\\s+)?|l['’])?(${ORDINAL_LIST})\\s+(?:(?:day|d[íi]a)\\s+)?(?:of\\s+(?:each|every|the)\\s+month|(?:de\\s+cada|del)\\s+mes)\\b`,
+    `\\b(?:on\\s+)?(?:the\\s+|el\\s+(?:d[íi]a\\s+)?|l['’])?(${ORDINAL_LIST})\\s+(?:(?:day|d[íi]a)\\s+)?(?:of\\s+(?:each|every|the)\\s+month|(?:de\\s+cada|del)\\s+mes(?!\\s+(?:que|de|pr[óo]xim|vinent|passat|pasado|anterior|siguiente)))\\b`,
     "i",
   ).exec(input);
   if (monthDayOf) {

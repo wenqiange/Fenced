@@ -7,7 +7,8 @@ export type { DateLocale } from "./datetime";
 
 const TAG_RE = /#([\p{L}\p{N}_-]+)/gu;
 const PRIORITY_RE = /!(none|low|medium|high|urgent)\b/i;
-const ESTIMATE_RE = /\b(\d+)\s*h\s*(\d+)\s*m\b|\b(\d+)\s*h\b|\b(\d+)\s*m\b/i;
+// Not `\b`, which is ASCII-only and would read "2 hábitos" as two hours.
+const ESTIMATE_RE = /\b(?:(\d+)\s*h\s*(\d+)\s*m|(\d+)\s*h|(\d+)\s*m)(?![\p{L}\p{N}_])/iu;
 
 const TRAILING_PREPOSITION_RE = /\b(by|on|at|in|until|till|from|before|after|every|each|next)\s*$/i;
 

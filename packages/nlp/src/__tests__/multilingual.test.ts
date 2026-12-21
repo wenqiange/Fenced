@@ -166,10 +166,27 @@ describe("@fenced/nlp - Spanish, Catalan and English recurrence", () => {
     }
   });
 
+  it("does not turn a date in one particular month into a series", () => {
+    for (const input of ["reunión el 15 del mes que viene", "reunió el 15 del mes vinent", "informe el 15 del mes de agosto"]) {
+      assert.equal(parseTaskInput(input, THURSDAY, "es").rrule, null, input);
+    }
+  });
+
   it("describes a parsed rule in the app language, not the typed one", () => {
     const { rrule } = parseTaskInput("yoga cada martes", THURSDAY, "en");
     assert.equal(describeRrule(rrule, "en"), "Every Tue");
     assert.equal(describeRrule(rrule, "es"), "Cada mar");
     assert.equal(describeRrule(rrule, "ca"), "Cada dt.");
+  });
+});
+
+describe("@fenced/nlp - Estimates next to accented words", () => {
+  it("does not read the start of an accented word as hours or minutes", () => {
+    for (const input of ["leer 2 hábitos", "comprar 2 más", "arreglar 2 mòbils"]) {
+      const res = parseTaskInput(input, THURSDAY, "es");
+      assert.deepEqual([res.title, res.estimateMinutes], [input, null]);
+    }
+    assert.equal(parseTaskInput("leer 1h 30m", THURSDAY, "es").estimateMinutes, 90);
+    assert.equal(parseTaskInput("read 45m", THURSDAY, "en").estimateMinutes, 45);
   });
 });
