@@ -22,6 +22,32 @@ export function monthMatrix(anchor: Date): MonthCell[] {
   });
 }
 
+export interface GridGeometry {
+  /** Window coordinates of the grid's top-left corner. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Number of week rows in the matrix (5, 6, or 7 weeks). */
+  rows: number;
+}
+
+/**
+ * Which cell of a 7-column month grid contains a window-space point.
+ * Returns null when the point falls outside the grid — drops there are
+ * ignored rather than guessed at.
+ */
+export function cellAtPoint(geom: GridGeometry, px: number, py: number, cells: number): number | null {
+  if (geom.rows <= 0 || geom.width <= 0 || geom.height <= 0 || cells <= 0) return null;
+  const cw = geom.width / 7;
+  const ch = geom.height / geom.rows;
+  const col = Math.floor((px - geom.x) / cw);
+  const row = Math.floor((py - geom.y) / ch);
+  if (col < 0 || col > 6 || row < 0 || row >= geom.rows) return null;
+  const idx = row * 7 + col;
+  return idx < cells ? idx : null;
+}
+
 export interface TimedItem {
   id: string;
   start: Date;

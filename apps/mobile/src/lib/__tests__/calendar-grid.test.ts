@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { layoutDay, monthMatrix } from "../calendar-grid";
+import { cellAtPoint, layoutDay, monthMatrix } from "../calendar-grid";
 
 test("month grid grows to 6 weeks when needed and never cuts the 31st", () => {
   // March 2025: starts Saturday, 31 days → needs 42 cells.
@@ -32,4 +32,16 @@ test("overlapping events split into columns; separate ones don't", () => {
   assert.equal(byId.c.columns, 1);
   assert.equal(byId.c.height, 20); // min height keeps it tappable
   assert.equal(byId.a.top, 540);
+});
+
+test("cellAtPoint maps window points to grid cells and refuses outside drops", () => {
+  // 7 columns x 5 rows, 50x60 cells, origin (100, 200).
+  const geom = { x: 100, y: 200, width: 350, height: 300, rows: 5 };
+  assert.equal(cellAtPoint(geom, 125, 230, 35), 0);
+  assert.equal(cellAtPoint(geom, 325, 290, 35), 11); // col 4, row 1
+  assert.equal(cellAtPoint(geom, 100, 200, 35), 0); // exact origin
+  assert.equal(cellAtPoint(geom, 99, 230, 35), null); // left of the grid
+  assert.equal(cellAtPoint(geom, 100, 500, 35), null); // below the grid
+  assert.equal(cellAtPoint(geom, 325, 290, 11), null); // index beyond the matrix
+  assert.equal(cellAtPoint({ x: 0, y: 0, width: 0, height: 0, rows: 0 }, 10, 10, 35), null);
 });

@@ -1,12 +1,62 @@
-import { Tabs, router } from "expo-router";
+import { Slot, Tabs, router, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { View, StyleSheet, Pressable } from "react-native";
+import { Platform, StyleSheet, View, Pressable, useWindowDimensions } from "react-native";
+import { HIT_TARGET, radii } from "@fenced/ui";
+import { AnimatedPressable, Button, Txt } from "../../src/components/ui";
 import { useTranslation } from "../../src/lib/i18n";
 import {
   useThemeColors,
   useThemedStyles,
   type ThemeColors,
 } from "../../src/lib/theme";
+
+/** Desktop sidebar nav. The fence tab becomes a primary CTA instead of an item. */
+const NAV = [
+  { href: "/", icon: "today-outline", labelKey: "tabs.today" },
+  { href: "/tasks", icon: "checkbox-outline", labelKey: "tabs.tasks" },
+  { href: "/calendar", icon: "calendar-outline", labelKey: "tabs.calendar" },
+  { href: "/you", icon: "person-outline", labelKey: "tabs.you" },
+] as const;
+
+function DesktopShell() {
+  const t = useThemeColors();
+  const { t: tr } = useTranslation("common");
+  const styles = useThemedStyles(desktopStyles);
+  const pathname = usePathname();
+
+  return (
+    <View style={styles.shell}>
+      <View style={styles.sidebar}>
+        <View style={styles.ctaWrap}>
+          <Button label={tr("tabs.startFocusA11y")} icon="shield-outline" onPress={() => router.push("/session-sheet")} />
+        </View>
+        {NAV.map((item) => {
+          const active =
+            item.href === "/" ? pathname === "/" : pathname.startsWith(`${item.href}/`);
+          return (
+            <AnimatedPressable
+              key={item.href}
+              onPress={() => router.navigate(item.href)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={tr(item.labelKey)}
+              style={[styles.navItem, active && styles.navItemActive]}
+            >
+              <Ionicons name={item.icon} size={20} color={active ? t.accent : t.textMuted} />
+              <Txt variant="callout" weight="600" style={{ flex: 1, color: active ? t.text : t.textMuted }}>
+                {tr(item.labelKey)}
+              </Txt>
+            </AnimatedPressable>
+          );
+        })}
+        <View style={{ flex: 1 }} />
+      </View>
+      <View style={styles.main}>
+        <Slot />
+      </View>
+    </View>
+  );
+}
 
 function FenceButton({ onPress, label }: { onPress: () => void; label: string }) {
   const t = useThemeColors();
@@ -28,6 +78,11 @@ function FenceButton({ onPress, label }: { onPress: () => void; label: string })
 export default function TabLayout() {
   const t = useThemeColors();
   const { t: tr } = useTranslation("common");
+  const { width } = useWindowDimensions();
+  // Wide web viewports get a sidebar shell; phones and narrow windows keep tabs.
+  if (Platform.OS === "web" && width >= 1024) {
+    return <DesktopShell />;
+  }
   return (
     <Tabs
       screenOptions={{
@@ -119,4 +174,30 @@ const createStyles = (t: ThemeColors) =>
       shadowRadius: 8,
       elevation: 8,
     },
+  });
+
+const desktopStyles = (t: ThemeColors) =>
+  StyleSheet.create({
+    shell: { flex: 1, flexDirection: "row", backgroundColor: t.bg },
+    sidebar: {
+      width: 240,
+      backgroundColor: t.surface,
+      borderRightWidth: 1,
+      borderRightColor: t.borderSubtle,
+      paddingHorizontal: 16,
+      paddingVertical: 20,
+      gap: 6,
+    },
+    ctaWrap: { paddingBottom: 12 },
+    navItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: radii.md,
+      minHeight: HIT_TARGET,
+    },
+    navItemActive: { backgroundColor: t.accentTint },
+    main: { flex: 1 },
   });

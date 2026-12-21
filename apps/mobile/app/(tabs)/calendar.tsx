@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { radii } from "@fenced/ui";
 import { EventSheet, type EventDraft } from "../../src/components/calendar/EventSheet";
+import { MonthTaskChip } from "../../src/components/calendar/MonthTaskChip";
 import { AnimatedPressable, EmptyState, IconButton, SegmentedControl, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useNow } from "../../src/hooks/use-now";
-import { layoutDay, monthMatrix } from "../../src/lib/calendar-grid";
+import { cellAtPoint, layoutDay, monthMatrix } from "../../src/lib/calendar-grid";
 import { getCalendarEmptyState } from "../../src/lib/empty-states";
 import { useLanguage, useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatTime, formatTimeWithArticle, formatWeekdayInitial } from "../../src/lib/i18n/format";
-import { getFencedHoursForToday, parseHour, type LocalCalendarEvent } from "../../src/lib/local-store";
+import { getFencedHoursForToday, parseHour, updateTask, type LocalCalendarEvent } from "../../src/lib/local-store";
 import { fencedHourDisplayLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -46,6 +47,14 @@ export default function CalendarScreen() {
   const fencedHours = useAppSelector((st) => st.fencedHours);
   const now = useNow(60_000, mode === "day");
   const scroll = useRef<ScrollView>(null);
+  const { width } = useWindowDimensions();
+  const gridRef = useRef<View>(null);
+  const gridGeom = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
+  const [dragTaskId, setDragTaskId] = useState<string | null>(null);
+  // The desktop shell subtracts a 240px sidebar; month cells get task chips
+  // once they are wide enough to show one legibly.
+  const usableWidth = Platform.OS === "web" && width >= 1024 ? width - 240 : width;
+  const wideCells = usableWidth >= 88 * 7 + 32;
 
   const isToday = sameDay(selected, now);
   const dayEvents = useMemo(() => events.filter((e) => sameDay(new Date(e.startAt), selected) && !e.allDay), [events, selected]);
@@ -114,6 +123,29 @@ export default function CalendarScreen() {
     const d = new Date(selected);
     d.setHours(hour, minute, 0, 0);
     setDraft({ mode: "create", start: d });
+  };
+
+  // Month-grid drag & drop: the chip reports its drop point in window
+  // coordinates; the grid geometry measured at drag start turns it into a cell.
+  const startDrag = () => {
+    gridRef.current?.measureInWindow((x, y, w, h) => {
+      gridGeom.current = { x, y, width: w, height: h };
+    });
+  };
+
+  const dropTask = (taskId: string, px: number, py: number) => {
+    setDragTaskId(null);
+    const geom = gridGeom.current;
+    const matrix = monthMatrix(selected);
+    const idx = geom ? cellAtPoint({ ...geom, rows: Math.ceil(matrix.length / 7) }, px, py, matrix.length) : null;
+    if (idx === null) return;
+    const task = tasks.find((x) => x.id === taskId);
+    if (!task?.dueAt) return;
+    const target = matrix[idx].date;
+    const orig = new Date(task.dueAt);
+    updateTask(taskId, {
+      dueAt: new Date(target.getFullYear(), target.getMonth(), target.getDate(), orig.getHours(), orig.getMinutes()).toISOString(),
+    });
   };
 
   const title =
@@ -304,10 +336,11 @@ export default function CalendarScreen() {
               </Txt>
             ))}
           </View>
-          <View style={s.monthGrid}>
+          <View ref={gridRef} style={s.monthGrid}>
             {monthMatrix(selected).map(({ date, inMonth }) => {
               const key = dateKey(date);
-              const hasDue = tasks.some((x) => !x.completed && x.dueAt && dateKey(new Date(x.dueAt)) === key);
+              const cellTasks = tasks.filter((x) => !x.completed && x.dueAt && dateKey(new Date(x.dueAt)) === key);
+              const hasDue = cellTasks.length > 0;
               const hasEvent = events.some((e) => dateKey(new Date(e.startAt)) === key);
               const isSel = sameDay(date, selected);
               const isNow = sameDay(date, now);
@@ -330,9 +363,23 @@ export default function CalendarScreen() {
                   >
                     {date.getDate()}
                   </Txt>
+                  {wideCells && cellTasks.length > 0 && (
+                    <View style={{ gap: 3, width: "100%", alignItems: "center" }}>
+                      {cellTasks.slice(0, 2).map((x) => (
+                        <MonthTaskChip
+                          key={x.id}
+                          task={x}
+                          dragging={dragTaskId === x.id}
+                          onOpen={() => router.push(`/task/${x.id}`)}
+                          onDragStart={startDrag}
+                          onDrop={dropTask}
+                        />
+                      ))}
+                    </View>
+                  )}
                   <View style={{ flexDirection: "row", gap: 3, height: 5 }}>
                     {hasEvent && <View style={[s.dot, { backgroundColor: isSel ? t.onPrimary : t.info }]} />}
-                    {hasDue && <View style={[s.dot, { backgroundColor: isSel ? t.onPrimary : t.accentAlt }]} />}
+                    {hasDue && !wideCells && <View style={[s.dot, { backgroundColor: isSel ? t.onPrimary : t.accentAlt }]} />}
                   </View>
                 </Pressable>
               );
