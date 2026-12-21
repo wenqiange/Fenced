@@ -68,5 +68,24 @@
     "leftEarly": "sortida anticipada",
     "hits_one": "{{count}} bloqueig",
     "hits_other": "{{count}} bloqueigs"
+  },
+  "challenges": {
+    "title": "Reptes de la setmana",
+    "unlocked": "Desbloquejat",
+    "steady-builder": {
+      "name": "Constructor constant",
+      "goal": "Completa {{progress}}/{{target}} sessions de concentració",
+      "reward": "Emblema de pi"
+    },
+    "deep-focus": {
+      "name": "Concentració profunda",
+      "goal": "{{progress}}/{{target}} minuts de concentració",
+      "reward": "Segell de fusta"
+    },
+    "calm-guard": {
+      "name": "Guàrdia tranquil·la",
+      "goal": "{{progress}}/{{target}} sessions sense fer servir passis",
+      "reward": "Pestell serè"
+    }
   }
 }

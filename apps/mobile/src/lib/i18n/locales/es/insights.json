@@ -68,5 +68,24 @@
     "leftEarly": "salida anticipada",
     "hits_one": "{{count}} bloqueo",
     "hits_other": "{{count}} bloqueos"
+  },
+  "challenges": {
+    "title": "Retos de la semana",
+    "unlocked": "Desbloqueado",
+    "steady-builder": {
+      "name": "Constructor constante",
+      "goal": "Completa {{progress}}/{{target}} sesiones de foco",
+      "reward": "Emblema de pino"
+    },
+    "deep-focus": {
+      "name": "Foco profundo",
+      "goal": "{{progress}}/{{target}} minutos de foco",
+      "reward": "Sello de madera"
+    },
+    "calm-guard": {
+      "name": "Guardia tranquila",
+      "goal": "{{progress}}/{{target}} sesiones sin usar pases",
+      "reward": "Pestillo sereno"
+    }
   }
 }

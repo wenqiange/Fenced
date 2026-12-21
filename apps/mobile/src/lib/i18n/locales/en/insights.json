@@ -68,5 +68,24 @@
     "leftEarly": "ended early",
     "hits_one": "{{count}} blocked",
     "hits_other": "{{count}} blocked"
+  },
+  "challenges": {
+    "title": "Weekly challenges",
+    "unlocked": "Unlocked",
+    "steady-builder": {
+      "name": "Steady builder",
+      "goal": "Complete {{progress}}/{{target}} focus sessions",
+      "reward": "Pine Crest"
+    },
+    "deep-focus": {
+      "name": "Deep focus",
+      "goal": "{{progress}}/{{target}} minutes focused",
+      "reward": "Timber Seal"
+    },
+    "calm-guard": {
+      "name": "Calm guard",
+      "goal": "{{progress}}/{{target}} sessions with no passes used",
+      "reward": "Quiet Latch"
+    }
   }
 }

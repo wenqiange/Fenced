@@ -27,6 +27,7 @@ import {
   vulnerableHour,
 } from "../../src/lib/stats";
 import { buildWeeklyMetrics } from "../../src/lib/weekly-metrics";
+import { computeWeeklyChallenges } from "../../src/lib/challenges";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 /** Below this the energy curve is only the generic baseline. */
@@ -73,6 +74,7 @@ export default function InsightsScreen() {
   const totalHits = buckets.reduce((sum, b) => sum + b.shieldHits, 0);
   const alreadyFenced = weak && fencedHours.some((h) => h.enabled && Number(h.startTime.slice(0, 2)) <= weak.hour && Number(h.endTime.slice(0, 2)) > weak.hour);
   const reachMap = useMemo(() => computeReachMap(history), [history]);
+  const challenges = useMemo(() => computeWeeklyChallenges(history), [history]);
   const debtSpent = useMemo(() => totalDistractionDebtSpent(), [history]);
   const debtBalance = Math.max(0, Math.round(reclaimed) - debtSpent);
   const [debtSpentNow, setDebtSpentNow] = useState(false);
@@ -164,6 +166,54 @@ export default function InsightsScreen() {
         <SectionHeader title={tr("fenceLine")} accessory={<InfoTip id="streak" />} />
         <FenceCard>
           <FenceLineStreakBanner days={30} />
+        </FenceCard>
+
+        <SectionHeader title={tr("challenges.title")} />
+        <FenceCard>
+          <View style={{ gap: 14 }}>
+            {challenges.map((ch) => (
+              <View key={ch.id} style={{ gap: 6 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
+                    <Ionicons
+                      name={ch.icon}
+                      size={18}
+                      color={ch.completed ? t.success : t.accent}
+                    />
+                    <Txt variant="headline">{tr(`challenges.${ch.id}.name`)}</Txt>
+                  </View>
+                  <Badge
+                    label={
+                      ch.completed
+                        ? `${tr("challenges.unlocked")} · ${tr(`challenges.${ch.id}.reward`)}`
+                        : tr(`challenges.${ch.id}.reward`)
+                    }
+                    tone={ch.completed ? "success" : "neutral"}
+                  />
+                </View>
+                <Txt variant="caption" tone="muted">
+                  {tr(`challenges.${ch.id}.goal`, { progress: ch.progress, target: ch.target })}
+                </Txt>
+                <View
+                  style={{
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: t.track,
+                    overflow: "hidden",
+                  }}
+                >
+                  <View
+                    style={{
+                      width: `${ch.pct}%`,
+                      height: "100%",
+                      backgroundColor: ch.completed ? t.success : t.primary,
+                      borderRadius: 3,
+                    }}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
         </FenceCard>
 
         <SectionHeader title={tr("radar.title")} accessory={<InfoTip id="breachRadar" />} />
