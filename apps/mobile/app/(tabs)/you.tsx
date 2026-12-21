@@ -6,6 +6,7 @@ import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
+import { LANGUAGE_NAMES, useTranslation } from "../../src/lib/i18n";
 import { formatFocusHours } from "../../src/lib/local-store";
 import {
   useThemeColors,
@@ -65,6 +66,8 @@ export default function YouScreen() {
   const { onboarding } = useOnboarding();
   const progress = useProgress();
   const theme = useAppSelector((s) => s.settings.theme);
+  const language = useAppSelector((s) => s.settings.language);
+  const { t: tr } = useTranslation("settings");
   const auth = useAuth();
   const ageBand = onboarding.ageBand ?? "—";
 
@@ -121,6 +124,12 @@ export default function YouScreen() {
       label: "Appearance",
       detail: THEME_LABELS[theme],
       route: "/profile/appearance",
+    },
+    {
+      icon: "language-outline",
+      label: tr("language.title"),
+      detail: language === "auto" ? tr("language.auto") : LANGUAGE_NAMES[language],
+      route: "/profile/language",
     },
     { icon: "musical-notes-outline", label: "Focus sounds", route: "/profile/focus-sounds" },
     { icon: "shield-checkmark-outline", label: "Privacy", route: "/profile/privacy" },
