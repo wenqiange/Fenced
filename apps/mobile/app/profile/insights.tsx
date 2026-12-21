@@ -212,9 +212,9 @@ export default function InsightsScreen() {
               </Txt>
             </>
           ) : energyProfile.sampleSessions >= 5 ? (
-            /* Sessions exist but are spread too thin to name a personal hour. */
+            /* Sessions exist but no hour has enough finished ones to be named. */
             <Txt variant="callout" tone="muted">
-              Your sessions are spread across too many hours to name a personal peak yet. Keep focusing — the curve sharpens as patterns emerge.
+              No hour stands out as your personal peak yet. It takes at least two completed sessions in the same hour, and at least as many completed as cut short.
             </Txt>
           ) : (
             /* Never present the generic circadian baseline as a personal finding. */
