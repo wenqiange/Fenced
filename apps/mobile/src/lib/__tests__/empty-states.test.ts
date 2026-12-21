@@ -25,10 +25,27 @@ describe("empty-state conditions", () => {
     assert.equal(getTodayEmptyState({ tasks: [{ completed: false }], agendaCount: 2 }), "none");
   });
 
-  it("Tasks distinguishes an empty list from a filter with zero matches", () => {
-    assert.equal(getTasksEmptyState({ totalTasks: 0, visibleSectionsCount: 0 }), "no-tasks");
-    assert.equal(getTasksEmptyState({ totalTasks: 4, visibleSectionsCount: 0 }), "no-matches");
-    assert.equal(getTasksEmptyState({ totalTasks: 4, visibleSectionsCount: 1 }), "none");
+  it("Tasks distinguishes an empty list, all tasks completed, and a filter with zero matches", () => {
+    assert.equal(
+      getTasksEmptyState({ totalTasks: 0, openTasks: 0, hasActiveFilters: false, visibleSectionsCount: 0 }),
+      "no-tasks",
+    );
+    assert.equal(
+      getTasksEmptyState({ totalTasks: 3, openTasks: 0, hasActiveFilters: false, visibleSectionsCount: 0 }),
+      "all-done",
+    );
+    assert.equal(
+      getTasksEmptyState({ totalTasks: 3, openTasks: 0, hasActiveFilters: true, visibleSectionsCount: 0 }),
+      "no-matches",
+    );
+    assert.equal(
+      getTasksEmptyState({ totalTasks: 4, openTasks: 2, hasActiveFilters: true, visibleSectionsCount: 0 }),
+      "no-matches",
+    );
+    assert.equal(
+      getTasksEmptyState({ totalTasks: 4, openTasks: 2, hasActiveFilters: false, visibleSectionsCount: 1 }),
+      "none",
+    );
   });
 
   it("Calendar detects empty day, week, and month views without hiding real blocks", () => {

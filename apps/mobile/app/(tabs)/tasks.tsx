@@ -132,9 +132,17 @@ export default function TasksScreen() {
     return groupTasks(filtered).map((sec) => ({ id: sec.id, title: tr(`sections.${sec.id}`), data: sec.tasks }));
   }, [filtered, filter, tr]);
 
+  const openTasks = useMemo(() => tasks.filter((x) => !x.completed).length, [tasks]);
+  const hasActiveFilters = Boolean(search.trim() || filter !== "all" || tag !== null || projectId !== null);
   const tasksEmpty = useMemo(
-    () => getTasksEmptyState({ totalTasks: tasks.length, visibleSectionsCount: sections.length }),
-    [tasks.length, sections.length],
+    () =>
+      getTasksEmptyState({
+        totalTasks: tasks.length,
+        openTasks,
+        hasActiveFilters,
+        visibleSectionsCount: sections.length,
+      }),
+    [tasks.length, openTasks, hasActiveFilters, sections.length],
   );
 
   function clearAllFilters() {
@@ -242,14 +250,32 @@ export default function TasksScreen() {
                 compact
                 testID="tasks-empty-state"
                 style={{ marginTop: 16 }}
-                title={tasksEmpty === "no-tasks" ? tr("empty.noTasksTitle") : tr("empty.noMatchesTitle")}
-                body={tasksEmpty === "no-tasks" ? tr("empty.noTasksBody") : tr("empty.noMatchesBody")}
-                ctaLabel={tasksEmpty === "no-tasks" ? tr("empty.noTasksCta") : tr("empty.noMatchesCta")}
-                ctaIcon={tasksEmpty === "no-tasks" ? "add-circle-outline" : "refresh-outline"}
-                onCtaPress={
+                title={
                   tasksEmpty === "no-tasks"
-                    ? () => quickAddRef.current?.focus()
-                    : clearAllFilters
+                    ? tr("empty.noTasksTitle")
+                    : tasksEmpty === "all-done"
+                      ? tr("empty.allDoneTitle")
+                      : tr("empty.noMatchesTitle")
+                }
+                body={
+                  tasksEmpty === "no-tasks"
+                    ? tr("empty.noTasksBody")
+                    : tasksEmpty === "all-done"
+                      ? tr("empty.allDoneBody")
+                      : tr("empty.noMatchesBody")
+                }
+                ctaLabel={
+                  tasksEmpty === "no-tasks"
+                    ? tr("empty.noTasksCta")
+                    : tasksEmpty === "all-done"
+                      ? tr("empty.allDoneCta")
+                      : tr("empty.noMatchesCta")
+                }
+                ctaIcon={tasksEmpty === "no-matches" ? "refresh-outline" : "add-circle-outline"}
+                onCtaPress={
+                  tasksEmpty === "no-matches"
+                    ? clearAllFilters
+                    : () => quickAddRef.current?.focus()
                 }
               />
             ) : null

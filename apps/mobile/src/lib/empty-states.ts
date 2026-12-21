@@ -2,7 +2,7 @@ import type { LocalCircle, LocalTask } from "./local-store";
 import { partitionRooms } from "./rooms";
 
 export type TodayEmptyKind = "none" | "no-tasks" | "clear-today";
-export type TasksEmptyKind = "none" | "no-tasks" | "no-matches";
+export type TasksEmptyKind = "none" | "no-tasks" | "all-done" | "no-matches";
 export type CalendarEmptyKind = "none" | "day-empty" | "week-empty" | "month-empty";
 export type InsightsEmptyKind = "none" | "no-sessions";
 export type RoomsEmptyKind = "none" | "no-rooms" | "demo-only";
@@ -26,18 +26,25 @@ export function getTodayEmptyState({
 }
 
 /**
- * Distinguishes a brand-new empty task list from an active search/filter that
+ * Distinguishes a brand-new empty task list, a list where every task is
+ * already completed (with no active filter), and an active search/filter that
  * matched zero rows.
  */
 export function getTasksEmptyState({
   totalTasks,
+  openTasks,
+  hasActiveFilters = false,
   visibleSectionsCount,
 }: {
   totalTasks: number;
+  openTasks?: number;
+  hasActiveFilters?: boolean;
   visibleSectionsCount: number;
 }): TasksEmptyKind {
   if (visibleSectionsCount > 0) return "none";
-  return totalTasks === 0 ? "no-tasks" : "no-matches";
+  if (totalTasks === 0) return "no-tasks";
+  if (!hasActiveFilters && openTasks === 0) return "all-done";
+  return "no-matches";
 }
 
 /**

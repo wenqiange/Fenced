@@ -78,6 +78,9 @@
     "noTasksTitle": "Aún no tienes tareas",
     "noTasksBody": "Escribe una tarea abajo: fechas, prioridad y duración se detectan solas (prueba «redacción mañana 15:00 #uni !alta 45m»).",
     "noTasksCta": "Añadir tu primera tarea",
+    "allDoneTitle": "Todo al día",
+    "allDoneBody": "Has completado todas tus tareas. Añade una nueva abajo o cambia a Hechas para revisar lo terminado.",
+    "allDoneCta": "Añadir una tarea",
     "noMatchesTitle": "Ninguna tarea coincide con los filtros",
     "noMatchesBody": "Quita la búsqueda, la etiqueta o el filtro para ver el resto de tus tareas.",
     "noMatchesCta": "Limpiar filtros"

@@ -78,6 +78,9 @@
     "noTasksTitle": "Encara no tens tasques",
     "noTasksBody": "Escriu una tasca a sota: dates, prioritat i durada es detecten soles (prova «redacció demà 15:00 #uni !alta 45m»).",
     "noTasksCta": "Afegir la primera tasca",
+    "allDoneTitle": "Tot al dia",
+    "allDoneBody": "Has completat totes les tasques. Afegeix-ne una de nova a sota o canvia a Fetes per revisar el que has acabat.",
+    "allDoneCta": "Afegir una tasca",
     "noMatchesTitle": "Cap tasca coincideix amb els filtres",
     "noMatchesBody": "Treu la cerca, l'etiqueta o el filtre per veure la resta de tasques.",
     "noMatchesCta": "Netejar filtres"
