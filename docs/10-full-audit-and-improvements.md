@@ -134,7 +134,7 @@ These are the items that genuinely remain open after direct source inspection.
 │ Scheduling Algorithms         │   A-  │ Wellbeing caps shipped; see §1.12       │
 │ NLP & Internationalization    │   A-  │ D/M locale shipped; see §1.12           │
 │ UI/UX & Accessibility         │   B+  │ Reduce-motion read once at mount        │
-│ Calendar Push Notifications   │   D   │ No `events.watch` webhook; polling only │
+│ Calendar Push Notifications   │   A-  │ `events.watch` + webhook shipped; cron fallback │
 └───────────────────────────────┴───────┴─────────────────────────────────────────┘
 ```
 
@@ -164,7 +164,7 @@ These are the items that genuinely remain open after direct source inspection.
 Previously: no per-user daily token/request quota existed. **Now implemented:** `apps/api/src/ai-quota.ts` enforces a 24h-rolling, per-`userId` cap (default 30/day) across all four `aiRouter` mutations, independent of the generic IP-based `/trpc/*` rate limiter. See §1.12 for full detail and test evidence.
 
 ### 2.5 Scheduling Engine — Wellbeing Daily Caps (P1) — ✅ CLOSED, see §1.12
-Previously: neither `proposeTimeBlocks()` nor `autoSchedule()` enforced any maximum daily scheduled-minutes. **Now implemented:** both accept an optional `maxDailyMinutes`, with `DAILY_FOCUS_CAP_MINUTES = { child: 120, teen: 180, adult: 300 }` exported as a suggested default; overflow is reported via a new `"daily-cap"` reason code. Callers (screens/routers) still need to pass an age-appropriate value when invoking the scheduler for a minor — the primitive exists but is not yet wired to a specific UI call site with the user's actual age band; that wiring is a follow-up.
+Previously: neither `proposeTimeBlocks()` nor `autoSchedule()` enforced any maximum daily scheduled-minutes. **Now implemented and wired:** both accept an optional `maxDailyMinutes`, with `DAILY_FOCUS_CAP_MINUTES = { child: 120, teen: 180, adult: 300 }` exported as defaults, and `apps/mobile/src/lib/time-block.ts` + `app/time-block.tsx` now pass the user's age-band cap automatically and surface `"daily-cap"` in the unplaced list (localized in `en`/`es`/`ca`).
 
 ### 2.6 NLP — Locale Date Ambiguity (P2) — ✅ CLOSED, see §1.12
 Previously: `findDate()`'s `slashRe` branch always read ambiguous `d/m` numeric dates as US month-first. **Now implemented:** `extractDate`/`findDate`/`parseTaskInput` accept a `DateLocale` (`"en"|"es"|"ca"`) parameter that flips the reading for `es`/`ca`; a new `apps/mobile/src/lib/locale.ts::getNlpDateLocale()` detects the device locale and is wired into the mobile Tasks screen's two parse call sites.
@@ -174,10 +174,9 @@ Previously: `findDate()`'s `slashRe` branch always read ambiguous `d/m` numeric 
 - **Defect confirmed:** All eight call sites use `const reduce = useReducedMotion();` from `react-native-reanimated`, which is a React Native **Appearance**-style hook that reads the OS setting once per render cycle triggered by its own internal subscription. This is actually Reanimated's standard reactive hook and *should* re-render on OS setting change — so the original audit's claim of "read once on mount, never updates" needs re-testing on-device rather than assumed from source alone. **Recommendation:** verify empirically on a physical device (toggle OS "Reduce Motion" while the app is foregrounded) before prioritizing a fix; if confirmed stale, wrap the hook's result in an `AppState`-triggered re-check similar to the `flushAppState` pattern already used elsewhere in the codebase.
 - **Fix (contingent on verification):** If confirmed stale, add an `AppState.addEventListener("change", ...)` re-check or migrate to polling `AccessibilityInfo.isReduceMotionEnabled()` with a change listener.
 
-### 2.8 Backend — Google Push Notifications Not Implemented (P2)
-- **Location:** `apps/api/src/integrations/calendar-sync.ts`, `render.yaml`.
-- **Defect confirmed:** Grep for `events.watch`/`pushChannel`/`channelId` across `apps/api/src` returns zero results. Calendar sync still relies exclusively on the `fenced-cron-calendar-sync` cron job polling every 15 minutes (`render.yaml`). This is a correct, working design, just not the lowest-latency one.
-- **Fix:** Implement Google Calendar `events.watch` webhook channel registration and a corresponding `/webhooks/google-calendar` receiver, falling back to the existing polling cron as a safety net for channel renewal/expiry.
+### 2.8 Backend — Google Push Notifications (P2) — ✅ CLOSED
+- **Location:** `apps/api/src/db/schema.ts`, `apps/api/src/integrations/{google-calendar.ts,calendar-sync.ts}`, `apps/api/src/app.ts`, `apps/api/src/trpc/routers/calendar-sync.ts`.
+- **Implemented:** `watchEvents` and `stopWatchChannel` in `google-calendar.ts`, SHA-256-hashed `pushChannelTokenHash` + channel metadata on `calendar_connections`, automatic registration/renewal in `syncAllCalendars` (24h lead time when `API_PUBLIC_URL` is a public HTTPS origin), teardown on disconnect/calendar switch/disable, and `POST /webhooks/google-calendar` with constant-time token verification, age-band gating, and lease-locked sync. The 15-minute polling cron remains active as a safety net. Covered by `apps/api/src/__tests__/google-push-webhook.test.ts`.
 
 ---
 
@@ -267,7 +266,7 @@ All 17 quick-win items were re-verified by reading the referenced source files d
 - [x] **S7: Feature 3 — The Fence Yard** — `yard.ts` confirmed present.
 - [x] **S8: Feature 8 — The Family Pact** — `schemas/pact.ts` confirmed present.
 - [x] **S9: Feature 4 — Co-Focus Circles** — `co-focus.ts` confirmed present.
-- [ ] **S10: Google Push Notifications** — confirmed still open (§2.8).
+- [x] **S10: Google Push Notifications** — `events.watch` registration/renewal + `POST /webhooks/google-calendar` receiver shipped (§2.8).
 
 ### 4.4 Sequencing & Impact Matrix (Updated)
 

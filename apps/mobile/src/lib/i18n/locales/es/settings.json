@@ -338,7 +338,14 @@
     "notSignedIn": "Sin sesión iniciada: este archivo contiene todo lo de este teléfono.",
     "copiedTitle": "Copiado",
     "copiedBody": "La exportación completa está en tu portapapeles.",
-    "shareDialogTitle": "Guardar tus datos de Fenced"
+    "shareDialogTitle": "Guardar tus datos de Fenced",
+    "csvSectionTitle": "Exportación a hoja de cálculo (CSV)",
+    "csvSectionSub": "Exporta tus tareas, sesiones de foco o resumen diario en formato CSV para Excel, Numbers o Google Sheets.",
+    "csvTasks": "Tareas (.csv)",
+    "csvSessions": "Sesiones (.csv)",
+    "csvInsights": "Resumen (.csv)",
+    "shareCsv": "Compartir .csv",
+    "csvCopiedBody": "La exportación CSV está en tu portapapeles."
   },
   "focusSounds": {
     "header": "Sonido y respuesta",

@@ -12,6 +12,12 @@ import { useApi } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useTranslation } from "../../src/lib/i18n";
+import {
+  buildInsightsCsv,
+  buildSessionsCsv,
+  buildTasksCsv,
+  type CsvExportKind,
+} from "../../src/lib/csv-export";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function ExportDataScreen() {
@@ -24,8 +30,46 @@ export default function ExportDataScreen() {
   const auth = useAuth();
   const toast = useToast();
   const [exportedJson, setExportedJson] = useState<string | null>(null);
+  const [csvExport, setCsvExport] = useState<{ kind: CsvExportKind; content: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [serverNote, setServerNote] = useState<string | null>(null);
+
+  const generateCsv = (kind: CsvExportKind) => {
+    const content =
+      kind === "tasks"
+        ? buildTasksCsv(state.tasks)
+        : kind === "sessions"
+          ? buildSessionsCsv(state.sessionHistory)
+          : buildInsightsCsv(state.sessionHistory);
+    setCsvExport({ kind, content });
+  };
+
+  const copyCsv = async () => {
+    if (!csvExport) return;
+    await Clipboard.setStringAsync(csvExport.content);
+    toast.show(tr("dataExport.csvCopiedBody"));
+  };
+
+  const shareCsvFile = async () => {
+    if (!csvExport) return;
+    try {
+      const date = new Date().toISOString().slice(0, 10);
+      const file = new File(Paths.cache, `fenced-${csvExport.kind}-${date}.csv`);
+      if (file.exists) file.delete();
+      file.create();
+      file.write(csvExport.content);
+      if (!(await Sharing.isAvailableAsync())) {
+        toast.show(tr("certificate.useCopyInstead"), "error");
+        return;
+      }
+      await Sharing.shareAsync(file.uri, {
+        mimeType: "text/csv",
+        dialogTitle: tr("dataExport.shareDialogTitle"),
+      });
+    } catch {
+      toast.show(tr("certificate.useCopyInstead"), "error");
+    }
+  };
 
   const generateExport = async () => {
     setBusy(true);
@@ -119,6 +163,73 @@ export default function ExportDataScreen() {
             </ScrollView>
           </View>
         )}
+
+        <View style={styles.csvSection}>
+          <Text style={styles.csvTitle}>{tr("dataExport.csvSectionTitle")}</Text>
+          <Text style={styles.csvSub}>{tr("dataExport.csvSectionSub")}</Text>
+          <View style={styles.csvBtnRow}>
+            {(
+              [
+                ["tasks", tr("dataExport.csvTasks")],
+                ["sessions", tr("dataExport.csvSessions")],
+                ["insights", tr("dataExport.csvInsights")],
+              ] as const
+            ).map(([kind, label]) => (
+              <Pressable
+                key={kind}
+                style={[styles.csvPill, csvExport?.kind === kind && styles.csvPillActive]}
+                onPress={() => generateCsv(kind)}
+                accessibilityRole="button"
+              >
+                <Text
+                  style={[
+                    styles.csvPillText,
+                    csvExport?.kind === kind && styles.csvPillTextActive,
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {csvExport && (
+            <View style={{ marginTop: 12 }}>
+              <View style={styles.exportHeader}>
+                <Text style={styles.exportTitle}>
+                  {csvExport.kind === "tasks"
+                    ? tr("dataExport.csvTasks")
+                    : csvExport.kind === "sessions"
+                      ? tr("dataExport.csvSessions")
+                      : tr("dataExport.csvInsights")}
+                </Text>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <Pressable
+                    style={styles.copyBtn}
+                    onPress={() => void copyCsv()}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                  >
+                    <Ionicons name="copy-outline" size={16} color={t.accent} />
+                    <Text style={styles.copyText}>{tr("dataExport.copy")}</Text>
+                  </Pressable>
+                  <Pressable
+                    style={styles.copyBtn}
+                    onPress={() => void shareCsvFile()}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                  >
+                    <Ionicons name="share-outline" size={16} color={t.accent} />
+                    <Text style={styles.copyText}>{tr("dataExport.shareCsv")}</Text>
+                  </Pressable>
+                </View>
+              </View>
+              <ScrollView style={styles.jsonBox}>
+                <Text style={styles.jsonText}>{csvExport.content}</Text>
+              </ScrollView>
+            </View>
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -195,4 +306,24 @@ const createStyles = (t: ThemeColors) =>
       padding: 12,
     },
     jsonText: { fontFamily: Platform.OS === "ios" ? "Courier" : "monospace", fontSize: 12, color: t.text },
+    csvSection: {
+      marginTop: 20,
+      backgroundColor: t.surface,
+      borderRadius: 16,
+      padding: 16,
+    },
+    csvTitle: { fontSize: 16, fontWeight: "700", color: t.text },
+    csvSub: { fontSize: 13, color: t.textMuted, marginTop: 4, lineHeight: 18 },
+    csvBtnRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+    csvPill: {
+      backgroundColor: t.accentSoft,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 10,
+    },
+    csvPillActive: {
+      backgroundColor: t.primary,
+    },
+    csvPillText: { fontSize: 13, fontWeight: "600", color: t.accent },
+    csvPillTextActive: { color: t.onPrimary },
   });

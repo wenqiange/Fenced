@@ -338,7 +338,14 @@
     "notSignedIn": "Not signed in: this file has everything on this phone.",
     "copiedTitle": "Copied",
     "copiedBody": "The full export is on your clipboard.",
-    "shareDialogTitle": "Save your Fenced data"
+    "shareDialogTitle": "Save your Fenced data",
+    "csvSectionTitle": "Spreadsheet Export (CSV)",
+    "csvSectionSub": "Export your tasks, focus sessions, or daily insights as a CSV file for Excel, Numbers, or Google Sheets.",
+    "csvTasks": "Tasks (.csv)",
+    "csvSessions": "Sessions (.csv)",
+    "csvInsights": "Insights (.csv)",
+    "shareCsv": "Share .csv",
+    "csvCopiedBody": "The CSV export is on your clipboard."
   },
   "focusSounds": {
     "header": "Sound & feel",

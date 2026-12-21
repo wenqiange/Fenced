@@ -338,7 +338,14 @@
     "notSignedIn": "Sense sessió iniciada: aquest fitxer conté tot el d'aquest telèfon.",
     "copiedTitle": "Copiat",
     "copiedBody": "L'exportació completa és al porta-retalls.",
-    "shareDialogTitle": "Desar les teves dades de Fenced"
+    "shareDialogTitle": "Desar les teves dades de Fenced",
+    "csvSectionTitle": "Exportació a full de càlcul (CSV)",
+    "csvSectionSub": "Exporta les teves tasques, sessions de concentració o resum diari en format CSV per a Excel, Numbers o Google Sheets.",
+    "csvTasks": "Tasques (.csv)",
+    "csvSessions": "Sessions de focus (.csv)",
+    "csvInsights": "Resum (.csv)",
+    "shareCsv": "Compartir .csv",
+    "csvCopiedBody": "L'exportació CSV és al porta-retalls."
   },
   "focusSounds": {
     "header": "So i resposta",
