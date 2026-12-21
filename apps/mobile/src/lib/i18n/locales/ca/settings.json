@@ -10,5 +10,71 @@
     "tourTitle": "Recorregut interactiu",
     "tourSubtitle": "Repeteix els 4 passos: minisessió d'1 minut, tasques, límits flexibles i Mode Classe.",
     "tourA11y": "Obrir el recorregut interactiu"
+  },
+  "theme": {
+    "paper": "Paper clar",
+    "slate": "Pissarra fosc",
+    "system": "Segons el sistema"
+  },
+  "ageBandNames": {
+    "child": "Infantil",
+    "teen": "Adolescent",
+    "adult": "Adult"
+  },
+  "you": {
+    "title": "Tu",
+    "yourAccount": "El teu compte",
+    "signedIn": "Sessió iniciada",
+    "notSignedIn": "Sense iniciar sessió",
+    "devMode": "Desenvolupament",
+    "setupComplete": "Configuració completa",
+    "setupInProgress": "Configuració en curs",
+    "practiceMode": "Mode de pràctica",
+    "sections": {
+      "privacyAge": "Privacitat i edat",
+      "progress": "Progrés",
+      "familySchool": "Família i escola",
+      "settings": "Configuració",
+      "calendar": "Calendari",
+      "account": "Compte"
+    },
+    "items": {
+      "insights": "Estadístiques",
+      "insightsDetail_one": "{{amount}} de concentració aquesta setmana · ratxa d'{{count}} dia",
+      "insightsDetail_other": "{{amount}} de concentració aquesta setmana · ratxa de {{count}} dies",
+      "certificate": "Certificat de concentració",
+      "certificateDetail": "Un resum portàtil del teu esforç, generat al teu dispositiu",
+      "rooms": "Sales d'estudi en silenci",
+      "roomsDetail": "Sales silencioses per estudiar amb companys",
+      "classMode": "Mode Classe",
+      "classModeDetail": "Bloqueja apps durant les classes i les allibera als descansos",
+      "familyPact": "Pacte Familiar",
+      "familyPactDetail": "Un compromís mutu entre estudiant i tutor",
+      "notifications": "Notificacions",
+      "appearance": "Aparença",
+      "focusSounds": "Sons de concentració",
+      "privacy": "Privacitat",
+      "calendarSync": "Sincronització del calendari",
+      "calendarSyncDetail": "Sincronització bidireccional amb Google Calendar",
+      "calendarExport": "Exportar calendari",
+      "calendarExportDetail": "Enllaç de subscripció o fitxer .ics puntual",
+      "signInRegister": "Iniciar sessió / Registrar-se",
+      "signInRegisterDetail": "Sincronitza les teves dades i connecta diversos dispositius",
+      "profile": "Perfil",
+      "exportData": "Exportar dades",
+      "deleteAccount": "Eliminar compte",
+      "help": "Ajuda i comentaris",
+      "ageBand": "Franja d'edat",
+      "privacyNotice": "Avís de privacitat",
+      "childrensCodeOn": "Proteccions per a menors actives",
+      "standardPrivacy": "Ajustos de privacitat estàndard",
+      "parentalConsent": "Consentiment parental",
+      "pendingEmail": "Pendent · {{email}}",
+      "required": "Necessari"
+    },
+    "signOut": "Tancar sessió",
+    "signIn": "Iniciar sessió",
+    "signOutErrorTitle": "No s'ha pogut tancar la sessió",
+    "signOutErrorBody": "Comprova la connexió i torna-ho a provar."
   }
 }

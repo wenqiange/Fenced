@@ -21,11 +21,16 @@ import { addTask, deleteTask, groupTasks, toggleTask, type LocalTask } from "../
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
-/** Rewrites the raw input so the chosen reading is the only one left, e.g. "at 9" -> "at 9pm". */
-function applyClarification(input: string, ambiguous: string, option: string): string {
-  const time = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(option);
-  if (!time) return input;
-  return input.replace(ambiguous, `at ${time[1]}${time[3].toLowerCase()}`);
+/** Rewrites the raw input so the chosen reading is the only one left, e.g. "at 9" -> "at 9pm" or "a las 21:00". */
+function applyClarification(input: string, ambiguous: string, option: string, language: string): string {
+  const time12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(option);
+  if (time12) return input.replace(ambiguous, `at ${time12[1]}${time12[3].toLowerCase()}`);
+  const time24 = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(option);
+  if (time24) {
+    const prefix = language === "ca" ? "a les" : language === "es" ? "a las" : "at";
+    return input.replace(ambiguous, `${prefix} ${time24[1]}:${time24[2]}`);
+  }
+  return input;
 }
 
 function aiToParsedTask(ai: AiParsedTask): ParsedTask {
@@ -44,19 +49,19 @@ function aiToParsedTask(ai: AiParsedTask): ParsedTask {
 
 type Filter = "all" | "today" | "high" | "estimate" | "done";
 
-const FILTERS: { id: Filter; label: string; icon?: React.ComponentProps<typeof Ionicons>["name"] }[] = [
-  { id: "all", label: "All" },
-  { id: "today", label: "Today", icon: "today-outline" },
-  { id: "high", label: "!High / Urgent", icon: "flag-outline" },
-  { id: "estimate", label: "With estimate", icon: "timer-outline" },
-  { id: "done", label: "Done", icon: "checkmark-done-outline" },
+const FILTERS: { id: Filter; icon?: React.ComponentProps<typeof Ionicons>["name"] }[] = [
+  { id: "all" },
+  { id: "today", icon: "today-outline" },
+  { id: "high", icon: "flag-outline" },
+  { id: "estimate", icon: "timer-outline" },
+  { id: "done", icon: "checkmark-done-outline" },
 ];
 
 const fmtDue = (iso: string) => formatDateTime(new Date(iso), { month: "short", day: "numeric" });
 
 export default function TasksScreen() {
   const language = useLanguage(); // this tab stays mounted while the language changes
-  const { t: tr } = useTranslation("tasks");
+  const { t: tr } = useTranslation(["tasks", "common"]);
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const { focusQuickAdd } = useLocalSearchParams<{ focusQuickAdd?: string }>();
@@ -116,16 +121,16 @@ export default function TasksScreen() {
     });
   }, [tasks, search, filter, tag, projectId]);
 
-  const sections = useMemo(() => {
+  const sections = useMemo<Array<{ id: string; title: string; data: LocalTask[] }>>(() => {
     if (filter === "done") {
       const done = filtered
         .filter((x) => x.completed)
         .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""))
         .slice(0, 100);
-      return done.length ? [{ title: "Done", data: done }] : [];
+      return done.length ? [{ id: "done", title: tr("sections.done"), data: done }] : [];
     }
-    return groupTasks(filtered).map((sec) => ({ title: sec.title, data: sec.tasks }));
-  }, [filtered, filter]);
+    return groupTasks(filtered).map((sec) => ({ id: sec.id, title: tr(`sections.${sec.id}`), data: sec.tasks }));
+  }, [filtered, filter, tr]);
 
   const tasksEmpty = useMemo(
     () => getTasksEmptyState({ totalTasks: tasks.length, visibleSectionsCount: sections.length }),
@@ -170,7 +175,7 @@ export default function TasksScreen() {
       });
       setAiPreview(aiToParsedTask(result));
     } catch {
-      setAiError("AI unavailable — use the local options or try again online.");
+      setAiError(tr("list.aiError"));
     } finally {
       setAiLoading(false);
     }
@@ -182,12 +187,12 @@ export default function TasksScreen() {
         <View style={s.header}>
           <View style={s.headerTop}>
             <Txt variant="title1" accessibilityRole="header">
-              Tasks
+              {tr("list.title")}
             </Txt>
-            <AnimatedPressable onPress={() => router.push("/time-block")} style={s.planChip} accessibilityLabel="Auto-schedule tasks" haptic="selection">
+            <AnimatedPressable onPress={() => router.push("/time-block")} style={s.planChip} accessibilityLabel={tr("list.scheduleA11y")} haptic="selection">
               <Ionicons name="calendar-outline" size={16} color={t.accent} />
               <Txt variant="caption" tone="accent">
-                Schedule
+                {tr("list.schedule")}
               </Txt>
             </AnimatedPressable>
           </View>
@@ -195,17 +200,17 @@ export default function TasksScreen() {
             <Ionicons name="search-outline" size={18} color={t.textMuted} />
             <TextInput
               style={s.searchInput}
-              placeholder="Search tasks or #tags"
+              placeholder={tr("list.searchPlaceholder")}
               placeholderTextColor={t.textMuted}
               value={search}
               onChangeText={setSearch}
               clearButtonMode="while-editing"
-              accessibilityLabel="Search tasks"
+              accessibilityLabel={tr("list.searchA11y")}
             />
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
             {FILTERS.map((f) => (
-              <Chip key={f.id} label={f.label} icon={f.icon} selected={filter === f.id} onPress={() => setFilter(f.id)} />
+              <Chip key={f.id} label={tr(`list.filters.${f.id}`)} icon={f.icon} selected={filter === f.id} onPress={() => setFilter(f.id)} />
             ))}
             {projects.map((p) => (
               <Chip
@@ -250,7 +255,7 @@ export default function TasksScreen() {
             ) : null
           }
           renderSectionHeader={({ section }) => (
-            <Txt variant="label" tone={section.title === "Overdue" ? "breach" : "muted"} style={s.sectionHeader}>
+            <Txt variant="label" tone={section.id === "overdue" ? "breach" : "muted"} style={s.sectionHeader}>
               {section.title} · {section.data.length}
             </Txt>
           )}
@@ -262,15 +267,15 @@ export default function TasksScreen() {
             <Animated.View entering={FadeIn.duration(150)} style={[s.preview, fromAi && s.previewAi]}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Txt variant="headline" style={{ flex: 1 }} numberOfLines={1}>
-                  {preview.title || "Task"}
+                  {preview.title || tr("header")}
                 </Txt>
-                {fromAi && <Badge label="AI draft" tone="info" />}
+                {fromAi && <Badge label={tr("list.aiDraft")} tone="info" />}
               </View>
               <View style={s.metaRow}>
                 {preview.dueAt && <Meta icon="calendar-outline" text={fmtDue(preview.dueAt.toISOString())} />}
                 {describeRrule(preview.rrule, language) && <Meta icon="repeat" text={describeRrule(preview.rrule, language)!} />}
                 {preview.estimateMinutes != null && <Meta icon="timer-outline" text={`${preview.estimateMinutes}m`} />}
-                {preview.priority !== "none" && <Meta icon="flag-outline" text={preview.priority} />}
+                {preview.priority !== "none" && <Meta icon="flag-outline" text={tr(`priority.${preview.priority}`)} />}
                 {preview.tags.map((tg) => (
                   <Meta key={tg} text={`#${tg}`} />
                 ))}
@@ -284,7 +289,7 @@ export default function TasksScreen() {
                     {a.options && (
                       <View style={[s.metaRow, { marginTop: 6 }]}>
                         {a.options.map((option) => (
-                          <Chip key={option} label={option} onPress={() => setInput(applyClarification(input, a.text, option))} />
+                          <Chip key={option} label={option} onPress={() => setInput(applyClarification(input, a.text, option, language))} />
                         ))}
                       </View>
                     )}
@@ -293,7 +298,7 @@ export default function TasksScreen() {
               {!fromAi && preview.isAmbiguous && llmOk && (
                 <AnimatedPressable onPress={() => void askAi()} disabled={aiLoading || !auth.isSignedIn} style={s.askAi}>
                   <Txt variant="caption" tone="accent">
-                    {aiLoading ? "Asking AI…" : auth.isSignedIn ? "Ask AI — review before adding" : "Sign in to use AI suggestions"}
+                    {aiLoading ? tr("list.askingAi") : auth.isSignedIn ? tr("list.askAi") : tr("list.signInAi")}
                   </Txt>
                 </AnimatedPressable>
               )}
@@ -308,18 +313,18 @@ export default function TasksScreen() {
             <TextInput
               ref={quickAddRef}
               style={s.input}
-              placeholder="Add a task — 'essay tomorrow 3pm #uni !high 45m'"
+              placeholder={tr("list.quickPlaceholder")}
               placeholderTextColor={t.textMuted}
               value={input}
               onChangeText={setInput}
               onSubmitEditing={submitTask}
               returnKeyType="done"
-              accessibilityLabel="Add a task. Natural language is understood."
+              accessibilityLabel={tr("list.quickA11y")}
             />
             <AnimatedPressable
               onPress={submitTask}
               disabled={!input.trim()}
-              accessibilityLabel="Add task"
+              accessibilityLabel={tr("list.addTaskA11y")}
               haptic="soft"
               style={s.addButton}
             >
@@ -348,6 +353,7 @@ const PRIORITY_TONE: Record<string, "breach" | "timber" | "muted"> = { urgent: "
 
 const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; projectName?: string }) {
   const language = useLanguage(); // memoized, so it needs its own subscription
+  const { t: tr } = useTranslation(["tasks", "common"]);
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const doneItems = task.checklist.filter((c) => c.done).length;
@@ -355,12 +361,12 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
   const renderDelete = () => (
     <AnimatedPressable
       onPress={() => deleteTask(task.id)}
-      accessibilityLabel={`Delete ${task.title}`}
+      accessibilityLabel={tr("list.deleteA11y", { title: task.title })}
       style={s.deleteAction}
     >
       <Ionicons name="trash-outline" size={20} color={t.onPrimary} />
       <Txt variant="caption" tone="onPrimary">
-        Delete
+        {tr("common:delete")}
       </Txt>
     </AnimatedPressable>
   );
@@ -370,7 +376,7 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
       <Swipeable renderRightActions={renderDelete} overshootRight={false} friction={2}>
         <View
           style={s.taskRow}
-          accessibilityActions={[{ name: "delete", label: "Delete task" }, { name: "focus", label: "Start focus session" }]}
+          accessibilityActions={[{ name: "delete", label: tr("delete") }, { name: "focus", label: tr("list.startFocusAction") }]}
           onAccessibilityAction={(e) => {
             if (e.nativeEvent.actionName === "delete") deleteTask(task.id);
             if (e.nativeEvent.actionName === "focus") router.push({ pathname: "/session-sheet", params: { linkedTaskId: task.id } });
@@ -383,7 +389,7 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
             }}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: task.completed }}
-            accessibilityLabel={`${task.completed ? "Reopen" : "Complete"} ${task.title}`}
+            accessibilityLabel={tr(task.completed ? "list.reopenA11y" : "list.completeA11y", { title: task.title })}
             style={s.iconHit}
             pressScale={0.85}
           >
@@ -397,14 +403,14 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
               {task.priority !== "none" && (
                 <Txt variant="caption" tone={PRIORITY_TONE[task.priority]}>
                   {task.priority === "urgent" ? "!!" : task.priority === "high" ? "!" : ""}
-                  {task.priority}
+                  {tr(`priority.${task.priority}`)}
                 </Txt>
               )}
               {task.dueAt && <Meta icon="calendar-outline" text={fmtDue(task.dueAt)} />}
               {task.estimateMinutes != null && <Meta icon="timer-outline" text={`${task.estimateMinutes}m`} />}
               {describeRrule(task.rrule, language) && <Meta icon="repeat" text={describeRrule(task.rrule, language)!} />}
               {task.checklist.length > 0 && <Meta icon="list-outline" text={`${doneItems}/${task.checklist.length}`} />}
-              {task.blockedByTaskIds.length > 0 && <Meta icon="git-merge-outline" text="blocked" />}
+              {task.blockedByTaskIds.length > 0 && <Meta icon="git-merge-outline" text={tr("list.blocked")} />}
               {projectName && <Meta icon="folder-outline" text={projectName} />}
               {task.tags.map((tg) => (
                 <Txt key={tg} variant="caption" tone="timber">
@@ -416,7 +422,7 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
           {!task.completed && (
             <AnimatedPressable
               onPress={() => router.push({ pathname: "/session-sheet", params: { linkedTaskId: task.id } })}
-              accessibilityLabel={`Focus on ${task.title}`}
+              accessibilityLabel={tr("list.focusOnA11y", { title: task.title })}
               haptic="selection"
               style={s.iconHit}
             >

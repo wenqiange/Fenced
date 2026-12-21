@@ -91,5 +91,33 @@
     "no-date": "No date",
     "done": "Done"
   },
+  "list": {
+    "title": "Tasks",
+    "schedule": "Schedule",
+    "scheduleA11y": "Auto-schedule tasks",
+    "searchPlaceholder": "Search tasks or #tags",
+    "searchA11y": "Search tasks",
+    "filters": {
+      "all": "All",
+      "today": "Today",
+      "high": "!High / Urgent",
+      "estimate": "With estimate",
+      "done": "Done"
+    },
+    "aiDraft": "AI draft",
+    "askingAi": "Asking AI…",
+    "askAi": "Ask AI — review before adding",
+    "signInAi": "Sign in to use AI suggestions",
+    "aiError": "AI unavailable — use the local options or try again online.",
+    "quickPlaceholder": "Add a task — 'essay tomorrow 3pm #uni !high 45m'",
+    "quickA11y": "Add a task. Natural language is understood.",
+    "addTaskA11y": "Add task",
+    "deleteA11y": "Delete {{title}}",
+    "startFocusAction": "Start focus session",
+    "reopenA11y": "Reopen {{title}}",
+    "completeA11y": "Complete {{title}}",
+    "focusOnA11y": "Focus on {{title}}",
+    "blocked": "blocked"
+  },
   "fenceTime": "Start a focus session for this task"
 }

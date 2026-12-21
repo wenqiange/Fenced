@@ -13,14 +13,7 @@ import {
   useThemeColors,
   useThemedStyles,
   type ThemeColors,
-  type ThemePreference,
 } from "../../src/lib/theme";
-
-const THEME_LABELS: Record<ThemePreference, string> = {
-  paper: "Paper light",
-  slate: "Slate dark",
-  system: "System default",
-};
 
 interface MenuItem {
   icon: keyof typeof Ionicons.glyphMap;
@@ -70,23 +63,26 @@ export default function YouScreen() {
   const language = useAppSelector((s) => s.settings.language);
   const { t: tr } = useTranslation("settings");
   const auth = useAuth();
-  const ageBand = onboarding.ageBand ?? "—";
+  const ageBandLabel = onboarding.ageBand ? tr(`ageBandNames.${onboarding.ageBand}`) : "—";
 
   const displayName =
-    auth.user?.displayName ?? onboarding.displayName ?? "Your account";
+    auth.user?.displayName ?? onboarding.displayName ?? tr("you.yourAccount");
   const signedIn = auth.isSignedIn || onboarding.signedIn;
 
   const progressItems: MenuItem[] = [
     {
       icon: "analytics-outline",
-      label: "Insights",
-      detail: `${formatFocusHours(progress.weekFocusMinutes)} focused this week · ${progress.streakDays}-day streak`,
+      label: tr("you.items.insights"),
+      detail: tr("you.items.insightsDetail", {
+        amount: formatFocusHours(progress.weekFocusMinutes),
+        count: progress.streakDays,
+      }),
       route: "/profile/insights",
     },
     {
       icon: "ribbon-outline",
-      label: "Focus certificate",
-      detail: "A portable, on-device proof of your focus work",
+      label: tr("you.items.certificate"),
+      detail: tr("you.items.certificateDetail"),
       route: "/profile/certificate",
     },
   ];
@@ -94,20 +90,20 @@ export default function YouScreen() {
   const familyItems: MenuItem[] = [
     {
       icon: "library-outline",
-      label: "Silent Study Rooms",
-      detail: "Silent body doubling study halls with peers",
+      label: tr("you.items.rooms"),
+      detail: tr("you.items.roomsDetail"),
       route: "/profile/circles",
     },
     {
       icon: "school-outline",
-      label: "Class Mode",
-      detail: "Auto-block distracting apps during class, unblocked on breaks",
+      label: tr("you.items.classMode"),
+      detail: tr("you.items.classModeDetail"),
       route: "/profile/class-mode",
     },
     {
       icon: "people-circle-outline",
-      label: "Family Pact",
-      detail: "A mutual commitment between student and guardian",
+      label: tr("you.items.familyPact"),
+      detail: tr("you.items.familyPactDetail"),
       route: "/profile/family-pact",
     },
   ];
@@ -119,11 +115,11 @@ export default function YouScreen() {
       detail: tr("tutorial.detail"),
       route: TUTORIAL_ROUTE,
     },
-    { icon: "notifications-outline", label: "Notifications", route: "/profile/notifications" },
+    { icon: "notifications-outline", label: tr("you.items.notifications"), route: "/profile/notifications" },
     {
       icon: "moon-outline",
-      label: "Appearance",
-      detail: THEME_LABELS[theme],
+      label: tr("you.items.appearance"),
+      detail: tr(`theme.${theme}`),
       route: "/profile/appearance",
     },
     {
@@ -132,21 +128,21 @@ export default function YouScreen() {
       detail: language === "auto" ? tr("language.auto") : LANGUAGE_NAMES[language],
       route: "/profile/language",
     },
-    { icon: "musical-notes-outline", label: "Focus sounds", route: "/profile/focus-sounds" },
-    { icon: "shield-checkmark-outline", label: "Privacy", route: "/profile/privacy" },
+    { icon: "musical-notes-outline", label: tr("you.items.focusSounds"), route: "/profile/focus-sounds" },
+    { icon: "shield-checkmark-outline", label: tr("you.items.privacy"), route: "/profile/privacy" },
   ];
 
   const calendarItems: MenuItem[] = [
     {
       icon: "sync-outline",
-      label: "Calendar sync",
-      detail: "Two-way sync with Google Calendar",
+      label: tr("you.items.calendarSync"),
+      detail: tr("you.items.calendarSyncDetail"),
       route: "/profile/calendar-sync",
     },
     {
       icon: "share-outline",
-      label: "Export calendar",
-      detail: "Subscribable link or a one-off .ics file",
+      label: tr("you.items.calendarExport"),
+      detail: tr("you.items.calendarExportDetail"),
       route: "/profile/calendar-export",
     },
   ];
@@ -156,31 +152,31 @@ export default function YouScreen() {
       ? [
           {
             icon: "log-in-outline" as const,
-            label: "Sign in / Register",
-            detail: "Sync your data and connect across devices",
+            label: tr("you.items.signInRegister"),
+            detail: tr("you.items.signInRegisterDetail"),
             route: "/(onboarding)/auth",
           },
         ]
       : []),
-    { icon: "person-outline", label: "Profile", route: "/profile/details" },
-    { icon: "download-outline", label: "Export data", route: "/profile/export" },
-    { icon: "trash-outline", label: "Delete account", route: "/profile/delete" },
-    { icon: "help-circle-outline", label: "Help & feedback", route: "/profile/help" },
+    { icon: "person-outline", label: tr("you.items.profile"), route: "/profile/details" },
+    { icon: "download-outline", label: tr("you.items.exportData"), route: "/profile/export" },
+    { icon: "trash-outline", label: tr("you.items.deleteAccount"), route: "/profile/delete" },
+    { icon: "help-circle-outline", label: tr("you.items.help"), route: "/profile/help" },
   ];
 
   const complianceItems: MenuItem[] = [
     {
       icon: "people-outline",
-      label: "Age band",
-      detail: String(ageBand),
+      label: tr("you.items.ageBand"),
+      detail: ageBandLabel,
       route: "/profile/age-band",
     },
     {
       icon: "document-text-outline",
-      label: "Privacy notice",
+      label: tr("you.items.privacyNotice"),
       detail: onboarding.childrensCodeApplies
-        ? "Children's Code defaults on"
-        : "Standard privacy settings",
+        ? tr("you.items.childrensCodeOn")
+        : tr("you.items.standardPrivacy"),
       route: "/profile/privacy-notice",
     },
   ];
@@ -188,10 +184,10 @@ export default function YouScreen() {
   if (onboarding.needsGuardianConsent) {
     complianceItems.push({
       icon: "mail-outline",
-      label: "Parental consent",
+      label: tr("you.items.parentalConsent"),
       detail: onboarding.guardianEmail
-        ? `Pending · ${onboarding.guardianEmail}`
-        : "Required",
+        ? tr("you.items.pendingEmail", { email: onboarding.guardianEmail })
+        : tr("you.items.required"),
       route: "/profile/guardian",
     });
   }
@@ -199,7 +195,7 @@ export default function YouScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>You</Text>
+        <Text style={styles.title}>{tr("you.title")}</Text>
 
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
@@ -208,21 +204,21 @@ export default function YouScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.profileName}>{displayName}</Text>
             <Text style={styles.profileMeta}>
-              {signedIn ? "Signed in" : "Not signed in"}
-              {auth.mode === "neon" ? " · Neon Auth" : " · Dev"}
+              {signedIn ? tr("you.signedIn") : tr("you.notSignedIn")}
+              {auth.mode === "neon" ? " · Neon Auth" : ` · ${tr("you.devMode")}`}
               {" · "}
-              {onboarding.completed ? "Setup complete" : "Setup in progress"}
-              {onboarding.practiceMode ? " · Practice mode" : ""}
+              {onboarding.completed ? tr("you.setupComplete") : tr("you.setupInProgress")}
+              {onboarding.practiceMode ? ` · ${tr("you.practiceMode")}` : ""}
             </Text>
           </View>
         </View>
 
-        <Section title="Privacy & age" items={complianceItems} />
-        <Section title="Progress" items={progressItems} />
-        <Section title="Family & school" items={familyItems} />
-        <Section title="Settings" items={settingsItems} />
-        <Section title="Calendar" items={calendarItems} />
-        <Section title="Account" items={accountItems} />
+        <Section title={tr("you.sections.privacyAge")} items={complianceItems} />
+        <Section title={tr("you.sections.progress")} items={progressItems} />
+        <Section title={tr("you.sections.familySchool")} items={familyItems} />
+        <Section title={tr("you.sections.settings")} items={settingsItems} />
+        <Section title={tr("you.sections.calendar")} items={calendarItems} />
+        <Section title={tr("you.sections.account")} items={accountItems} />
 
         {signedIn ? (
           <Pressable
@@ -231,10 +227,10 @@ export default function YouScreen() {
               void auth
                 .signOut()
                 .then(() => router.replace("/(onboarding)/auth"))
-                .catch(() => Alert.alert("Couldn't sign out", "Check your connection and try again."));
+                .catch(() => Alert.alert(tr("you.signOutErrorTitle"), tr("you.signOutErrorBody")));
             }}
           >
-            <Text style={styles.signOutText}>Sign out</Text>
+            <Text style={styles.signOutText}>{tr("you.signOut")}</Text>
           </Pressable>
         ) : (
           <Pressable
@@ -243,7 +239,7 @@ export default function YouScreen() {
               router.push("/(onboarding)/auth");
             }}
           >
-            <Text style={styles.signInText}>Sign in</Text>
+            <Text style={styles.signInText}>{tr("you.signIn")}</Text>
           </Pressable>
         )}
 

@@ -25,6 +25,7 @@ const SAME_AS_ENGLISH = new Set([
   "session.fence.apps_other",
   "ca:common.notes",
   "ca:insights.radar.sessions",
+  "ca:settings.ageBandNames.adult",
   "ca:tasks.priority.urgent",
 ]);
 

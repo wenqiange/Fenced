@@ -91,5 +91,33 @@
     "no-date": "Sense data",
     "done": "Completades"
   },
+  "list": {
+    "title": "Tasques",
+    "schedule": "Planificar",
+    "scheduleA11y": "Planificar tasques automàticament",
+    "searchPlaceholder": "Cercar tasques o #etiquetes",
+    "searchA11y": "Cercar tasques",
+    "filters": {
+      "all": "Totes",
+      "today": "Avui",
+      "high": "!Alta / Urgent",
+      "estimate": "Amb estimació",
+      "done": "Fetes"
+    },
+    "aiDraft": "Esborrany IA",
+    "askingAi": "Consultant la IA…",
+    "askAi": "Preguntar a la IA — revisa abans d'afegir",
+    "signInAi": "Inicia sessió per fer servir suggeriments d'IA",
+    "aiError": "IA no disponible: fes servir les opcions locals o torna-ho a provar amb connexió.",
+    "quickPlaceholder": "Afegeix una tasca — «redacció demà 15:00 #uni !high 45m»",
+    "quickA11y": "Afegir una tasca. Entén llenguatge natural.",
+    "addTaskA11y": "Afegir tasca",
+    "deleteA11y": "Eliminar {{title}}",
+    "startFocusAction": "Començar sessió de concentració",
+    "reopenA11y": "Reobrir {{title}}",
+    "completeA11y": "Completar {{title}}",
+    "focusOnA11y": "Concentrar-se en {{title}}",
+    "blocked": "bloquejada"
+  },
   "fenceTime": "Començar sessió de concentració per a aquesta tasca"
 }

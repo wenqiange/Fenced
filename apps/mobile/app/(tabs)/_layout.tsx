@@ -1,20 +1,21 @@
 import { Tabs, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { View, StyleSheet, Pressable } from "react-native";
+import { useTranslation } from "../../src/lib/i18n";
 import {
   useThemeColors,
   useThemedStyles,
   type ThemeColors,
 } from "../../src/lib/theme";
 
-function FenceButton({ onPress }: { onPress: () => void }) {
+function FenceButton({ onPress, label }: { onPress: () => void; label: string }) {
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel="Start a focus session"
+      accessibilityLabel={label}
       style={styles.fenceButton}
     >
       <View style={styles.fenceButtonInner}>
@@ -26,6 +27,7 @@ function FenceButton({ onPress }: { onPress: () => void }) {
 
 export default function TabLayout() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation("common");
   return (
     <Tabs
       screenOptions={{
@@ -48,7 +50,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Today",
+          title: tr("tabs.today"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="today-outline" size={size} color={color} />
           ),
@@ -57,7 +59,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="tasks"
         options={{
-          title: "Tasks",
+          title: tr("tabs.tasks"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="checkbox-outline" size={size} color={color} />
           ),
@@ -66,17 +68,17 @@ export default function TabLayout() {
       <Tabs.Screen
         name="fence"
         options={{
-          title: "Focus",
+          title: tr("tabs.focus"),
           tabBarIcon: () => null,
           tabBarButton: () => (
-            <FenceButton onPress={() => router.push("/session-sheet")} />
+            <FenceButton onPress={() => router.push("/session-sheet")} label={tr("tabs.startFocusA11y")} />
           ),
         }}
       />
       <Tabs.Screen
         name="calendar"
         options={{
-          title: "Calendar",
+          title: tr("tabs.calendar"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="calendar-outline" size={size} color={color} />
           ),
@@ -85,7 +87,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="you"
         options={{
-          title: "You",
+          title: tr("tabs.you"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person-outline" size={size} color={color} />
           ),

@@ -13,6 +13,7 @@ import { getCalendarEmptyState } from "../../src/lib/empty-states";
 import { useLanguage, useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatTime, formatWeekdayInitial } from "../../src/lib/i18n/format";
 import { getFencedHoursForToday, parseHour, type LocalCalendarEvent } from "../../src/lib/local-store";
+import { fencedHourDisplayLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
@@ -34,7 +35,7 @@ function startOfWeek(d: Date): Date {
 
 export default function CalendarScreen() {
   useLanguage(); // this tab stays mounted while the language changes
-  const { t: tr } = useTranslation("calendar");
+  const { t: tr } = useTranslation(["calendar", "common"]);
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const [mode, setMode] = useState<ViewMode>("day");
@@ -125,39 +126,39 @@ export default function CalendarScreen() {
       <View style={s.header}>
         <View style={s.headerTop}>
           <Txt variant="title1" accessibilityRole="header">
-            Calendar
+            {tr("title")}
           </Txt>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             {!isToday && (
-              <AnimatedPressable onPress={() => setSelected(new Date())} style={s.todayChip} accessibilityLabel="Go to today">
+              <AnimatedPressable onPress={() => setSelected(new Date())} style={s.todayChip} accessibilityLabel={tr("goToTodayA11y")}>
                 <Txt variant="caption" tone="accent">
-                  Today
+                  {tr("common:today")}
                 </Txt>
               </AnimatedPressable>
             )}
             <IconButton
               icon="add"
-              label="New event or focus block"
+              label={tr("newEventA11y")}
               onPress={openNewFocusBlock}
               color={t.accent}
             />
           </View>
         </View>
         <View style={s.navRow}>
-          <IconButton icon="chevron-back" label="Previous" onPress={() => step(-1)} color={t.textMuted} />
+          <IconButton icon="chevron-back" label={tr("common:previous")} onPress={() => step(-1)} color={t.textMuted} />
           <Txt variant="headline" style={{ flex: 1, textAlign: "center" }}>
             {title}
           </Txt>
-          <IconButton icon="chevron-forward" label="Next" onPress={() => step(1)} color={t.textMuted} />
+          <IconButton icon="chevron-forward" label={tr("common:next")} onPress={() => step(1)} color={t.textMuted} />
         </View>
         <SegmentedControl
-          accessibilityLabel="Calendar view"
+          accessibilityLabel={tr("viewA11y")}
           value={mode}
           onChange={setMode}
           options={[
-            { value: "day", label: "Day" },
-            { value: "week", label: "Week" },
-            { value: "month", label: "Month" },
+            { value: "day", label: tr("views.day") },
+            { value: "week", label: tr("views.week") },
+            { value: "month", label: tr("views.month") },
           ]}
         />
       </View>
@@ -206,7 +207,7 @@ export default function CalendarScreen() {
                   key={h}
                   onPress={() => createAt(h)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Add at ${formatTime(new Date(2000, 0, 1, h))}`}
+                  accessibilityLabel={tr("addAtA11y", { time: formatTime(new Date(2000, 0, 1, h)) })}
                   style={[s.hourRow, { top: h * HOUR_H }]}
                 >
                   <Txt variant="micro" tone="muted" numeric style={s.hourLabel}>
@@ -223,7 +224,7 @@ export default function CalendarScreen() {
                   <View key={f.id} pointerEvents="none" style={[s.fenced, { top, height }]}>
                     <Ionicons name="shield-outline" size={11} color={t.accent} />
                     <Txt variant="micro" tone="accent" numberOfLines={1}>
-                      {f.label}
+                      {fencedHourDisplayLabel(f.label)}
                     </Txt>
                   </View>
                 );
@@ -242,7 +243,11 @@ export default function CalendarScreen() {
                   >
                     <AnimatedPressable
                       onPress={() => setDraft({ mode: "edit", event: e })}
-                      accessibilityLabel={`${e.title}, ${formatTime(new Date(e.startAt))} to ${formatTime(new Date(e.endAt))}${block ? ", focus block" : ""}`}
+                      accessibilityLabel={tr(block ? "eventFocusBlockA11y" : "eventA11y", {
+                        title: e.title,
+                        start: formatTime(new Date(e.startAt)),
+                        end: formatTime(new Date(e.endAt)),
+                      })}
                       pressScale={0.98}
                       style={[
                         s.event,
@@ -267,7 +272,7 @@ export default function CalendarScreen() {
               {isToday && (
                 <View
                   pointerEvents="none"
-                  accessibilityLabel={`Now, ${formatTime(now)}`}
+                  accessibilityLabel={tr("nowA11y", { time: formatTime(now) })}
                   style={[s.nowLine, { top: ((now.getHours() * 60 + now.getMinutes()) / 60) * HOUR_H }]}
                 >
                   <View style={[s.nowDot, { backgroundColor: t.error }]} />
@@ -314,7 +319,7 @@ export default function CalendarScreen() {
                     setMode("day");
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${formatDate(date, { weekday: "long", month: "long", day: "numeric" })}${hasEvent ? ", has events" : ""}${hasDue ? ", tasks due" : ""}`}
+                  accessibilityLabel={`${formatDate(date, { weekday: "long", month: "long", day: "numeric" })}${hasEvent ? `, ${tr("hasEventsA11y")}` : ""}${hasDue ? `, ${tr("hasTasksDueA11y")}` : ""}`}
                   style={[s.monthCell, isSel && { backgroundColor: t.primary }]}
                 >
                   <Txt

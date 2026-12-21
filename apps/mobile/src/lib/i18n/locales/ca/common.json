@@ -8,7 +8,21 @@
   "gotIt": "Entès",
   "next": "Següent",
   "notes": "Notes",
+  "previous": "Anterior",
+  "save": "Desar",
+  "somethingWrong": "Alguna cosa ha anat malament",
+  "student": "Estudiant",
   "today": "Avui",
   "tomorrow": "Demà",
-  "undo": "Desfer"
+  "undo": "Desfer",
+  "unknownError": "Error desconegut",
+  "you": "Tu",
+  "tabs": {
+    "today": "Avui",
+    "tasks": "Tasques",
+    "focus": "Concentració",
+    "calendar": "Calendari",
+    "you": "Tu",
+    "startFocusA11y": "Començar sessió de concentració"
+  }
 }

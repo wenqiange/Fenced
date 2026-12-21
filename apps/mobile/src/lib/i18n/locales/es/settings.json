@@ -10,5 +10,71 @@
     "tourTitle": "Recorrido interactivo",
     "tourSubtitle": "Repite los 4 pasos: minisesión de 1 minuto, tareas, límites flexibles y Modo Clase.",
     "tourA11y": "Abrir el recorrido interactivo"
+  },
+  "theme": {
+    "paper": "Papel claro",
+    "slate": "Pizarra oscuro",
+    "system": "Según el sistema"
+  },
+  "ageBandNames": {
+    "child": "Infantil",
+    "teen": "Adolescente",
+    "adult": "Adulto"
+  },
+  "you": {
+    "title": "Tú",
+    "yourAccount": "Tu cuenta",
+    "signedIn": "Sesión iniciada",
+    "notSignedIn": "Sin iniciar sesión",
+    "devMode": "Desarrollo",
+    "setupComplete": "Configuración completa",
+    "setupInProgress": "Configuración pendiente",
+    "practiceMode": "Modo de práctica",
+    "sections": {
+      "privacyAge": "Privacidad y edad",
+      "progress": "Progreso",
+      "familySchool": "Familia y escuela",
+      "settings": "Ajustes",
+      "calendar": "Calendario",
+      "account": "Cuenta"
+    },
+    "items": {
+      "insights": "Estadísticas",
+      "insightsDetail_one": "{{amount}} de foco esta semana · racha de {{count}} día",
+      "insightsDetail_other": "{{amount}} de foco esta semana · racha de {{count}} días",
+      "certificate": "Certificado de foco",
+      "certificateDetail": "Un resumen portátil de tu esfuerzo, generado en tu dispositivo",
+      "rooms": "Salas de estudio en silencio",
+      "roomsDetail": "Salas silenciosas para estudiar con compañeros",
+      "classMode": "Modo Clase",
+      "classModeDetail": "Bloquea apps durante las clases y las libera en los descansos",
+      "familyPact": "Pacto Familiar",
+      "familyPactDetail": "Un compromiso mutuo entre estudiante y tutor",
+      "notifications": "Notificaciones",
+      "appearance": "Apariencia",
+      "focusSounds": "Sonidos de foco",
+      "privacy": "Privacidad",
+      "calendarSync": "Sincronización de calendario",
+      "calendarSyncDetail": "Sincronización bidireccional con Google Calendar",
+      "calendarExport": "Exportar calendario",
+      "calendarExportDetail": "Enlace de suscripción o archivo .ics puntual",
+      "signInRegister": "Iniciar sesión / Registrarse",
+      "signInRegisterDetail": "Sincroniza tus datos y conéctate en varios dispositivos",
+      "profile": "Perfil",
+      "exportData": "Exportar datos",
+      "deleteAccount": "Eliminar cuenta",
+      "help": "Ayuda y comentarios",
+      "ageBand": "Franja de edad",
+      "privacyNotice": "Aviso de privacidad",
+      "childrensCodeOn": "Protecciones para menores activas",
+      "standardPrivacy": "Ajustes de privacidad estándar",
+      "parentalConsent": "Consentimiento parental",
+      "pendingEmail": "Pendiente · {{email}}",
+      "required": "Necesario"
+    },
+    "signOut": "Cerrar sesión",
+    "signIn": "Iniciar sesión",
+    "signOutErrorTitle": "No se pudo cerrar sesión",
+    "signOutErrorBody": "Comprueba tu conexión e inténtalo de nuevo."
   }
 }

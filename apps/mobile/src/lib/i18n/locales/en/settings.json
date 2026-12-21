@@ -10,5 +10,71 @@
     "tourTitle": "Interactive App Tour",
     "tourSubtitle": "Replay the 4-step walkthrough: 1-minute mini-session, tasks, guardrails, and Class Mode.",
     "tourA11y": "Launch interactive app tour"
+  },
+  "theme": {
+    "paper": "Paper light",
+    "slate": "Slate dark",
+    "system": "System default"
+  },
+  "ageBandNames": {
+    "child": "Child",
+    "teen": "Teen",
+    "adult": "Adult"
+  },
+  "you": {
+    "title": "You",
+    "yourAccount": "Your account",
+    "signedIn": "Signed in",
+    "notSignedIn": "Not signed in",
+    "devMode": "Dev",
+    "setupComplete": "Setup complete",
+    "setupInProgress": "Setup in progress",
+    "practiceMode": "Practice mode",
+    "sections": {
+      "privacyAge": "Privacy & age",
+      "progress": "Progress",
+      "familySchool": "Family & school",
+      "settings": "Settings",
+      "calendar": "Calendar",
+      "account": "Account"
+    },
+    "items": {
+      "insights": "Insights",
+      "insightsDetail_one": "{{amount}} focused this week · {{count}}-day streak",
+      "insightsDetail_other": "{{amount}} focused this week · {{count}}-day streak",
+      "certificate": "Focus certificate",
+      "certificateDetail": "A portable, on-device proof of your focus work",
+      "rooms": "Silent Study Rooms",
+      "roomsDetail": "Silent study halls with classmates",
+      "classMode": "Class Mode",
+      "classModeDetail": "Auto-block distracting apps during class, unblocked on breaks",
+      "familyPact": "Family Pact",
+      "familyPactDetail": "A mutual commitment between student and guardian",
+      "notifications": "Notifications",
+      "appearance": "Appearance",
+      "focusSounds": "Focus sounds",
+      "privacy": "Privacy",
+      "calendarSync": "Calendar sync",
+      "calendarSyncDetail": "Two-way sync with Google Calendar",
+      "calendarExport": "Export calendar",
+      "calendarExportDetail": "Subscribable link or a one-off .ics file",
+      "signInRegister": "Sign in / Register",
+      "signInRegisterDetail": "Sync your data and connect across devices",
+      "profile": "Profile",
+      "exportData": "Export data",
+      "deleteAccount": "Delete account",
+      "help": "Help & feedback",
+      "ageBand": "Age band",
+      "privacyNotice": "Privacy notice",
+      "childrensCodeOn": "Children's Code defaults on",
+      "standardPrivacy": "Standard privacy settings",
+      "parentalConsent": "Parental consent",
+      "pendingEmail": "Pending · {{email}}",
+      "required": "Required"
+    },
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "signOutErrorTitle": "Couldn't sign out",
+    "signOutErrorBody": "Check your connection and try again."
   }
 }

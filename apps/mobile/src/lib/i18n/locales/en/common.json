@@ -8,7 +8,21 @@
   "gotIt": "Got it",
   "next": "Next",
   "notes": "Notes",
+  "previous": "Previous",
+  "save": "Save",
+  "somethingWrong": "Something went wrong",
+  "student": "Student",
   "today": "Today",
   "tomorrow": "Tomorrow",
-  "undo": "Undo"
+  "undo": "Undo",
+  "unknownError": "Unknown error",
+  "you": "You",
+  "tabs": {
+    "today": "Today",
+    "tasks": "Tasks",
+    "focus": "Focus",
+    "calendar": "Calendar",
+    "you": "You",
+    "startFocusA11y": "Start a focus session"
+  }
 }

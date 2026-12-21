@@ -91,5 +91,33 @@
     "no-date": "Sin fecha",
     "done": "Completadas"
   },
+  "list": {
+    "title": "Tareas",
+    "schedule": "Planificar",
+    "scheduleA11y": "Planificar tareas automáticamente",
+    "searchPlaceholder": "Buscar tareas o #etiquetas",
+    "searchA11y": "Buscar tareas",
+    "filters": {
+      "all": "Todas",
+      "today": "Hoy",
+      "high": "!Alta / Urgente",
+      "estimate": "Con estimación",
+      "done": "Hechas"
+    },
+    "aiDraft": "Borrador IA",
+    "askingAi": "Consultando a la IA…",
+    "askAi": "Preguntar a la IA — revisa antes de añadir",
+    "signInAi": "Inicia sesión para usar sugerencias de IA",
+    "aiError": "IA no disponible: usa las opciones locales o inténtalo de nuevo con conexión.",
+    "quickPlaceholder": "Añade una tarea — «redacción mañana 15:00 #uni !high 45m»",
+    "quickA11y": "Añadir una tarea. Entiende lenguaje natural.",
+    "addTaskA11y": "Añadir tarea",
+    "deleteA11y": "Eliminar {{title}}",
+    "startFocusAction": "Empezar sesión de foco",
+    "reopenA11y": "Reabrir {{title}}",
+    "completeA11y": "Completar {{title}}",
+    "focusOnA11y": "Concentrarse en {{title}}",
+    "blocked": "bloqueada"
+  },
   "fenceTime": "Empezar sesión de foco para esta tarea"
 }
