@@ -40,7 +40,7 @@
   "intent": {
     "kicker": "Configuració",
     "title": "Què vols aconseguir?",
-    "subtitle": "Això defineix la durada i la tanca de les teves sessions per defecte. Ho podràs canviar més endavant.",
+    "subtitle": "Això defineix la durada i les apps bloquejades per defecte. Ho podràs canviar més endavant.",
     "minutes": "{{minutes}} min per defecte",
     "options": {
       "study": {
@@ -71,16 +71,16 @@
     }
   },
   "explainer": {
-    "kicker": "Com funciona la tanca",
-    "title": "Un permís. I després aixequem la tanca.",
+    "kicker": "Com funciona el bloqueig d'apps",
+    "title": "Un permís per bloquejar les apps que et distreuen.",
     "ios": "Fenced fa servir Temps d'ús d'Apple per tapar les apps que et distreuen mentre et concentres. No podem veure què hi fas: Apple no ens ho diu.",
     "android": "Android necessita que activis l'accés a dades d'ús perquè Fenced sàpiga quan s'obre una app bloquejada. T'hi portem: busca Fenced a la llista i activa l'interruptor.",
-    "demoCaption": "Mentre et concentres, les estaques es van aixecant una a una.",
+    "demoCaption": "Mentre et concentres, la tanca es va construint estaca a estaca.",
     "next": "A continuació veuràs una pantalla del sistema",
     "nextIos": "Autorització de Temps d'ús",
     "nextAndroid": "Configuració d'accés a dades d'ús",
-    "sandbox": "Escut de prova: aquesta versió no bloqueja cap app. Pots veure i simular l'escut dins de Fenced.",
-    "grant": "Activar la tanca",
+    "sandbox": "Mode de prova: aquesta versió no bloqueja cap app. Pots veure i simular la pantalla de bloqueig dins de Fenced.",
+    "grant": "Activar bloqueig d'apps",
     "skip": "Ometre per ara: mode de pràctica"
   },
   "firstTask": {
@@ -107,8 +107,8 @@
     "optionMinutes": "{{minutes}} minuts",
     "minutesUnit": "minuts",
     "deferredHint": "La primera sessió comença al moment en mode de pràctica: el bloqueig d'apps i el calendari esperen fins que acabis.",
-    "practiceBody": "És una pràctica: les apps encara no es bloquegen, però veuràs el temporitzador i com creix la tanca.",
-    "body": "Les teves apps bloquejades queden tapades durant 5 minuts. Mira com s'aixeca el primer tram.",
+    "practiceBody": "És una pràctica: les apps encara no es bloquegen, però veuràs el temporitzador i com avança la sessió.",
+    "body": "Les teves apps bloquejades queden en pausa durant 5 minuts mentre dura la primera sessió.",
     "practice": "Mode de pràctica",
     "slide": "Llisca per començar 5 minuts",
     "slideMinutes": "Llisca per començar {{minutes}} minuts",
@@ -120,7 +120,7 @@
     "title": "Porta el teu calendari",
     "body": "Connecta Google Calendar per veure classes i esdeveniments al costat dels blocs d'estudi i mantenir la setmana sincronitzada.",
     "minorBody": "En comptes de menors, els horaris es queden només en aquest dispositiu. Pots exportar un fitxer .ics quan vulguis des de Tu.",
-    "pointClasses": "Veu classes, exàmens i lliuraments a la mateixa línia temporal",
+    "pointClasses": "Consulta classes, exàmens i lliuraments a la mateixa línia temporal",
     "pointBlocks": "Tria sincronització bidireccional, només importar o només exportar",
     "pointControl": "Desconnecta o revoca l'accés quan vulguis",
     "connect": "Connectar Google Calendar",
@@ -128,13 +128,13 @@
     "finish": "Anar a Avui"
   },
   "demo": {
-    "caption": "Cada estaca són uns minuts de concentració.",
-    "done": "Sessió acabada, tram completat. Dia a dia, els trams formen la teva ratxa.",
-    "again": "Tornar-lo a aixecar",
+    "caption": "Cada estaca de la tanca marca uns minuts de concentració.",
+    "done": "Sessió completada: cada dia que acabes allarga la teva ratxa.",
+    "again": "Tornar-ho a veure",
     "building": "Aixecant…",
-    "watch": "Veure com s'aixeca un tram",
-    "a11yDone": "Tram de tanca de demostració, completat",
-    "a11yProgress": "Tram de tanca de demostració, {{filled}} de {{total}} estaques"
+    "watch": "Veure una sessió de mostra",
+    "a11yDone": "Animació de sessió de mostra, completada",
+    "a11yProgress": "Animació de sessió de mostra, {{filled}} de {{total}} estaques"
   },
   "tutorial": {
     "skip": "Ometre",
@@ -143,22 +143,22 @@
     "step1": {
       "badge": "PAS 1 DE 4 · SESSIÓ REAL D'1 MIN",
       "title": "Concentra't sense culpa ni pressió",
-      "subtitle": "Prova aquí mateix una minisessió real d'1 minut. Fa servir el mateix temporitzador, les mateixes estaques i el mateix escut que un bloc complet.",
+      "subtitle": "Prova aquí mateix una minisessió real d'1 minut. Fa servir el mateix temporitzador, progrés visual i bloqueig d'apps que un bloc complet.",
       "cardTitle": "Minisessió d'1 minut",
-      "idleBody": "Funciona durant 60 segons en mode de pràctica. Mira com s'aixequen les estaques en temps real, o surt abans per veure com funciona el crèdit parcial.",
+      "idleBody": "Funciona durant 60 segons en mode de pràctica. Mira com avança la sessió en temps real, o surt abans per veure com funciona el crèdit parcial.",
       "startCta": "Començar minisessió d'1 minut",
-      "runningStatus_one": "Sessió en marxa · {{count}} intent frenat",
-      "runningStatus_other": "Sessió en marxa · {{count}} intents frenats",
+      "runningStatus_one": "Sessió en marxa · {{count}} intent bloquejat",
+      "runningStatus_other": "Sessió en marxa · {{count}} intents bloquejats",
       "simulateCta": "Simular que obres una app bloquejada",
-      "endEarlyCta": "Sortir abans (manté el 70% de solidesa)",
-      "completedFull": "Tram d'1 minut completat! Els blocs acabats compten el 100% per a la solidesa del teu pati.",
-      "completedEarly": "Has sortit abans: sense arbres morts ni càstigs. El teu progrés es queda i conserva el 70% de crèdit en la solidesa.",
+      "endEarlyCta": "Sortir abans (conserva el 70% de constància)",
+      "completedFull": "Sessió d'1 minut completada! Els blocs acabats sumen el 100% a la teva constància.",
+      "completedEarly": "Has sortit abans: sense arbres morts ni càstigs. El teu progrés es queda i conserva el 70% de constància.",
       "runAgainCta": "Repetir la sessió d'1 minut",
       "otherActive": "Ja tens una sessió activa ({{label}}), així que l'hem deixada intacta.",
       "durabilityTitle": "Sense arbres morts ni càstigs: celebrem el progrés",
-      "durabilityBody": "La solidesa del pati és la mitjana mòbil de les teves últimes 10 sessions: les completades sumen el 100% i sortir abans conserva el 70% de crèdit, de manera que una interrupció mai no et torna a zero. Cada 10 minuts de concentració planten una estaca.",
+      "durabilityBody": "La teva constància (solidesa) és la mitjana mòbil de les últimes 10 sessions: les completades sumen el 100% i sortir abans conserva el 70% de crèdit, de manera que una interrupció mai no et torna a zero. Cada 10 minuts de concentració afegeixen una estaca al pati.",
       "privacyTitle": "Bloqueig d'apps al mateix dispositiu",
-      "privacyBody": "L'escut fa servir els controls del sistema operatiu (Temps d'ús d'Apple o Accés a dades d'ús d'Android). Fenced mai no llegeix els teus missatges, l'historial ni què fas dins les apps bloquejades."
+      "privacyBody": "El bloqueig d'apps fa servir els controls del sistema operatiu (Temps d'ús d'Apple o Accés a dades d'ús d'Android). Fenced mai no llegeix els teus missatges, l'historial ni què fas dins les apps bloquejades."
     },
     "step2": {
       "badge": "PAS 2 DE 4 · TASQUES I BLOCS",
@@ -169,8 +169,8 @@
       "demoTaskTitle": "Estudiar Biologia Tema 4: Divisió cel·lular",
       "demoTaskMeta": "Estimat 45m · Prioritat alta",
       "demoFocusPill": "Estudiar",
-      "wedgeTitle": "La falca de 3 minuts (anti-inèrcia)",
-      "wedgeBody": "Et costa arrencar? Tria la falca de 3 min en començar una sessió. Quan passen aquests 3 minuts, Fenced et proposa aprofitar l'impuls amb un bloc de 25 minuts.",
+      "wedgeTitle": "Arrencada de 3 minuts (anti-inèrcia)",
+      "wedgeBody": "Et costa començar? Tria Arrencada de 3m en iniciar una sessió. Quan passen aquests 3 minuts, Fenced et proposa aprofitar l'impuls amb un bloc de 25 minuts.",
       "calendarTitle": "Sincronització amb Google Calendar i .ics",
       "calendarBody": "Connecta Google Calendar (bidireccional, només importar o només exportar) per veure classes i esdeveniments al costat dels teus blocs, o exporta un fitxer .ics quan vulguis."
     },
@@ -181,13 +181,13 @@
       "cardTitle": "Passis d'emergència",
       "passStatusActive": "Passi actiu (3:00)",
       "passStatusReady": "2/2 passis aquesta setmana",
-      "cardBody": "Necessites un codi de verificació o una resposta urgent? Fes servir un dels teus 2 passis setmanals per abaixar l'escut 3 minuts sense trencar la sessió: es reactiva sol.",
-      "passCtaActive": "Passi actiu · Escut abaixat 3 min",
+      "cardBody": "Necessites un codi de verificació o una resposta urgent? Fes servir un dels teus 2 passis setmanals per pausar el bloqueig 3 minuts sense trencar la sessió: es reactiva sol.",
+      "passCtaActive": "Passi actiu · Bloqueig en pausa 3 min",
       "passCtaIdle": "Provar un passi d'emergència",
       "strictTitle": "Espera en Mode Estricte (5–60 min)",
       "strictBody": "Espera opcional que no es pot escurçar (5, 15, 30 o 60 minuts, amb límit més baix en comptes infantils) acompanyada d'una pantalla de respiració si intentes sortir abans.",
-      "debtTitle": "Saldo de distraccions evitades",
-      "debtBody": "Cada intent frenat estima uns 6 minuts de concentració salvats: un saldo de temps lliure sense culpa que pots consultar i gastar a Estadístiques."
+      "debtTitle": "Temps lliure guanyat",
+      "debtBody": "Cada intent bloquejat estima uns 6 minuts de concentració salvats: un saldo de temps lliure sense culpa que pots consultar i gastar a Estadístiques."
     },
     "step4": {
       "badge": "PAS 4 DE 4 · PER A CLASSE I CASA",
@@ -196,13 +196,13 @@
       "cardTitle": "Mode Classe (horari escolar)",
       "autoArm": "Automàtic",
       "period1Name": "Matemàtiques",
-      "shieldRaised": "Escut activat",
+      "shieldRaised": "Apps bloquejades",
       "period2Name": "Pati del matí",
-      "shieldDropped": "Escut abaixat",
+      "shieldDropped": "Apps lliures",
       "pactTitle": "Pacte Familiar (confiança mútua)",
       "pactBody": "Un compromís signat per estudiant i tutor. Les famílies celebren els objectius d'estudi assolits, sense veure la teva activitat en apps ni els títols privats de les tasques.",
       "certTitle": "Certificat de concentració local",
-      "certBody": "Exporta un resum personal de les teves hores d'estudi, la ratxa i el nivell del pati amb un codi local de verificació, generat al teu dispositiu com a constància de l'esforç."
+      "certBody": "Exporta un resum personal de les teves hores d'estudi, la ratxa i el teu nivell de progrés amb un codi local de verificació, generat al teu dispositiu com a constància de l'esforç."
     }
   }
 }

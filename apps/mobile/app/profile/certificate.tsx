@@ -76,9 +76,9 @@ export default function CertificateScreen() {
         "",
         `Total focused time: ${formatFocusHours(totalFocusMinutes)}`,
         `Sessions completed: ${totalSessions}`,
-        `Current fence line: ${streak} day${streak === 1 ? "" : "s"}`,
+        `Current focus streak: ${streak} day${streak === 1 ? "" : "s"}`,
         `Time reclaimed from distraction (estimate): ${formatFocusHours(Math.round(reclaimed))}`,
-        `Yard tier: ${yard.tier.replace(/_/g, " ")}`,
+        `Progress level (The Yard): ${yard.tier.replace(/_/g, " ")}`,
         "",
         `Verification code: ${payload.signature}`,
         "",
@@ -141,9 +141,9 @@ export default function CertificateScreen() {
           <View style={{ gap: 10 }}>
             <CertRow icon="time-outline" label="Total focused time" value={formatFocusHours(totalFocusMinutes)} />
             <CertRow icon="checkmark-done-outline" label="Sessions completed" value={String(totalSessions)} />
-            <CertRow icon="git-commit-outline" label="Current fence line" value={`${streak} day${streak === 1 ? "" : "s"}`} />
+            <CertRow icon="git-commit-outline" label="Current streak" value={`${streak} day${streak === 1 ? "" : "s"}`} />
             <CertRow icon="hourglass-outline" label="Time reclaimed" value={`~${formatFocusHours(Math.round(reclaimed))}`} />
-            <CertRow icon="leaf-outline" label="Yard tier" value={yard.tier.replace(/_/g, " ")} />
+            <CertRow icon="leaf-outline" label="Progress level" value={yard.tier.replace(/_/g, " ")} />
           </View>
 
           <View style={s.sigBox}>

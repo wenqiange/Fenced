@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { radii } from "@fenced/ui";
 import { useAppSelector } from "../../hooks/use-app-state";
 import { useNow } from "../../hooks/use-now";
+import { useTranslation } from "../../lib/i18n";
 import { formatClock, remainingMs } from "../../lib/session-engine";
 import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, Txt } from "../ui";
@@ -16,6 +17,7 @@ import { AnimatedPressable, Txt } from "../ui";
  */
 export function ActiveSessionBanner() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation("session");
   const insets = useSafeAreaInsets();
   const session = useAppSelector((s) => s.activeSession);
   const path = usePathname();
@@ -24,7 +26,7 @@ export function ActiveSessionBanner() {
   if (hidden || !session) return null;
 
   const left = remainingMs(session, now);
-  const phase = session.phase === "break" ? "Break" : "Fenced";
+  const phase = tr(session.phase === "break" ? "live.break" : "live.focusing");
 
   return (
     <Animated.View
@@ -35,7 +37,7 @@ export function ActiveSessionBanner() {
     >
       <AnimatedPressable
         onPress={() => router.push("/session")}
-        accessibilityLabel={`${phase} session, ${formatClock(left)} left. Open session`}
+        accessibilityLabel={tr("live.bannerA11y", { phase, time: formatClock(left) })}
         haptic="selection"
         style={{
           flexDirection: "row",

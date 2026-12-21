@@ -66,23 +66,23 @@ export default function HelpScreen() {
           <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
           <View style={styles.faqList}>
             <View style={styles.faqItem}>
-              <Text style={styles.faqQ}>How does app shielding work?</Text>
+              <Text style={styles.faqQ}>How does app blocking work?</Text>
               <Text style={styles.faqA}>
-                On iOS, Fenced uses Apple Screen Time Family Controls to shield chosen apps without reading app names. On Android, Fenced monitors foreground apps via UsageStatsManager.
+                On iOS, Fenced uses Apple Screen Time Family Controls to block chosen apps without reading your activity. On Android, Fenced checks the foreground app via Usage Access.
               </Text>
             </View>
 
             <View style={styles.faqItem}>
               <Text style={styles.faqQ}>What is Strict Mode delay?</Text>
               <Text style={styles.faqA}>
-                Strict mode imposes an unskippable countdown delay chosen at session arm time before you can edit or end a running fence session.
+                Strict mode adds an unskippable countdown delay you choose before starting a session, so ending early is always a deliberate choice.
               </Text>
             </View>
 
             <View style={styles.faqItem}>
-              <Text style={styles.faqQ}>How do Fenced Hours work?</Text>
+              <Text style={styles.faqQ}>How do scheduled blocks (Fenced Hours) work?</Text>
               <Text style={styles.faqA}>
-                Fenced Hours are recurring daily focus schedules (e.g. 14:00 to 17:00 on weekdays). You can skip today's schedule anytime from the Today tab.
+                Scheduled blocks are recurring daily times (e.g. 14:00 to 17:00 on weekdays) when distracting apps are blocked automatically. You can skip today's schedule anytime from the Today tab.
               </Text>
             </View>
           </View>

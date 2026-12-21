@@ -74,7 +74,7 @@ export default function ClassModeScreen() {
 
       <ScrollView contentContainerStyle={s.scroll}>
         <Txt variant="callout" tone="muted" style={{ marginBottom: 16 }}>
-          Fenced raises the shield automatically during class periods, and lowers it during breaks — no manual arming needed on school days.
+          Fenced blocks distracting apps automatically during class periods and unblocks them during breaks — no manual setup needed on school days.
         </Txt>
 
         <FenceCard style={{ marginBottom: 16 }}>
@@ -83,13 +83,13 @@ export default function ClassModeScreen() {
               <Txt variant="headline">{schedule?.enabled ? "Class Mode is on" : "Class Mode is off"}</Txt>
               <Txt variant="caption" tone="muted" style={{ marginTop: 2 }}>
                 {status.inClass
-                  ? `In class: ${status.activePeriod?.name ?? ""} — shield is up`
+                  ? `In class: ${status.activePeriod?.name ?? ""} — apps blocked`
                   : status.nextPeriod
                   ? `Next: ${status.nextPeriod.name} at ${status.nextPeriod.startTime}`
                   : "No class right now"}
               </Txt>
             </View>
-            {schedule?.enabled && status.inClass && <Badge label="Shielded" tone="accent" />}
+            {schedule?.enabled && status.inClass && <Badge label="Apps blocked" tone="accent" />}
           </View>
           <Button
             label={schedule?.enabled ? "Turn off Class Mode" : "Turn on Class Mode"}
@@ -163,7 +163,7 @@ export default function ClassModeScreen() {
         </View>
 
         <Txt variant="caption" tone="muted">
-          Class Mode uses the same shield as a focus session — a speed bump, not a lock. Breaks and weekends are never fenced by this schedule.
+          Class Mode uses the same app blocker as a focus session — a speed bump, not a lock. Breaks and weekends are never blocked by this schedule.
         </Txt>
       </ScrollView>
     </SafeAreaView>

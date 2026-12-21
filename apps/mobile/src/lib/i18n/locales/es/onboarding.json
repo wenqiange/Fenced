@@ -40,7 +40,7 @@
   "intent": {
     "kicker": "Configuración",
     "title": "¿Qué quieres conseguir?",
-    "subtitle": "Esto define la duración y la valla de tus sesiones por defecto. Podrás cambiarlo más adelante.",
+    "subtitle": "Esto define la duración y las apps bloqueadas por defecto. Podrás cambiarlo más adelante.",
     "minutes": "{{minutes}} min por defecto",
     "options": {
       "study": {
@@ -71,16 +71,16 @@
     }
   },
   "explainer": {
-    "kicker": "Cómo funciona la valla",
-    "title": "Un permiso. Y después levantamos la valla.",
+    "kicker": "Cómo funciona el bloqueo de apps",
+    "title": "Un permiso para bloquear las apps que te distraen.",
     "ios": "Fenced usa Tiempo de uso de Apple para tapar las apps que te distraen mientras te concentras. No podemos ver qué haces en ellas: Apple no nos lo dice.",
     "android": "Android necesita que actives el acceso a datos de uso para que Fenced sepa cuándo se abre una app bloqueada. Te llevamos hasta allí: busca Fenced en la lista y activa el interruptor.",
-    "demoCaption": "Mientras te concentras, las estacas se van levantando una a una.",
+    "demoCaption": "Mientras te concentras, tu valla se va construyendo estaca a estaca.",
     "next": "A continuación verás una pantalla del sistema",
     "nextIos": "Autorización de Tiempo de uso",
     "nextAndroid": "Ajustes de acceso a datos de uso",
-    "sandbox": "Escudo de prueba: esta versión no bloquea ninguna app. Puedes ver y simular el escudo dentro de Fenced.",
-    "grant": "Activar la valla",
+    "sandbox": "Modo de prueba: esta versión no bloquea ninguna app. Puedes ver y simular la pantalla de bloqueo dentro de Fenced.",
+    "grant": "Activar bloqueo de apps",
     "skip": "Omitir por ahora: modo de práctica"
   },
   "firstTask": {
@@ -107,8 +107,8 @@
     "optionMinutes": "{{minutes}} minutos",
     "minutesUnit": "minutos",
     "deferredHint": "Tu primera sesión empieza al momento en modo de práctica: el bloqueo de apps y el calendario esperan hasta que termines.",
-    "practiceBody": "Es una práctica: las apps aún no se bloquean, pero verás el temporizador y cómo crece la valla.",
-    "body": "Tus apps bloqueadas quedan tapadas durante 5 minutos. Mira cómo se levanta el primer tramo.",
+    "practiceBody": "Es una práctica: las apps aún no se bloquean, pero verás el temporizador y cómo avanza tu sesión.",
+    "body": "Tus apps bloqueadas quedan en pausa durante 5 minutos mientras corre tu primera sesión.",
     "practice": "Modo de práctica",
     "slide": "Desliza para empezar 5 minutos",
     "slideMinutes": "Desliza para empezar {{minutes}} minutos",
@@ -128,13 +128,13 @@
     "finish": "Ir a Hoy"
   },
   "demo": {
-    "caption": "Cada estaca son unos minutos de concentración.",
-    "done": "Sesión terminada, tramo completado. Día a día, los tramos forman tu racha.",
-    "again": "Levantarlo otra vez",
+    "caption": "Cada estaca de la valla marca unos minutos de foco.",
+    "done": "Sesión completada: cada día que terminas alarga tu racha.",
+    "again": "Ver otra vez",
     "building": "Levantando…",
-    "watch": "Ver cómo se levanta un tramo",
-    "a11yDone": "Tramo de valla de demostración, completado",
-    "a11yProgress": "Tramo de valla de demostración, {{filled}} de {{total}} estacas"
+    "watch": "Ver una sesión de muestra",
+    "a11yDone": "Animación de sesión de muestra, completada",
+    "a11yProgress": "Animación de sesión de muestra, {{filled}} de {{total}} estacas"
   },
   "tutorial": {
     "skip": "Omitir",
@@ -143,22 +143,22 @@
     "step1": {
       "badge": "PASO 1 DE 4 · SESIÓN REAL DE 1 MIN",
       "title": "Concéntrate sin culpa ni presión",
-      "subtitle": "Prueba aquí mismo una minisesión real de 1 minuto. Usa el mismo temporizador, las mismas estacas y el mismo escudo que un bloque completo.",
+      "subtitle": "Prueba aquí mismo una minisesión real de 1 minuto. Usa el mismo temporizador, progreso visual y bloqueo de apps que un bloque completo.",
       "cardTitle": "Minisesión de 1 minuto",
-      "idleBody": "Corre durante 60 segundos en modo de práctica. Mira cómo se levantan las estacas en tiempo real, o sal antes para ver cómo funciona el crédito parcial.",
+      "idleBody": "Corre durante 60 segundos en modo de práctica. Mira cómo avanza la sesión en tiempo real, o sal antes para ver cómo funciona el crédito parcial.",
       "startCta": "Empezar minisesión de 1 minuto",
-      "runningStatus_one": "Sesión en marcha · {{count}} intento frenado",
-      "runningStatus_other": "Sesión en marcha · {{count}} intentos frenados",
+      "runningStatus_one": "Sesión en marcha · {{count}} intento bloqueado",
+      "runningStatus_other": "Sesión en marcha · {{count}} intentos bloqueados",
       "simulateCta": "Simular que abres una app bloqueada",
-      "endEarlyCta": "Salir antes (mantiene el 70% de solidez)",
-      "completedFull": "¡Tramo de 1 minuto completado! Los bloques terminados suman el 100% en la solidez de tu patio.",
-      "completedEarly": "Has salido antes: sin árboles muertos ni castigos. Tu avance se queda y conserva el 70% de crédito en la solidez.",
+      "endEarlyCta": "Salir antes (conserva el 70% de constancia)",
+      "completedFull": "¡Sesión de 1 minuto completada! Los bloques terminados suman el 100% a tu constancia.",
+      "completedEarly": "Has salido antes: sin árboles muertos ni castigos. Tu avance se queda y conserva el 70% de constancia.",
       "runAgainCta": "Repetir la sesión de 1 minuto",
       "otherActive": "Ya tienes una sesión activa ({{label}}), así que la hemos dejado intacta.",
       "durabilityTitle": "Sin árboles muertos ni castigos: celebramos el progreso",
-      "durabilityBody": "La solidez del patio es la media móvil de tus últimas 10 sesiones: las completadas suman el 100% y salir antes conserva el 70% de crédito, así que una interrupción nunca te devuelve a cero. Cada 10 minutos de concentración plantan una estaca.",
+      "durabilityBody": "Tu constancia (solidez) es la media móvil de tus últimas 10 sesiones: las completadas suman el 100% y salir antes conserva el 70% de crédito, así que una interrupción nunca te devuelve a cero. Cada 10 minutos de foco añaden una estaca a tu patio.",
       "privacyTitle": "Bloqueo de apps en el propio dispositivo",
-      "privacyBody": "El escudo usa los controles del propio sistema (Tiempo de uso en Apple o Acceso a datos de uso en Android). Fenced nunca lee tus mensajes, historial ni lo que haces dentro de las apps bloqueadas."
+      "privacyBody": "El bloqueo de apps usa los controles del propio sistema (Tiempo de uso en Apple o Acceso a datos de uso en Android). Fenced nunca lee tus mensajes, historial ni lo que haces dentro de las apps bloqueadas."
     },
     "step2": {
       "badge": "PASO 2 DE 4 · TAREAS Y BLOQUES",
@@ -169,8 +169,8 @@
       "demoTaskTitle": "Estudiar Biología Tema 4: División celular",
       "demoTaskMeta": "Estimado 45m · Prioridad alta",
       "demoFocusPill": "Estudiar",
-      "wedgeTitle": "La Cuña de 3 Minutos (anti-inercia)",
-      "wedgeBody": "¿Te cuesta arrancar? Elige la Cuña de 3 min al empezar una sesión. Cuando pasan esos 3 minutos, Fenced te propone seguir el impulso con un bloque de 25 minutos.",
+      "wedgeTitle": "Arranque de 3 minutos (anti-inercia)",
+      "wedgeBody": "¿Te cuesta empezar? Elige Arranque de 3m al iniciar una sesión. Cuando pasan esos 3 minutos, Fenced te propone aprovechar el impulso con un bloque de 25 minutos.",
       "calendarTitle": "Sincronización con Google Calendar y .ics",
       "calendarBody": "Conecta Google Calendar (bidireccional, solo importar o solo exportar) para ver tus clases y eventos junto a tus bloques, o exporta un archivo .ics cuando quieras."
     },
@@ -181,13 +181,13 @@
       "cardTitle": "Pases de emergencia",
       "passStatusActive": "Pase activo (3:00)",
       "passStatusReady": "2/2 pases esta semana",
-      "cardBody": "¿Necesitas un código de verificación o una respuesta urgente? Usa uno de tus 2 pases semanales para bajar el escudo 3 minutos sin romper la sesión: se reactiva solo.",
-      "passCtaActive": "Pase activo · Escudo bajado 3 min",
+      "cardBody": "¿Necesitas un código de verificación o una respuesta urgente? Usa uno de tus 2 pases semanales para pausar el bloqueo 3 minutos sin romper la sesión: se reactiva solo.",
+      "passCtaActive": "Pase activo · Bloqueo en pausa 3 min",
       "passCtaIdle": "Probar un pase de emergencia",
       "strictTitle": "Espera en Modo Estricto (5–60 min)",
       "strictBody": "Espera opcional que no se puede acortar (5, 15, 30 o 60 minutos, con tope menor en cuentas infantiles) acompañada de una pantalla de respiración si intentas salir antes.",
-      "debtTitle": "Saldo de distracciones evitadas",
-      "debtBody": "Cada intento frenado estima unos 6 minutos de enfoque salvados: un saldo de tiempo libre sin culpa que puedes consultar y gastar en Estadísticas."
+      "debtTitle": "Tiempo libre ganado",
+      "debtBody": "Cada intento bloqueado estima unos 6 minutos de foco salvados: un saldo de tiempo libre sin culpa que puedes consultar y gastar en Estadísticas."
     },
     "step4": {
       "badge": "PASO 4 DE 4 · PARA CLASE Y CASA",
@@ -196,13 +196,13 @@
       "cardTitle": "Modo Clase (horario escolar)",
       "autoArm": "Automático",
       "period1Name": "Matemáticas",
-      "shieldRaised": "Escudo activo",
+      "shieldRaised": "Apps bloqueadas",
       "period2Name": "Recreo de mañana",
-      "shieldDropped": "Escudo bajado",
+      "shieldDropped": "Apps libres",
       "pactTitle": "Pacto Familiar (confianza mutua)",
       "pactBody": "Un compromiso firmado por estudiante y tutor. Las familias celebran las metas de estudio cumplidas, sin ver tu actividad en apps ni los títulos privados de tus tareas.",
       "certTitle": "Certificado de concentración local",
-      "certBody": "Exporta un resumen personal de tus horas de estudio, tu racha y el nivel de tu patio con un código local de verificación, generado en tu dispositivo como constancia de tu esfuerzo."
+      "certBody": "Exporta un resumen personal de tus horas de estudio, tu racha y tu nivel de progreso con un código local de verificación, generado en tu dispositivo como constancia de tu esfuerzo."
     }
   }
 }

@@ -11,7 +11,12 @@ function FenceButton({ onPress }: { onPress: () => void }) {
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   return (
-    <Pressable onPress={onPress} style={styles.fenceButton}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Start a focus session"
+      style={styles.fenceButton}
+    >
       <View style={styles.fenceButtonInner}>
         <Ionicons name="shield" size={28} color={t.onPrimary} />
       </View>
@@ -61,7 +66,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="fence"
         options={{
-          title: "Fence",
+          title: "Focus",
           tabBarIcon: () => null,
           tabBarButton: () => (
             <FenceButton onPress={() => router.push("/session-sheet")} />

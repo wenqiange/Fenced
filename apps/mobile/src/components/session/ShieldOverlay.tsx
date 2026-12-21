@@ -4,6 +4,7 @@ import Animated, { FadeIn, useReducedMotion, ZoomIn } from "react-native-reanima
 import { Ionicons } from "@expo/vector-icons";
 import { colors, darkTheme, fenceMaterial, motion, radii } from "@fenced/ui";
 import { hapticShieldKnock } from "../../lib/haptics";
+import { useTranslation } from "../../lib/i18n";
 import { formatTime } from "../../lib/i18n/format";
 import { playSfx } from "../../lib/sound-engine";
 import { AnimatedPressable, Txt } from "../ui";
@@ -34,6 +35,7 @@ export function ShieldOverlay({
   onReturn: () => void;
   onEmergencyPass?: () => void;
 }) {
+  const { t: tr } = useTranslation("session");
   const reduce = useReducedMotion();
   const m = fenceMaterial(styleId);
 
@@ -67,7 +69,7 @@ export function ShieldOverlay({
             }}
           >
             <Txt variant="label" style={{ color: t.textMuted }}>
-              Shield sandbox · simulated
+              {tr("shield.sandboxBadge")}
             </Txt>
           </View>
         )}
@@ -86,17 +88,17 @@ export function ShieldOverlay({
         </Animated.View>
 
         <Txt variant="title1" align="center" style={{ color: t.text }} accessibilityRole="header">
-          {appName ? `${appName} is fenced` : "This app is fenced"}
+          {appName ? tr("shield.appBlocked", { app: appName }) : tr("shield.genericBlocked")}
         </Txt>
         {until && minsLeft != null && (
           <Txt variant="body" align="center" numeric style={{ color: t.textMuted, marginTop: 8 }}>
-            Fenced until {until}. {minsLeft} minute{minsLeft === 1 ? "" : "s"} left.
+            {tr("shield.until", { time: until, count: minsLeft })}
           </Txt>
         )}
 
         <AnimatedPressable
           onPress={onReturn}
-          accessibilityLabel="Return to focus"
+          accessibilityLabel={tr("shield.returnToFocus")}
           haptic="selection"
           style={{
             marginTop: 36,
@@ -111,18 +113,18 @@ export function ShieldOverlay({
         >
           <Ionicons name="arrow-undo" size={18} color={t.onPrimary} />
           <Txt variant="headline" style={{ color: t.onPrimary }}>
-            Return to focus
+            {tr("shield.returnToFocus")}
           </Txt>
         </AnimatedPressable>
 
         {onEmergencyPass && (passesLeft ?? 0) > 0 && (
           <AnimatedPressable
             onPress={onEmergencyPass}
-            accessibilityLabel={`Use an emergency pass. ${passesLeft} left this week. Lowers the fence for 3 minutes.`}
+            accessibilityLabel={tr("shield.urgentPassA11y", { count: passesLeft ?? 0 })}
             style={{ marginTop: 12, minHeight: 44, alignItems: "center", justifyContent: "center" }}
           >
             <Txt variant="callout" style={{ color: t.textMuted }}>
-              Something urgent? Use an emergency pass ({passesLeft} left)
+              {tr("shield.urgentPass", { count: passesLeft ?? 0 })}
             </Txt>
           </AnimatedPressable>
         )}

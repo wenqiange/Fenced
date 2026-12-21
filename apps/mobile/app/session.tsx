@@ -64,6 +64,7 @@ export default function SessionScreen() {
 
 function SessionBody() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["session", "common"]);
   const s = useThemedStyles(styles);
   const auth = useAuth();
   const api = useApi();
@@ -264,24 +265,28 @@ function SessionBody() {
         <View style={{ flex: 1 }}>
           <Txt variant="label" tone="muted">
             {session.totalCycles > 1
-              ? `${onBreak ? "Break" : "Focus"} · ${session.cycleIndex + 1} of ${session.totalCycles}`
+              ? tr("live.cycle", {
+                  phase: tr(onBreak ? "live.break" : "live.focusing"),
+                  current: session.cycleIndex + 1,
+                  total: session.totalCycles,
+                })
               : session.practice
-                ? "Practice session"
-                : "Fenced"}
+                ? tr("live.practice")
+                : tr("live.focusing")}
           </Txt>
           <Txt variant="headline" numberOfLines={1}>
             {session.presetLabel}
           </Txt>
           {session.circleId && (
             <Txt variant="caption" tone="accent" style={{ fontWeight: "700", marginTop: 2 }}>
-              👥 In Silent Study Room
+              👥 {tr("live.inRoom")}
             </Txt>
           )}
         </View>
-        <IconButton icon="musical-notes-outline" label="Change focus sound" onPress={cycleSound} color={t.textMuted} />
+        <IconButton icon="musical-notes-outline" label={tr("live.changeSound")} onPress={cycleSound} color={t.textMuted} />
         <IconButton
           icon={muted ? "volume-mute-outline" : "volume-medium-outline"}
-          label={muted ? "Unmute focus sound" : "Mute focus sound"}
+          label={tr(muted ? "live.unmuteSound" : "live.muteSound")}
           onPress={toggleMute}
           color={t.textMuted}
         />
@@ -296,12 +301,12 @@ function SessionBody() {
           align="center"
           style={s.timer}
           accessibilityRole="timer"
-          accessibilityLabel={`${Math.ceil(left / 60000)} minutes left`}
+          accessibilityLabel={tr("live.minutesLeft", { minutes: Math.ceil(left / 60000) })}
         >
           {formatClock(left)}
         </Txt>
         <Txt variant="callout" tone="muted" align="center" numeric>
-          {onBreak ? `Break until ${until}. The fence is down.` : `Fenced until ${until}`}
+          {onBreak ? tr("live.breakUntil", { time: until }) : tr("live.focusUntil", { time: until })}
           {!muted && focusSound !== "silence" ? ` · ${AMBIENT_SOUNDS.find((a) => a.id === focusSound)?.label}` : ""}
         </Txt>
 
@@ -318,7 +323,7 @@ function SessionBody() {
           <Animated.View entering={FadeIn} style={s.passBanner} accessibilityLiveRegion="polite">
             <Ionicons name="time-outline" size={16} color={t.breach} />
             <Txt variant="caption" tone="breach" numeric>
-              Fence lowered for {formatClock(new Date(session.shieldPausedUntil).getTime() - now.getTime())} — re-arms on its own
+              {tr("live.passBanner", { time: formatClock(new Date(session.shieldPausedUntil).getTime() - now.getTime()) })}
             </Txt>
           </Animated.View>
         )}
@@ -326,10 +331,10 @@ function SessionBody() {
 
       <View style={s.bottom}>
         {sandbox && !onBreak && (
-          <AnimatedPressable onPress={simulate} style={s.sandboxBtn} accessibilityLabel="Sandbox: simulate opening a fenced app">
+          <AnimatedPressable onPress={simulate} style={s.sandboxBtn} accessibilityLabel={tr("live.sandboxTry")}>
             <Ionicons name="flask-outline" size={16} color={t.info} />
             <Txt variant="caption" style={{ color: t.info }}>
-              Sandbox: try opening a fenced app
+              {tr("live.sandboxTry")}
             </Txt>
           </AnimatedPressable>
         )}
@@ -337,43 +342,45 @@ function SessionBody() {
           {!onBreak && !paused && passes > 0 && (
             <AnimatedPressable
               onPress={() => spendEmergencyPass(session)}
-              accessibilityLabel={`Emergency pass. Lowers the fence for 3 minutes. ${passes} left this week.`}
+              accessibilityLabel={tr("live.emergencyPassA11y", { count: passes })}
               style={s.quiet}
             >
               <Txt variant="callout" tone="muted">
-                Emergency pass ({passes})
+                {tr("live.emergencyPass", { count: passes })}
               </Txt>
             </AnimatedPressable>
           )}
           {!onBreak && (
             <AnimatedPressable
               onPress={() => setParkModal(true)}
-              accessibilityLabel="Park a distracting thought"
+              accessibilityLabel={tr("live.parkTitle")}
               style={s.quiet}
             >
               <Txt variant="callout" tone="muted">
-                Park thought 💡
+                {tr("live.parkThought")} 💡
               </Txt>
             </AnimatedPressable>
           )}
           <View style={{ flex: 1 }} />
-          <AnimatedPressable onPress={openLeave} accessibilityLabel="Leave early" style={s.quiet}>
+          <AnimatedPressable onPress={openLeave} accessibilityLabel={tr("live.leaveEarly")} style={s.quiet}>
             <Txt variant="callout" tone="muted">
-              {session.strictDelayMinutes > 0 ? `Leave early · ${session.strictDelayMinutes} min delay` : "Leave early"}
+              {session.strictDelayMinutes > 0
+                ? tr("live.leaveEarlyDelay", { minutes: session.strictDelayMinutes })
+                : tr("live.leaveEarly")}
             </Txt>
           </AnimatedPressable>
         </View>
       </View>
 
-      <BottomSheetModal visible={parkModal} onClose={() => setParkModal(false)} title="Park a distracting thought">
+      <BottomSheetModal visible={parkModal} onClose={() => setParkModal(false)} title={tr("live.parkTitle")}>
         <View style={{ paddingHorizontal: 20, gap: 12, paddingTop: 4 }}>
           <Txt variant="body" tone="muted">
-            What's trying to distract you? Park it safely in your tasks so you don't break your focus now.
+            {tr("live.parkBody")}
           </Txt>
           <TextInput
             value={parkedThought}
             onChangeText={setParkedThought}
-            placeholder="e.g. Check flight, reply to Alex, buy milk..."
+            placeholder={tr("live.parkPlaceholder")}
             placeholderTextColor={t.textMuted}
             style={{
               minHeight: 48,
@@ -386,7 +393,7 @@ function SessionBody() {
             autoFocus
           />
           <Button
-            label="Park & keep focusing"
+            label={tr("live.parkCta")}
             onPress={() => {
               if (parkedThought.trim()) {
                 addTask({
@@ -406,13 +413,13 @@ function SessionBody() {
         </View>
       </BottomSheetModal>
 
-      <BottomSheetModal visible={confirmLeave} onClose={() => setConfirmLeave(false)} title="Leave early?">
+      <BottomSheetModal visible={confirmLeave} onClose={() => setConfirmLeave(false)} title={tr("live.leaveTitle")}>
         <View style={{ paddingHorizontal: 20, gap: 10, paddingTop: 4 }}>
           <Txt variant="body" tone="muted">
-            This panel stays as it is — unfinished, not erased.
+            {tr("live.leaveBody")}
           </Txt>
-          <Button label="Keep focusing" onPress={() => setConfirmLeave(false)} />
-          <Button label="Leave early" kind="ghost" onPress={leaveEarly} />
+          <Button label={tr("live.keepFocusing")} onPress={() => setConfirmLeave(false)} />
+          <Button label={tr("live.leaveEarly")} kind="ghost" onPress={leaveEarly} />
         </View>
       </BottomSheetModal>
 

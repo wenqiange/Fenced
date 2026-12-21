@@ -80,7 +80,7 @@ export default function YouScreen() {
     {
       icon: "analytics-outline",
       label: "Insights",
-      detail: `${formatFocusHours(progress.weekFocusMinutes)} focused this week · ${progress.streakDays}-day fence line`,
+      detail: `${formatFocusHours(progress.weekFocusMinutes)} focused this week · ${progress.streakDays}-day streak`,
       route: "/profile/insights",
     },
     {
@@ -94,14 +94,14 @@ export default function YouScreen() {
   const familyItems: MenuItem[] = [
     {
       icon: "library-outline",
-      label: "Silent Timber Rooms",
+      label: "Silent Study Rooms",
       detail: "Silent body doubling study halls with peers",
       route: "/profile/circles",
     },
     {
       icon: "school-outline",
       label: "Class Mode",
-      detail: "Auto-shield during class periods, down for breaks",
+      detail: "Auto-block distracting apps during class, unblocked on breaks",
       route: "/profile/class-mode",
     },
     {

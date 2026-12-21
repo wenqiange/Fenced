@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FencedBlocking, SANDBOX_CATALOG, sandboxAppsFor } from "@fenced/blocking";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { useAppSelector } from "../../hooks/use-app-state";
-import i18n from "../../lib/i18n";
+import i18n, { useTranslation } from "../../lib/i18n";
 import { addFence, updateFence, type LocalFence } from "../../lib/local-store";
 import type { Catalog } from "../../lib/i18n/resources";
 import { useThemeColors } from "../../lib/theme";
@@ -37,6 +37,7 @@ export function FencePickerSheet({
   onClose: () => void;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["session", "common"]);
   const fences = useAppSelector((s) => s.fences);
   const fenceStyle = useAppSelector((s) => s.settings.fenceStyle);
   const sandbox = FencedBlocking.isSandbox();
@@ -68,19 +69,18 @@ export function FencePickerSheet({
   };
 
   return (
-    <BottomSheetModal visible={visible} onClose={onClose} title="Fenced apps">
+    <BottomSheetModal visible={visible} onClose={onClose} title={tr("fence.title")}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12 }}>
         {sandbox && (
           <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start", backgroundColor: t.infoSoft, padding: 12, borderRadius: radii.md, marginTop: 8 }}>
             <Ionicons name="flask-outline" size={18} color={t.info} />
             <Txt variant="caption" style={{ color: t.info, flex: 1 }}>
-              Shield sandbox: this build can't block apps at the system level. Pick what you'd fence and preview exactly
-              what you'll see when you reach for one.
+              {tr("fence.sandboxNotice")}
             </Txt>
           </View>
         )}
 
-        <SectionHeader title="Your fences" />
+        <SectionHeader title={tr("fence.listsTitle")} />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {fences.map((f) => (
             <Chip key={f.id} label={f.name} selected={f.id === current?.id} onPress={() => onSelect(f.id)} icon="shield-outline" />
@@ -90,13 +90,13 @@ export function FencePickerSheet({
           <TextInput
             value={newName}
             onChangeText={setNewName}
-            placeholder="New fence (e.g. Exam week)"
+            placeholder={tr("fence.newPlaceholder")}
             placeholderTextColor={t.textMuted}
-            accessibilityLabel="New fence name"
+            accessibilityLabel={tr("fence.newA11y")}
             style={{ flex: 1, minHeight: HIT_TARGET, borderRadius: radii.md, borderWidth: 1, borderColor: t.borderStrong, paddingHorizontal: 12, color: t.text, backgroundColor: t.surface }}
           />
           <Button
-            label="Add"
+            label={tr("fence.add")}
             kind="secondary"
             disabled={!newName.trim()}
             onPress={() => {
@@ -110,14 +110,15 @@ export function FencePickerSheet({
 
         {current && (
           <>
-            <SectionHeader title={`What "${current.name}" keeps out`} />
+            <SectionHeader title={tr("fence.blocksTitle", { name: current.name })} />
             {!sandbox && (
-              <Button label="Choose apps & categories" kind="secondary" icon="apps-outline" onPress={() => void chooseNative()} style={{ marginBottom: 10 }} />
+              <Button label={tr("fence.chooseNative")} kind="secondary" icon="apps-outline" onPress={() => void chooseNative()} style={{ marginBottom: 10 }} />
             )}
             {SANDBOX_CATALOG.map((cat) => {
               const on = current.categoryTokens.includes(cat.id);
               const appsOn = cat.apps.filter((a) => current.appTokens.includes(a.id)).length;
               const open = expanded === cat.id;
+              const catLabel = tr(`fence.category.${cat.id as CategoryId}`, cat.label);
               return (
                 <View key={cat.id} style={{ borderBottomWidth: 1, borderColor: t.borderSubtle }}>
                   <View style={{ flexDirection: "row", alignItems: "center", minHeight: 56 }}>
@@ -126,7 +127,7 @@ export function FencePickerSheet({
                       haptic="selection"
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
-                      accessibilityLabel={`${cat.label}, whole category`}
+                      accessibilityLabel={`${catLabel}, ${tr("fence.wholeCategory")}`}
                       style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minHeight: 56 }}
                     >
                       <View
@@ -142,16 +143,16 @@ export function FencePickerSheet({
                         <Ionicons name={cat.icon as IconName} size={18} color={on ? t.onPrimary : t.textMuted} />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Txt variant="headline">{cat.label}</Txt>
+                        <Txt variant="headline">{catLabel}</Txt>
                         <Txt variant="caption" tone="muted" numberOfLines={1}>
-                          {on ? "Whole category" : appsOn ? `${appsOn} selected` : cat.apps.map((a) => a.name).join(", ")}
+                          {on ? tr("fence.wholeCategory") : appsOn ? tr("fence.selectedCount", { count: appsOn }) : cat.apps.map((a) => a.name).join(", ")}
                         </Txt>
                       </View>
                       <Ionicons name={on ? "checkmark-circle" : "ellipse-outline"} size={22} color={on ? t.success : t.borderStrong} />
                     </AnimatedPressable>
                     <AnimatedPressable
                       onPress={() => setExpanded(open ? null : cat.id)}
-                      accessibilityLabel={`${open ? "Hide" : "Show"} individual ${cat.label} apps`}
+                      accessibilityLabel={`${open ? "Hide" : "Show"} ${catLabel}`}
                       style={{ width: HIT_TARGET, height: HIT_TARGET, alignItems: "center", justifyContent: "center" }}
                     >
                       <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={t.textMuted} />
@@ -176,13 +177,13 @@ export function FencePickerSheet({
 
             {sandbox && (
               <View style={{ marginTop: 16, gap: 8 }}>
-                <Badge label="Sandbox" tone="info" />
-                <Button label="Preview the shield" kind="secondary" icon="eye-outline" onPress={() => setPreview(true)} />
+                <Badge label={tr("fence.sandboxBadge")} tone="info" />
+                <Button label={tr("fence.previewBlock")} kind="secondary" icon="eye-outline" onPress={() => setPreview(true)} />
               </View>
             )}
           </>
         )}
-        <Button label="Done" onPress={onClose} style={{ marginTop: 20 }} />
+        <Button label={tr("common:done")} onPress={onClose} style={{ marginTop: 20 }} />
       </ScrollView>
 
       <ShieldOverlay

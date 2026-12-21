@@ -149,7 +149,7 @@ export default function CirclesScreen() {
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Silent Timber Rooms</Text>
+        <Text style={styles.headerTitle}>Silent Study Rooms</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
