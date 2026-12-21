@@ -12,13 +12,53 @@ const ESTIMATE_RE = /\b(?:(\d+)\s*h\s*(\d+)\s*m|(\d+)\s*h|(\d+)\s*m)(?![\p{L}\p{
 
 const TRAILING_PREPOSITION_RE = /\b(by|on|at|in|until|till|from|before|after|every|each|next)\s*$/i;
 
+const LOCALE_TAG: Record<DateLocale, string> = { en: "en-US", es: "es-ES", ca: "ca-ES" };
+
+interface ClarificationCopy {
+  recurrenceEnd: (text: string, day: string) => string;
+  meridiem: (text: string) => string;
+  emptyTitle: string;
+  danglingTemporal: (text: string) => string;
+}
+
+const CLARIFICATIONS: Record<DateLocale, ClarificationCopy> = {
+  en: {
+    recurrenceEnd: (text, day) => `"${text}" has no day. Repeating through ${day} — is that right?`,
+    meridiem: (text) => `"${text}" could be morning or evening.`,
+    emptyTitle: "This looks like a date, not a task. What should the task be called?",
+    danglingTemporal: (text) => `"${text}" looks like the start of a date, but nothing followed it.`,
+  },
+  es: {
+    recurrenceEnd: (text, day) => `«${text}» no indica un día. Se repite hasta el ${day}, ¿es correcto?`,
+    meridiem: (text) => `«${text}» puede ser por la mañana o por la tarde/noche.`,
+    emptyTitle: "Esto parece una fecha, no una tarea. ¿Cómo debería llamarse la tarea?",
+    danglingTemporal: (text) => `«${text}» parece el inicio de una fecha, pero falta el resto.`,
+  },
+  ca: {
+    recurrenceEnd: (text, day) => `«${text}» no indica un dia. Es repeteix fins al ${day}, és correcte?`,
+    meridiem: (text) => `«${text}» pot ser al matí o a la tarda/vespre.`,
+    emptyTitle: "Això sembla una data, no una tasca. Com s'hauria de dir la tasca?",
+    danglingTemporal: (text) => `«${text}» sembla l'inici d'una data, però hi falta la resta.`,
+  },
+};
+
+function meridiemOptions(hour12: number, locale: DateLocale): string[] {
+  if (locale === "en") return [`${hour12}:00 AM`, `${hour12}:00 PM`];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const morning = hour12 === 12 ? 0 : hour12;
+  const evening = hour12 === 12 ? 12 : hour12 + 12;
+  return [`${pad(morning)}:00`, `${pad(evening)}:00`];
+}
+
 /**
  * @param locale The app's language. Every supported language is always
- * understood; this one is tried first (see `LANGUAGE_CHAIN`) and decides how
- * `3/11` reads: day-first in `"es"`/`"ca"`, month-first in `"en"`.
+ * understood; this one is tried first (see `LANGUAGE_CHAIN`), decides how
+ * `3/11` reads (day-first in `"es"`/`"ca"`, month-first in `"en"`), and sets
+ * the language of clarification messages.
  */
 export function parseTaskInput(input: string, referenceDate?: Date, locale: DateLocale = "en"): ParsedTask {
   const ref = referenceDate ?? new Date();
+  const copy = CLARIFICATIONS[locale] ?? CLARIFICATIONS.en;
   let remaining = input;
 
   const tags: string[] = [];
@@ -68,10 +108,11 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
     }
     if (recurrenceResult.monthOnlyUntil) {
       const until = recurrence.until!;
+      const rawText = recurrenceResult.monthOnlyUntil.trim();
       ambiguities.push({
         kind: "recurrence-end",
-        text: recurrenceResult.monthOnlyUntil.trim(),
-        message: `"${recurrenceResult.monthOnlyUntil.trim()}" has no day. Repeating through ${formatDay(until)} — is that right?`,
+        text: rawText,
+        message: copy.recurrenceEnd(rawText, formatDay(until, locale)),
       });
     }
   }
@@ -86,11 +127,12 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
     dueAt = applyTime(dueAt ?? ref, timeResult.hours, timeResult.minutes);
     if (timeResult.meridiemAssumed) {
       const hour12 = timeResult.hours > 12 ? timeResult.hours - 12 : timeResult.hours;
+      const rawText = timeResult.match.trim();
       ambiguities.push({
         kind: "meridiem",
-        text: timeResult.match.trim(),
-        message: `"${timeResult.match.trim()}" could be morning or evening.`,
-        options: [`${hour12}:00 AM`, `${hour12}:00 PM`],
+        text: rawText,
+        message: copy.meridiem(rawText),
+        options: meridiemOptions(hour12, locale),
       });
     }
   }
@@ -101,7 +143,7 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
     ambiguities.push({
       kind: "empty-title",
       text: input.trim(),
-      message: "This looks like a date, not a task. What should the task be called?",
+      message: copy.emptyTitle,
     });
   }
 
@@ -110,7 +152,7 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
     ambiguities.push({
       kind: "dangling-temporal",
       text: dangling,
-      message: `"${dangling}" looks like the start of a date, but nothing followed it.`,
+      message: copy.danglingTemporal(dangling),
     });
   }
 
@@ -151,6 +193,10 @@ function findDanglingTemporal(
   return null;
 }
 
-function formatDay(date: Date): string {
-  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+function formatDay(date: Date, locale: DateLocale): string {
+  return date.toLocaleDateString(LOCALE_TAG[locale] ?? LOCALE_TAG.en, {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
 }

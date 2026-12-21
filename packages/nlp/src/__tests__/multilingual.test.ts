@@ -190,3 +190,54 @@ describe("@fenced/nlp - Estimates next to accented words", () => {
     assert.equal(parseTaskInput("read 45m", THURSDAY, "en").estimateMinutes, 45);
   });
 });
+
+describe("@fenced/nlp - Localized clarification messages", () => {
+  it("localizes meridiem clarification and uses 24h options in es/ca", () => {
+    const en = parseTaskInput("Journal at 9", THURSDAY, "en").ambiguities.find((a) => a.kind === "meridiem");
+    const es = parseTaskInput("Estudiar a las 9", THURSDAY, "es").ambiguities.find((a) => a.kind === "meridiem");
+    const ca = parseTaskInput("Estudiar a les 9", THURSDAY, "ca").ambiguities.find((a) => a.kind === "meridiem");
+
+    assert.ok(en && es && ca);
+    assert.match(en.message, /morning or evening/i);
+    assert.deepEqual(en.options, ["9:00 AM", "9:00 PM"]);
+
+    assert.match(es.message, /mañana|tarde\/noche/i);
+    assert.deepEqual(es.options, ["09:00", "21:00"]);
+
+    assert.match(ca.message, /matí|tarda\/vespre/i);
+    assert.deepEqual(ca.options, ["09:00", "21:00"]);
+  });
+
+  it("localizes empty-title clarification across en, es, and ca", () => {
+    const en = parseTaskInput("tomorrow", THURSDAY, "en").ambiguities.find((a) => a.kind === "empty-title");
+    const es = parseTaskInput("mañana", THURSDAY, "es").ambiguities.find((a) => a.kind === "empty-title");
+    const ca = parseTaskInput("demà", THURSDAY, "ca").ambiguities.find((a) => a.kind === "empty-title");
+
+    assert.ok(en && es && ca);
+    assert.match(en.message, /What should the task be called/i);
+    assert.match(es.message, /Cómo debería llamarse la tarea/i);
+    assert.match(ca.message, /Com s'hauria de dir la tasca/i);
+  });
+
+  it("localizes dangling-temporal clarification across en, es, and ca", () => {
+    const en = parseTaskInput("Send invoice on", THURSDAY, "en").ambiguities.find((a) => a.kind === "dangling-temporal");
+    const es = parseTaskInput("Send invoice on", THURSDAY, "es").ambiguities.find((a) => a.kind === "dangling-temporal");
+    const ca = parseTaskInput("Send invoice on", THURSDAY, "ca").ambiguities.find((a) => a.kind === "dangling-temporal");
+
+    assert.ok(en && es && ca);
+    assert.match(en.message, /start of a date/i);
+    assert.match(es.message, /inicio de una fecha/i);
+    assert.match(ca.message, /inici d'una data/i);
+  });
+
+  it("localizes recurrence-end clarification and formatted date across en, es, and ca", () => {
+    const en = parseTaskInput("Swim every week until June", THURSDAY, "en").ambiguities.find((a) => a.kind === "recurrence-end");
+    const es = parseTaskInput("Nadar cada semana hasta junio", THURSDAY, "es").ambiguities.find((a) => a.kind === "recurrence-end");
+    const ca = parseTaskInput("Nedar cada setmana fins al juny", THURSDAY, "ca").ambiguities.find((a) => a.kind === "recurrence-end");
+
+    assert.ok(en && es && ca);
+    assert.match(en.message, /has no day.*June 30, 2026/i);
+    assert.match(es.message, /no indica un día.*junio/i);
+    assert.match(ca.message, /no indica un dia.*juny/i);
+  });
+});
