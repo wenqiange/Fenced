@@ -164,7 +164,8 @@
     "textLevel": "Progress level (The Yard): {{level}}",
     "textCode": "Verification code: {{code}}",
     "textFooter1": "This certificate is generated entirely on-device from local session history.",
-    "textFooter2": "It is a personal record of effort, not an institutional credential."
+    "textFooter2": "It is a personal record of effort, not an institutional credential.",
+    "jsonNote": "Generated entirely on-device from local session history. Not independently verified by a third party."
   },
   "details": {
     "header": "Profile Details",

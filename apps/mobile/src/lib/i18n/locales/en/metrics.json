@@ -51,7 +51,7 @@
       "title": "Consistency & Progress",
       "subtitle": "The Yard · Durability",
       "summary": "Tracks how steadily you finish sessions — without penalties for stepping away early.",
-      "howItWorks": "Durability is a moving average of your last {{window}} sessions: finished sessions earn 100%, and ending early still keeps {{earlyCredit}}% credit (no dead trees, no penalties). Every {{picketMinutes}} completed focus minutes adds a picket, and tiers unlock at 10, 25, and 50 finished sessions."
+      "howItWorks": "Durability is a moving average of your last {{window}} sessions: finished sessions earn 100%, and ending early still keeps {{earlyCredit}}% credit (no dead trees, no penalties). Every {{picketMinutes}} focus minutes from completed sessions adds a picket, and tiers unlock at 10, 25, and 50 finished sessions."
     },
     "completionRate": {
       "title": "Finished sessions (30 days)",

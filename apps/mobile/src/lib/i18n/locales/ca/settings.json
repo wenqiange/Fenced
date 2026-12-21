@@ -164,7 +164,8 @@
     "textLevel": "Nivell de progrés (El Pati): {{level}}",
     "textCode": "Codi de verificació: {{code}}",
     "textFooter1": "Aquest certificat es genera íntegrament al dispositiu a partir de l'historial local.",
-    "textFooter2": "És un registre personal d'esforç, no una credencial institucional."
+    "textFooter2": "És un registre personal d'esforç, no una credencial institucional.",
+    "jsonNote": "Generat íntegrament al dispositiu a partir de l'historial local de sessions. No verificat de manera independent per tercers."
   },
   "details": {
     "header": "Dades del perfil",

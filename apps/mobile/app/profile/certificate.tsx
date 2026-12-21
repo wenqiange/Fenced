@@ -64,7 +64,7 @@ export default function CertificateScreen() {
         reclaimedMinutes: Math.round(reclaimed),
         yardTier: yard.tier,
       },
-      note: "Generated entirely on-device from local session history. Not independently verified by a third party.",
+      note: tr("certificate.jsonNote"),
     };
     const json = JSON.stringify(body);
     return { body, signature: digest(json) };

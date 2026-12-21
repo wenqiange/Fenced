@@ -25,7 +25,7 @@
   },
   "setup": {
     "title": "Try your first focus session",
-    "body": "Pick one task and finish your first short session in under a minute.",
+    "body": "Pick one task and start your first short session in under a minute.",
     "finishTitle": "Finish setting up Fenced",
     "finishBody": "Choose your privacy defaults, app-blocking permissions, and calendar sync."
   },

@@ -51,7 +51,7 @@
       "title": "Constància i progrés",
       "subtitle": "El pati · Solidesa",
       "summary": "Mesura amb quina regularitat acabes les sessions, sense càstigs si surts abans.",
-      "howItWorks": "És la mitjana mòbil de les teves últimes {{window}} sessions: les completades sumen el 100% i sortir abans conserva el {{earlyCredit}}% de crèdit (sense arbres morts ni càstigs). Cada {{picketMinutes}} minuts completats afegeixen una estaca, i puges de nivell en completar 10, 25 i 50 sessions."
+      "howItWorks": "És la mitjana mòbil de les teves últimes {{window}} sessions: les completades sumen el 100% i sortir abans conserva el {{earlyCredit}}% de crèdit (sense arbres morts ni càstigs). Cada {{picketMinutes}} minuts de concentració en sessions completades afegeixen una estaca, i puges de nivell en completar 10, 25 i 50 sessions."
     },
     "completionRate": {
       "title": "Sessions acabades (30 dies)",

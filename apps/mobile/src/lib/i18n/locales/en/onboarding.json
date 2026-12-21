@@ -11,6 +11,7 @@
     "month": "Month",
     "monthA11y": "Birth month",
     "year": "Year",
+    "decade": "the {{decade}}s",
     "decadeA11y": "Birth decade",
     "yearA11y": "Birth year",
     "where": "Where you live",
@@ -156,7 +157,7 @@
       "runAgainCta": "Run 1-minute session again",
       "otherActive": "You already have a live session running ({{label}}), so we kept it untouched.",
       "durabilityTitle": "No dead trees, no penalties — we celebrate progress",
-      "durabilityBody": "Consistency (durability) is a moving average of your last 10 sessions: finished blocks earn 100% credit and ending early still keeps 70% credit, so one interruption never resets you to zero. Every 10 focused minutes adds a picket to your Yard.",
+      "durabilityBody": "Consistency (durability) is a moving average of your last 10 sessions: finished blocks earn 100% credit and ending early still keeps 70% credit, so one interruption never resets you to zero. Every 10 focused minutes from completed sessions adds a picket to your Yard.",
       "privacyTitle": "On-device app blocking",
       "privacyBody": "App blocking uses your operating system's own controls (Apple Screen Time or Android Usage Access). Fenced never reads your messages, browsing history, or what you do inside blocked apps."
     },

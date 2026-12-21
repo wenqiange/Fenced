@@ -164,7 +164,8 @@
     "textLevel": "Nivel de progreso (El Patio): {{level}}",
     "textCode": "Código de verificación: {{code}}",
     "textFooter1": "Este certificado se genera íntegramente en el dispositivo a partir del historial local.",
-    "textFooter2": "Es un registro personal de esfuerzo, no una credencial institucional."
+    "textFooter2": "Es un registro personal de esfuerzo, no una credencial institucional.",
+    "jsonNote": "Generado íntegramente en el dispositivo a partir del historial local de sesiones. No verificado de forma independiente por terceros."
   },
   "details": {
     "header": "Datos del perfil",

@@ -16,7 +16,7 @@ import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib
 const SUGGESTION_KEYS = ["firstTask.suggestions.one", "firstTask.suggestions.two", "firstTask.suggestions.three"] as const;
 
 export default function FirstTaskScreen() {
-  const { t: tr } = useTranslation(["onboarding", "common"]);
+  const { t: tr } = useTranslation(["onboarding", "common", "tasks"]);
   const language = useLanguage();
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
@@ -133,7 +133,7 @@ export default function FirstTaskScreen() {
                   <Meta icon="repeat" text={describeRrule(parsed.rrule, language)!} />
                 )}
                 {parsed.priority !== "none" && (
-                  <Meta icon="flag-outline" text={parsed.priority} />
+                  <Meta icon="flag-outline" text={tr(`tasks:priority.${parsed.priority}`)} />
                 )}
                 {parsed.tags.map((tg) => (
                   <Meta key={tg} text={`#${tg}`} />

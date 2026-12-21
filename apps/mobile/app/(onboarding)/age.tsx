@@ -109,13 +109,13 @@ export default function AgeScreen() {
           {DECADES.map((d) => (
             <Cell
               key={d}
-              label={`${d}s`}
+              label={tr("age.decade", { decade: d })}
               selected={decade === d}
               onPress={() => {
                 setDecade(d);
                 setYear(null);
               }}
-              cols={5}
+              cols={2}
             />
           ))}
         </View>

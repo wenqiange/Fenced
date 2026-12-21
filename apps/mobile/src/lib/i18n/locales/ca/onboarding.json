@@ -11,6 +11,7 @@
     "month": "Mes",
     "monthA11y": "Mes de naixement",
     "year": "Any",
+    "decade": "els anys {{decade}}",
     "decadeA11y": "Dècada de naixement",
     "yearA11y": "Any de naixement",
     "where": "On vius",
@@ -156,7 +157,7 @@
       "runAgainCta": "Repetir la sessió d'1 minut",
       "otherActive": "Ja tens una sessió activa ({{label}}), així que l'hem deixada intacta.",
       "durabilityTitle": "Sense arbres morts ni càstigs: celebrem el progrés",
-      "durabilityBody": "La teva constància (solidesa) és la mitjana mòbil de les últimes 10 sessions: les completades sumen el 100% i sortir abans conserva el 70% de crèdit, de manera que una interrupció mai no et torna a zero. Cada 10 minuts de concentració afegeixen una estaca al pati.",
+      "durabilityBody": "La teva constància (solidesa) és la mitjana mòbil de les últimes 10 sessions: les completades sumen el 100% i sortir abans conserva el 70% de crèdit, de manera que una interrupció mai no et torna a zero. Cada 10 minuts de concentració en sessions completades afegeixen una estaca al pati.",
       "privacyTitle": "Bloqueig d'apps al mateix dispositiu",
       "privacyBody": "El bloqueig d'apps fa servir els controls del sistema operatiu (Temps d'ús d'Apple o Accés a dades d'ús d'Android). Fenced mai no llegeix els teus missatges, l'historial ni què fas dins les apps bloquejades."
     },

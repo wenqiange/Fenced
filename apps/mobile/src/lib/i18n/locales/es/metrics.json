@@ -51,7 +51,7 @@
       "title": "Constancia y progreso",
       "subtitle": "El patio · Solidez",
       "summary": "Mide con qué regularidad terminas tus sesiones, sin castigos si sales antes.",
-      "howItWorks": "Es la media móvil de tus últimas {{window}} sesiones: las completadas suman 100% y salir antes conserva el {{earlyCredit}}% de crédito (sin árboles muertos ni castigos). Cada {{picketMinutes}} minutos completados añaden una estaca, y subes de nivel al completar 10, 25 y 50 sesiones."
+      "howItWorks": "Es la media móvil de tus últimas {{window}} sesiones: las completadas suman 100% y salir antes conserva el {{earlyCredit}}% de crédito (sin árboles muertos ni castigos). Cada {{picketMinutes}} minutos de foco en sesiones completadas añaden una estaca, y subes de nivel al completar 10, 25 y 50 sesiones."
     },
     "completionRate": {
       "title": "Sesiones terminadas (30 días)",

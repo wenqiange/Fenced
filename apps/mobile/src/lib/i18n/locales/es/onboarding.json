@@ -11,6 +11,7 @@
     "month": "Mes",
     "monthA11y": "Mes de nacimiento",
     "year": "Año",
+    "decade": "los años {{decade}}",
     "decadeA11y": "Década de nacimiento",
     "yearA11y": "Año de nacimiento",
     "where": "Dónde vives",
@@ -156,7 +157,7 @@
       "runAgainCta": "Repetir la sesión de 1 minuto",
       "otherActive": "Ya tienes una sesión activa ({{label}}), así que la hemos dejado intacta.",
       "durabilityTitle": "Sin árboles muertos ni castigos: celebramos el progreso",
-      "durabilityBody": "Tu constancia (solidez) es la media móvil de tus últimas 10 sesiones: las completadas suman el 100% y salir antes conserva el 70% de crédito, así que una interrupción nunca te devuelve a cero. Cada 10 minutos de foco añaden una estaca a tu patio.",
+      "durabilityBody": "Tu constancia (solidez) es la media móvil de tus últimas 10 sesiones: las completadas suman el 100% y salir antes conserva el 70% de crédito, así que una interrupción nunca te devuelve a cero. Cada 10 minutos de foco en sesiones completadas añaden una estaca a tu patio.",
       "privacyTitle": "Bloqueo de apps en el propio dispositivo",
       "privacyBody": "El bloqueo de apps usa los controles del propio sistema (Tiempo de uso en Apple o Acceso a datos de uso en Android). Fenced nunca lee tus mensajes, historial ni lo que haces dentro de las apps bloqueadas."
     },
