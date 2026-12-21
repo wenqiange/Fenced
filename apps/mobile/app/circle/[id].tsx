@@ -170,7 +170,9 @@ export default function CircleLiveRoomScreen() {
           <Text style={styles.headerTitle} numberOfLines={1}>
             {currentCircle.name}
           </Text>
-          <Text style={styles.headerSub}>Silent Timber Room</Text>
+          <Text style={styles.headerSub}>
+            {currentCircle.demo ? "Silent Timber Room · demo data" : "Silent Timber Room"}
+          </Text>
         </View>
 
         <View style={styles.headerActions}>

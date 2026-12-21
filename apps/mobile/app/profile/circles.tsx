@@ -211,7 +211,12 @@ export default function CirclesScreen() {
                   <View style={{ flex: 1 }}>
                     <View style={styles.rowAlign}>
                       <Text style={styles.roomName}>{circle.name}</Text>
-                      {isGlobal && (
+                      {circle.demo && (
+                        <View style={[styles.badge, { backgroundColor: t.surfaceAlt }]}>
+                          <Text style={[styles.badgeText, { color: t.textMuted }]}>Demo · sample room</Text>
+                        </View>
+                      )}
+                      {isGlobal && !circle.demo && (
                         <View style={[styles.badge, { backgroundColor: t.accentTint }]}>
                           <Text style={[styles.badgeText, { color: t.accent }]}>Official 24/7</Text>
                         </View>
