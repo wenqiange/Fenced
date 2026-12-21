@@ -70,14 +70,8 @@ export default function SessionSheetScreen() {
 
   const intentDefault = getDefaultSessionMinutes();
   // A session linked to a task starts at the task's estimate (or the fence
-  // recommendation), not at a generic default. The estimate becomes an option
-  // even when it is not one of the preset durations.
+  // recommendation), not at a generic default.
   const linkedEstimate = params.linkedTaskId ? tasks.find((x) => x.id === params.linkedTaskId)?.estimateMinutes ?? null : null;
-  const durationOptions = useMemo(() => {
-    const base = [...SINGLE_DURATIONS];
-    if (linkedEstimate != null && linkedEstimate > 0 && !base.includes(linkedEstimate)) base.push(linkedEstimate);
-    return base.sort((a, b) => a - b);
-  }, [linkedEstimate]);
   const [mode, setMode] = useState<Mode>("single");
   const [minutes, setMinutes] = useState(
     linkedEstimate != null && linkedEstimate > 0
@@ -100,6 +94,15 @@ export default function SessionSheetScreen() {
   );
 
   const task = tasks.find((x) => x.id === taskId);
+  // The SELECTED task's estimate becomes a duration option even when it is
+  // not one of the presets, so a chip always reflects what will actually run
+  // — including tasks picked here in the picker, not just the linked one.
+  const selectedEstimate = task?.estimateMinutes ?? null;
+  const durationOptions = useMemo(() => {
+    const base = [...SINGLE_DURATIONS];
+    if (selectedEstimate != null && selectedEstimate > 0 && !base.includes(selectedEstimate)) base.push(selectedEstimate);
+    return base.sort((a, b) => a - b);
+  }, [selectedEstimate]);
   // Picking a task in the picker snaps the duration to its estimate.
   useEffect(() => {
     if (task?.estimateMinutes) setMinutes(task.estimateMinutes);
@@ -184,7 +187,7 @@ export default function SessionSheetScreen() {
                   label={d === 3 ? "3m Wedge" : `${d} min`}
                   selected={minutes === d}
                   onPress={() => setMinutes(d)}
-                  tone={d === 3 ? "accent" : linkedEstimate != null && d === linkedEstimate ? "timber" : undefined}
+                  tone={d === 3 ? "accent" : selectedEstimate != null && d === selectedEstimate ? "timber" : undefined}
                 />
               ))
             : WAVES.map((w) => (
