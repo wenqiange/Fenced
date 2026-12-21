@@ -28,7 +28,7 @@ import { hapticSelection } from "../../src/lib/haptics";
 
 export default function CircleLiveRoomScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t: tr } = useTranslation("rooms");
+  const { t: tr } = useTranslation(["rooms", "common"]);
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const api = useApi();
@@ -94,7 +94,7 @@ export default function CircleLiveRoomScreen() {
     if (!roomData?.inviteCode) return;
     try {
       await Share.share({
-        message: `Join my silent study room "${roomData.name}" on Fenced with code: ${roomData.inviteCode}`,
+        message: tr("detail.shareMessage", { name: roomData.name, code: roomData.inviteCode }),
       });
     } catch {
       // User cancelled
@@ -103,12 +103,12 @@ export default function CircleLiveRoomScreen() {
 
   const handleLeaveRoom = () => {
     Alert.alert(
-      "Leave Room",
-      `Are you sure you want to leave "${roomData?.name}"?`,
+      tr("detail.leaveTitle"),
+      tr("detail.leaveBody", { name: roomData?.name ?? "" }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: tr("common:cancel"), style: "cancel" },
         {
-          text: "Leave",
+          text: tr("detail.leaveAction"),
           style: "destructive",
           onPress: async () => {
             if (id) {
@@ -137,7 +137,7 @@ export default function CircleLiveRoomScreen() {
         pathname: "/session-sheet",
         params: {
           circleId: id,
-          circleName: roomData?.name ?? "Study Room",
+          circleName: roomData?.name ?? tr("detail.defaultRoomName"),
         },
       });
     }
@@ -176,7 +176,7 @@ export default function CircleLiveRoomScreen() {
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
 
@@ -185,7 +185,7 @@ export default function CircleLiveRoomScreen() {
             {currentCircle.name}
           </Text>
           <Text style={styles.headerSub}>
-            {currentCircle.demo ? "Silent Timber Room · demo data" : "Silent Timber Room"}
+            {currentCircle.demo ? tr("detail.subtitleDemo") : tr("detail.subtitle")}
           </Text>
         </View>
 
@@ -193,7 +193,7 @@ export default function CircleLiveRoomScreen() {
           <Pressable
             style={styles.iconBtn}
             onPress={handleShareInvite}
-            accessibilityLabel="Share invite code"
+            accessibilityLabel={tr("detail.shareInviteCta")}
           >
             <Ionicons name="share-social-outline" size={20} color={t.accent} />
           </Pressable>
@@ -202,7 +202,7 @@ export default function CircleLiveRoomScreen() {
             <Pressable
               style={styles.iconBtn}
               onPress={handleLeaveRoom}
-              accessibilityLabel="Leave room"
+              accessibilityLabel={tr("detail.leaveA11y")}
             >
               <Ionicons name="exit-outline" size={20} color={t.error} />
             </Pressable>
@@ -223,14 +223,14 @@ export default function CircleLiveRoomScreen() {
               />
               <Text style={styles.statVal}>{activeFocusers.length}</Text>
             </View>
-            <Text style={styles.statLbl}>Active Now</Text>
+            <Text style={styles.statLbl}>{tr("detail.activeNow")}</Text>
           </View>
 
           <View style={styles.statDivider} />
 
           <View style={styles.statBox}>
             <Text style={styles.statVal}>{currentMembers.length}</Text>
-            <Text style={styles.statLbl}>Members</Text>
+            <Text style={styles.statLbl}>{tr("detail.members")}</Text>
           </View>
 
           <View style={styles.statDivider} />
@@ -239,21 +239,21 @@ export default function CircleLiveRoomScreen() {
             <Text style={styles.statVal}>
               {formatFocusHours(currentCircle.circleFocusMinutes)}
             </Text>
-            <Text style={styles.statLbl}>Total Focused</Text>
+            <Text style={styles.statLbl}>{tr("detail.totalFocused")}</Text>
           </View>
         </View>
 
         {/* Invite Code Pill */}
         <Pressable style={styles.codePill} onPress={handleShareInvite}>
           <Ionicons name="key-outline" size={14} color={t.accent} />
-          <Text style={styles.codeText}>Invite Code: {currentCircle.inviteCode}</Text>
+          <Text style={styles.codeText}>{tr("detail.inviteCode", { code: currentCircle.inviteCode })}</Text>
           <Ionicons name="copy-outline" size={14} color={t.accent} />
         </Pressable>
 
         {/* Study Hall Desks Grid */}
         <View style={styles.desksHeaderRow}>
-          <Text style={styles.sectionTitle}>The Study Hall</Text>
-          <Text style={styles.minorSafeBadge}>🔒 Zero-DM Safe Room</Text>
+          <Text style={styles.sectionTitle}>{tr("detail.studyHall")}</Text>
+          <Text style={styles.minorSafeBadge}>🔒 {tr("detail.zeroDmBadge")}</Text>
         </View>
 
         {currentMembers.length === 0 ? (
@@ -298,7 +298,7 @@ export default function CircleLiveRoomScreen() {
               </View>
 
               <Text style={styles.deskName} numberOfLines={1}>
-                {member.isSelf ? "You" : member.displayName}
+                {member.isSelf ? tr("common:you") : member.displayName}
               </Text>
 
               {member.currentSubject ? (
@@ -309,7 +309,7 @@ export default function CircleLiveRoomScreen() {
                 </View>
               ) : (
                 <Text style={styles.restingText}>
-                  {member.isFocusing ? "Deep Focus" : "Taking a break"}
+                  {member.isFocusing ? tr("detail.deepFocus") : tr("detail.takingBreak")}
                 </Text>
               )}
 
@@ -320,7 +320,7 @@ export default function CircleLiveRoomScreen() {
                     { color: member.isFocusing ? t.success : t.textMuted },
                   ]}
                 >
-                  {member.isFocusing ? "In Focus" : "Resting"}
+                  {member.isFocusing ? tr("detail.inFocus") : tr("detail.resting")}
                 </Text>
               </View>
             </View>
@@ -338,7 +338,7 @@ export default function CircleLiveRoomScreen() {
           >
             <Ionicons name="timer" size={20} color="#fff" />
             <Text style={[styles.floatingBtnText, { color: "#fff" }]}>
-              View Active Focus Session
+              {tr("detail.viewActiveSession")}
             </Text>
           </Pressable>
         ) : (
@@ -348,7 +348,7 @@ export default function CircleLiveRoomScreen() {
           >
             <Ionicons name="play" size={20} color={t.onPrimary} />
             <Text style={[styles.floatingBtnText, { color: t.onPrimary }]}>
-              Study in this Room
+              {tr("detail.studyInRoom")}
             </Text>
           </Pressable>
         )}

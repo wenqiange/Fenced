@@ -21,6 +21,26 @@
     "backToRoomsCta": "Volver a las salas",
     "emptyDesksTitle": "Tu sala de estudio está lista",
     "emptyDesksBody": "Comparte el código {{code}} con tus compañeros para concentraros en silencio juntos.",
-    "shareInviteCta": "Compartir código de invitación"
+    "shareInviteCta": "Compartir código de invitación",
+    "shareMessage": "Únete a mi sala de estudio en silencio «{{name}}» en Fenced con el código: {{code}}",
+    "leaveTitle": "Salir de la sala",
+    "leaveBody": "¿Seguro que quieres salir de «{{name}}»?",
+    "leaveAction": "Salir",
+    "leaveA11y": "Salir de la sala",
+    "defaultRoomName": "Sala de estudio",
+    "subtitle": "Sala de estudio en silencio",
+    "subtitleDemo": "Sala de estudio en silencio · datos de demostración",
+    "activeNow": "Activos ahora",
+    "members": "Miembros",
+    "totalFocused": "Total enfocado",
+    "inviteCode": "Código de invitación: {{code}}",
+    "studyHall": "Sala de estudio",
+    "zeroDmBadge": "Sala segura sin mensajes",
+    "deepFocus": "Foco profundo",
+    "takingBreak": "En un descanso",
+    "inFocus": "En foco",
+    "resting": "Descansando",
+    "viewActiveSession": "Ver sesión de foco activa",
+    "studyInRoom": "Estudiar en esta sala"
   }
 }

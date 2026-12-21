@@ -21,6 +21,26 @@
     "backToRoomsCta": "Tornar a les sales",
     "emptyDesksTitle": "La teva sala d'estudi és a punt",
     "emptyDesksBody": "Comparteix el codi {{code}} amb els teus companys per concentrar-vos en silenci junts.",
-    "shareInviteCta": "Compartir codi d'invitació"
+    "shareInviteCta": "Compartir codi d'invitació",
+    "shareMessage": "Uneix-te a la meva sala d'estudi en silenci «{{name}}» a Fenced amb el codi: {{code}}",
+    "leaveTitle": "Sortir de la sala",
+    "leaveBody": "Segur que vols sortir de «{{name}}»?",
+    "leaveAction": "Sortir",
+    "leaveA11y": "Sortir de la sala",
+    "defaultRoomName": "Sala d'estudi",
+    "subtitle": "Sala d'estudi en silenci",
+    "subtitleDemo": "Sala d'estudi en silenci · dades de demostració",
+    "activeNow": "Actius ara",
+    "members": "Membres",
+    "totalFocused": "Total concentrat",
+    "inviteCode": "Codi d'invitació: {{code}}",
+    "studyHall": "Sala d'estudi",
+    "zeroDmBadge": "Sala segura sense missatges",
+    "deepFocus": "Concentració profunda",
+    "takingBreak": "Fent un descans",
+    "inFocus": "Concentrat",
+    "resting": "Descansant",
+    "viewActiveSession": "Veure sessió de concentració activa",
+    "studyInRoom": "Estudiar en aquesta sala"
   }
 }

@@ -6,7 +6,7 @@ import { EmptyState } from "../src/components/ui";
 import { useAppState } from "../src/hooks/use-app-state";
 import { useTranslation } from "../src/lib/i18n";
 import { formatDate } from "../src/lib/i18n/format";
-import { sessionLabel } from "../src/lib/session-label";
+import { fencedHourDisplayLabel, sessionLabel } from "../src/lib/session-label";
 import {
   addFencedHour,
   deleteFencedHour,
@@ -72,10 +72,12 @@ export default function FenceHubScreen() {
             onCtaPress={addStudyBlock}
           />
         ) : (
-          state.fencedHours.map((h) => (
+          state.fencedHours.map((h) => {
+            const displayLabel = fencedHourDisplayLabel(h.label);
+            return (
             <View key={h.id} style={styles.card}>
               <View style={styles.cardRow}>
-                <Text style={styles.cardTitle}>{h.label}</Text>
+                <Text style={styles.cardTitle}>{displayLabel}</Text>
                 <Pressable onPress={() => toggleFencedHour(h.id)}>
                   <Text style={[styles.status, !h.enabled && styles.statusOff]}>
                     {h.enabled ? tr("fencedHours.on") : tr("fencedHours.off")}
@@ -98,10 +100,10 @@ export default function FenceHubScreen() {
                 <Pressable
                   style={styles.skipButton}
                   accessibilityRole="button"
-                  accessibilityLabel={tr("fencedHours.removeA11y", { label: h.label })}
+                  accessibilityLabel={tr("fencedHours.removeA11y", { label: displayLabel })}
                   hitSlop={10}
                   onPress={() =>
-                    Alert.alert(tr("fencedHours.removeTitle"), `${h.label}, ${h.startTime}–${h.endTime}`, [
+                    Alert.alert(tr("fencedHours.removeTitle"), `${displayLabel}, ${h.startTime}–${h.endTime}`, [
                       { text: tr("common:cancel"), style: "cancel" },
                       { text: tr("fencedHours.remove"), style: "destructive", onPress: () => deleteFencedHour(h.id) },
                     ])
@@ -111,7 +113,8 @@ export default function FenceHubScreen() {
                 </Pressable>
               </View>
             </View>
-          ))
+            );
+          })
         )}
 
         <Text style={[styles.sectionTitle, { marginTop: 28 }]}>

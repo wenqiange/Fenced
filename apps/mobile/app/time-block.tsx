@@ -22,7 +22,6 @@ import { getTimeBlockEmptyState } from "../src/lib/empty-states";
 import { useTranslation } from "../src/lib/i18n";
 import { addCalendarEvents } from "../src/lib/local-store";
 import {
-  describePlacementReason,
   formatBlockRange,
   groupBlocksByDay,
   proposeSchedule,
@@ -33,7 +32,7 @@ import {
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 
 export default function TimeBlockScreen() {
-  const { t: tr } = useTranslation("calendar");
+  const { t: tr } = useTranslation(["calendar", "common"]);
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
@@ -102,7 +101,7 @@ export default function TimeBlockScreen() {
         endAt: block.endAt.toISOString(),
         linkedTaskId: block.taskId,
         source: "time-block" as const,
-        notes: softPrefs ? "Scheduled with AI advice (deterministic packer)" : "Auto-scheduled from Tasks",
+        notes: softPrefs ? tr("timeBlock.notesAi") : tr("timeBlock.notesAuto"),
       })),
     );
     // Sync happens through the outbox: created events are already queued.
@@ -121,7 +120,7 @@ export default function TimeBlockScreen() {
       const result = await api.ai.adviseReplan.mutate(summary);
       setAdvice(result);
     } catch {
-      setAdviceError("AI advice unavailable offline or for this account.");
+      setAdviceError(tr("timeBlock.adviceError"));
     } finally {
       setAdviceLoading(false);
     }
@@ -155,11 +154,11 @@ export default function TimeBlockScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable onPress={safeGoBack} hitSlop={8}>
+        <Pressable onPress={safeGoBack} hitSlop={8} accessibilityLabel={tr("common:close")}>
           <Ionicons name="close" size={26} color={t.textMuted} />
         </Pressable>
-        <Text style={styles.headerTitle}>Auto-schedule</Text>
-        <Pressable onPress={() => router.push("/planning-chat")} hitSlop={8}>
+        <Text style={styles.headerTitle}>{tr("timeBlock.title")}</Text>
+        <Pressable onPress={() => router.push("/planning-chat")} hitSlop={8} accessibilityLabel={tr("chat.title")}>
           <Ionicons
             name="chatbubble-ellipses-outline"
             size={22}
@@ -170,15 +169,14 @@ export default function TimeBlockScreen() {
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.lede}>
-          Deterministic plan — no model places blocks. AI may only suggest
-          preferences; you still review and accept.
+          {tr("timeBlock.lede")}
         </Text>
 
         <View style={styles.horizonToggle}>
           {(
             [
-              ["today", "Today"],
-              ["week", "Next 7 days"],
+              ["today", tr("timeBlock.horizonToday")],
+              ["week", tr("timeBlock.horizonWeek")],
             ] as const
           ).map(([value, label]) => (
             <Pressable
@@ -200,19 +198,18 @@ export default function TimeBlockScreen() {
 
         <View style={styles.summary}>
           <Text style={styles.summaryText}>
-            {selectedBlocks.length} block{selectedBlocks.length === 1 ? "" : "s"} ·{" "}
-            {selectedMinutes}m selected
+            {tr("timeBlock.summary", { count: selectedBlocks.length, minutes: selectedMinutes })}
           </Text>
           <Text style={styles.summarySub}>
-            {freeTotal}m free in range
-            {usedTotal > 0 ? ` · ${usedTotal}m proposed` : ""}
-            {softPrefs ? " · AI prefs applied" : ""}
+            {tr("timeBlock.freeInRange", { minutes: freeTotal })}
+            {usedTotal > 0 ? ` · ${tr("timeBlock.proposedMinutes", { minutes: usedTotal })}` : ""}
+            {softPrefs ? ` · ${tr("timeBlock.aiPrefsApplied")}` : ""}
           </Text>
         </View>
 
         {llmOk && (
           <View style={styles.adviceCard}>
-            <Text style={styles.adviceLabel}>AI suggests</Text>
+            <Text style={styles.adviceLabel}>{tr("timeBlock.aiSuggests")}</Text>
             {!advice ? (
               <Pressable
                 style={styles.adviceBtn}
@@ -223,7 +220,7 @@ export default function TimeBlockScreen() {
                   <ActivityIndicator color={t.accent} />
                 ) : (
                   <Text style={styles.adviceBtnText}>
-                    {auth.isSignedIn ? "Explain & advise" : "Sign in for AI advice"}
+                    {auth.isSignedIn ? tr("timeBlock.explainAndAdvise") : tr("timeBlock.signInForAdvice")}
                   </Text>
                 )}
               </Pressable>
@@ -233,16 +230,16 @@ export default function TimeBlockScreen() {
                 <View style={styles.chipRow}>
                   {advice.softPreferences.map((p, i) => (
                     <Text key={i} style={styles.prefChip}>
-                      {p.kind === "batch-tag" ? `batch #${p.tag}` : p.kind}
+                      {p.kind === "batch-tag" ? tr("timeBlock.batchTag", { tag: p.tag }) : p.kind}
                     </Text>
                   ))}
                 </View>
                 <View style={styles.adviceActions}>
                   <Pressable style={styles.advicePrimary} onPress={applyAdvice}>
-                    <Text style={styles.advicePrimaryText}>Use suggestion</Text>
+                    <Text style={styles.advicePrimaryText}>{tr("timeBlock.useSuggestion")}</Text>
                   </Pressable>
                   <Pressable onPress={clearAdvice}>
-                    <Text style={styles.adviceDismiss}>Dismiss</Text>
+                    <Text style={styles.adviceDismiss}>{tr("timeBlock.dismiss")}</Text>
                   </Pressable>
                 </View>
               </>
@@ -303,7 +300,14 @@ export default function TimeBlockScreen() {
               )}
               {group.blocks.map((block) => {
                 const on = selected[block.id] !== false;
-                const reason = describePlacementReason(block.reason);
+                const reason =
+                  block.reason === "spillover"
+                    ? tr("timeBlock.reasons.spillover")
+                    : block.reason === "after-due"
+                      ? tr("timeBlock.reasons.after-due")
+                      : block.reason === "blocked"
+                        ? tr("timeBlock.reasons.blocked")
+                        : null;
                 return (
                   <View
                     key={block.id}
@@ -325,7 +329,7 @@ export default function TimeBlockScreen() {
                       <Text style={styles.meta}>{block.minutes}m</Text>
                       {block.split && (
                         <Text style={styles.splitChip}>
-                          Split {block.partIndex}/{block.partCount}
+                          {tr("timeBlock.splitChip", { index: block.partIndex, total: block.partCount })}
                         </Text>
                       )}
                       {reason && <Text style={styles.reasonChip}>{reason}</Text>}
@@ -339,17 +343,17 @@ export default function TimeBlockScreen() {
 
         {proposal.unplaced.length > 0 && (
           <View style={styles.unplaced}>
-            <Text style={styles.unplacedTitle}>Could not fit</Text>
+            <Text style={styles.unplacedTitle}>{tr("timeBlock.couldNotFit")}</Text>
             {proposal.unplaced.map((u) => (
               <Text key={`${u.taskId}-${u.reason}-${u.unmetMinutes}`} style={styles.unplacedRow}>
                 {u.title} — {u.unmetMinutes}m (
                 {u.reason === "blocked"
-                  ? "blocked by another task"
+                  ? tr("timeBlock.unplacedBlocked")
                   : u.reason === "too-small-gaps"
-                    ? "remaining gaps too small"
+                    ? tr("timeBlock.unplacedTooSmall")
                     : u.reason === "no-window"
-                      ? "no work window"
-                      : "no gap large enough"}
+                      ? tr("timeBlock.unplacedNoWindow")
+                      : tr("timeBlock.unplacedNoGap")}
                 )
               </Text>
             ))}
@@ -364,7 +368,9 @@ export default function TimeBlockScreen() {
           disabled={selectedBlocks.length === 0}
         >
           <Text style={styles.acceptText}>
-            Accept {selectedBlocks.length > 0 ? `${selectedBlocks.length} blocks` : "selection"}
+            {selectedBlocks.length > 0
+              ? tr("timeBlock.acceptCount", { count: selectedBlocks.length })
+              : tr("timeBlock.acceptSelection")}
           </Text>
         </Pressable>
       </View>

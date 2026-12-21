@@ -21,6 +21,26 @@
     "backToRoomsCta": "Back to study rooms",
     "emptyDesksTitle": "Your study hall is ready",
     "emptyDesksBody": "Share invite code {{code}} with classmates so you can focus in silence together.",
-    "shareInviteCta": "Share invite code"
+    "shareInviteCta": "Share invite code",
+    "shareMessage": "Join my silent study room \"{{name}}\" on Fenced with code: {{code}}",
+    "leaveTitle": "Leave Room",
+    "leaveBody": "Are you sure you want to leave \"{{name}}\"?",
+    "leaveAction": "Leave",
+    "leaveA11y": "Leave room",
+    "defaultRoomName": "Study Room",
+    "subtitle": "Silent Study Room",
+    "subtitleDemo": "Silent Study Room · demo data",
+    "activeNow": "Active Now",
+    "members": "Members",
+    "totalFocused": "Total Focused",
+    "inviteCode": "Invite Code: {{code}}",
+    "studyHall": "The Study Hall",
+    "zeroDmBadge": "Zero-DM Safe Room",
+    "deepFocus": "Deep Focus",
+    "takingBreak": "Taking a break",
+    "inFocus": "In Focus",
+    "resting": "Resting",
+    "viewActiveSession": "View Active Focus Session",
+    "studyInRoom": "Study in this Room"
   }
 }

@@ -18,7 +18,7 @@ import { PLANNING_TOOL_ALLOWLIST } from "@fenced/ai/client";
 import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
 import { canUseLlmUi } from "../src/lib/ai-access";
-import { proposeScheduleWithAdvice } from "../src/lib/time-block";
+import { useTranslation } from "../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -30,6 +30,7 @@ type Msg = { role: "user" | "assistant"; content: string };
  */
 export default function PlanningChatScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["calendar", "common"]);
   const styles = useThemedStyles(createStyles);
   const auth = useAuth();
   const api = useApi();
@@ -37,8 +38,7 @@ export default function PlanningChatScreen() {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "assistant",
-      content:
-        "I can suggest how to plan — I never write your calendar. Ask me to propose a schedule or parse a task.",
+      content: tr("chat.welcome"),
     },
   ]);
   const [input, setInput] = useState("");
@@ -67,7 +67,7 @@ export default function PlanningChatScreen() {
       setLastReply(reply);
       setMessages([...next, { role: "assistant", content: reply.reply }]);
     } catch {
-      setError("Chat unavailable. Local schedule still works from Tasks → Schedule.");
+      setError(tr("chat.error"));
     } finally {
       setLoading(false);
     }
@@ -88,16 +88,15 @@ export default function PlanningChatScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <Pressable onPress={safeGoBack}>
+          <Pressable onPress={safeGoBack} accessibilityLabel={tr("common:close")}>
             <Ionicons name="close" size={26} color={t.textMuted} />
           </Pressable>
-          <Text style={styles.headerTitle}>Planning chat</Text>
+          <Text style={styles.headerTitle}>{tr("chat.title")}</Text>
           <View style={{ width: 26 }} />
         </View>
         <View style={styles.denied}>
           <Text style={styles.deniedText}>
-            Planning chat is adult-only. Minors keep the local parser and
-            deterministic scheduler with no model involved.
+            {tr("chat.denied")}
           </Text>
         </View>
       </SafeAreaView>
@@ -111,16 +110,15 @@ export default function PlanningChatScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
       <View style={styles.header}>
-        <Pressable onPress={safeGoBack}>
+        <Pressable onPress={safeGoBack} accessibilityLabel={tr("common:close")}>
           <Ionicons name="close" size={26} color={t.textMuted} />
         </Pressable>
-        <Text style={styles.headerTitle}>Planning chat</Text>
+        <Text style={styles.headerTitle}>{tr("chat.title")}</Text>
         <View style={{ width: 26 }} />
       </View>
 
       <Text style={styles.banner}>
-        AI suggests · system decides. Tools: {PLANNING_TOOL_ALLOWLIST.join(", ")}.
-        No calendar writes.
+        {tr("chat.banner", { tools: PLANNING_TOOL_ALLOWLIST.join(", ") })}
       </Text>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -134,19 +132,18 @@ export default function PlanningChatScreen() {
         ))}
         {lastReply?.tool === "propose_schedule" && (
           <Pressable style={styles.toolCard} onPress={applyProposeTool}>
-            <Text style={styles.toolTitle}>Suggested: propose schedule</Text>
+            <Text style={styles.toolTitle}>{tr("chat.proposeTitle")}</Text>
             <Text style={styles.toolBody}>
-              Opens the deterministic review sheet with soft preferences — nothing
-              is written until you Accept.
+              {tr("chat.proposeBody")}
             </Text>
           </Pressable>
         )}
         {lastReply?.tool === "parse_task" && lastReply.parseText && (
           <View style={styles.toolCard}>
-            <Text style={styles.toolTitle}>Suggested task text</Text>
+            <Text style={styles.toolTitle}>{tr("chat.parseTitle")}</Text>
             <Text style={styles.toolBody}>{lastReply.parseText}</Text>
             <Text style={styles.toolHint}>
-              Paste into Tasks to parse locally (or Ask AI there). Not auto-created.
+              {tr("chat.parseHint")}
             </Text>
           </View>
         )}
@@ -159,7 +156,7 @@ export default function PlanningChatScreen() {
           value={input}
           onChangeText={setInput}
           placeholder={
-            auth.isSignedIn ? "Ask for a plan…" : "Sign in to chat"
+            auth.isSignedIn ? tr("chat.placeholder") : tr("chat.signInPlaceholder")
           }
           placeholderTextColor={t.textMuted}
           editable={auth.isSignedIn && !loading}
