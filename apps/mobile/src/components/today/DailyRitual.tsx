@@ -141,7 +141,9 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
                     {[
                       ...(todayMoveIsOfferable(task) ? [{ label: "Today", fn: () => moveTo(task, 0) }] : []),
                       { label: "Tomorrow", fn: () => moveTo(task, 1) },
-                      { label: "Someday", fn: () => updateTask(task.id, { dueAt: null }) },
+                      // Without a date, a series re-anchors at whatever time it
+                      // gets completed, so repeating tasks can't go to Someday.
+                      ...(task.rrule ? [] : [{ label: "Someday", fn: () => updateTask(task.id, { dueAt: null }) }]),
                     ].map((a) => (
                       <AnimatedPressable
                         key={a.label}
