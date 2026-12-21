@@ -206,6 +206,14 @@ export interface LocalCircle {
   demo?: boolean;
 }
 
+export interface LocalExam {
+  id: string;
+  subject: string;
+  examDate: string;
+  topics: string[];
+  createdAt: string;
+}
+
 export interface LocalAppState {
   tasks: LocalTask[];
   projects: LocalProject[];
@@ -217,6 +225,7 @@ export interface LocalAppState {
   emergencyPassUses: string[];
   /** Local YYYY-MM-DD dates bridged as rest days (streak freeze). */
   streakFrozenDates: string[];
+  exams: LocalExam[];
   dayPlan: DayPlan | null;
   lastPreset: SessionPreset | null;
   unacknowledgedCompletedSession?: SessionHistoryEntry | null;
@@ -286,6 +295,7 @@ const defaults: LocalAppState = {
   activeSession: null,
   emergencyPassUses: [],
   streakFrozenDates: [],
+  exams: [],
   dayPlan: null,
   lastPreset: null,
   unacknowledgedCompletedSession: null,
@@ -471,6 +481,7 @@ function migrate(parsed: Raw<LocalAppState>): LocalAppState {
     activeSession: parsed.activeSession ?? null,
     emergencyPassUses: parsed.emergencyPassUses ?? [],
     streakFrozenDates: Array.isArray(parsed.streakFrozenDates) ? parsed.streakFrozenDates : [],
+    exams: Array.isArray(parsed.exams) ? parsed.exams : [],
     dayPlan: parsed.dayPlan ?? null,
     lastPreset: parsed.lastPreset ?? null,
     settings: {
@@ -1145,4 +1156,22 @@ export function freezeStreakDay(dayKey: string): boolean {
     streakFrozenDates: [...state.streakFrozenDates, dayKey].slice(-60),
   });
   return true;
+}
+
+// ─── Exam Mode ───────────────────────────────────────────────────────────────
+
+export function addExam(input: { subject: string; examDate: string; topics: string[] }): LocalExam {
+  const exam: LocalExam = {
+    id: localId("exam"),
+    subject: input.subject.trim(),
+    examDate: input.examDate,
+    topics: input.topics,
+    createdAt: nowIso(),
+  };
+  commit({ ...state, exams: [exam, ...state.exams] });
+  return exam;
+}
+
+export function deleteExam(id: string) {
+  commit({ ...state, exams: state.exams.filter((e) => e.id !== id) });
 }
