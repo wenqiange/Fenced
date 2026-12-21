@@ -419,8 +419,9 @@ function TaskLine({
       >
         {/* Fixed-size box: the circle and the check overlay each other, so
             the checkmark animates in on completion without stacking in the
-            flow and shifting the circle off-center. */}
-        <View style={{ width: 22, height: 22 }}>
+            flow and shifting the circle off-center. Centering covers icon
+            line boxes taller than the glyph (Android). */}
+        <View style={{ width: 22, height: 22, alignItems: "center", justifyContent: "center" }}>
           {!task.completed && (
             <Ionicons
               name={keystone ? "diamond-outline" : "ellipse-outline"}

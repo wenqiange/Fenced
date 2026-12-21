@@ -75,13 +75,15 @@ function ToastOverlay({ items }: { items: ToastItem[] }) {
   // The overlay stays mounted so the last toast's FadeOut can play out.
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: "flex-end" }]}>
-      <View style={[s.column, { bottom: insets.bottom + 96 }]}>
+      {/* The live region lives on the always-mounted column: TalkBack reliably
+          announces content changes inside an existing region, but toasts that
+          merely appear are easy to miss. */}
+      <View style={[s.column, { bottom: insets.bottom + 96 }]} accessibilityLiveRegion="polite">
         {items.map((item) => (
           <Animated.View
             key={item.id}
             entering={reduce ? undefined : FadeInDown.duration(220)}
             exiting={reduce ? undefined : FadeOut.duration(180)}
-            accessibilityLiveRegion="polite"
             style={s.toast}
           >
             <ToastIcon item={item} />

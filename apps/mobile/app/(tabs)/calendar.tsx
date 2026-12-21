@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -49,7 +49,6 @@ export default function CalendarScreen() {
   const scroll = useRef<ScrollView>(null);
   const { width } = useWindowDimensions();
   const gridRef = useRef<View>(null);
-  const gridGeom = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
   const [dragTaskId, setDragTaskId] = useState<string | null>(null);
   // The desktop shell subtracts a 240px sidebar; month cells get task chips
   // once they are wide enough to show one legibly.
@@ -126,33 +125,42 @@ export default function CalendarScreen() {
   };
 
   // Month-grid drag & drop: the chip reports the pointer's absolute window
-  // position; the grid geometry measured at drag start turns it into a cell.
-  // The dimmed chip is the drag's visible feedback while it is in flight.
-  const startDrag = (taskId: string) => {
+  // position; the grid geometry measured at drop time turns it into a cell.
+  // Measuring on drop — not on drag start — keeps a fast flick correct even
+  // when the async measurement from an earlier gesture phase has not landed
+  // yet. The dimmed chip is the drag's visible feedback while it is in flight.
+  const startDrag = useCallback((taskId: string) => {
     setDragTaskId(taskId);
-    gridRef.current?.measureInWindow((x, y, w, h) => {
-      gridGeom.current = { x, y, width: w, height: h };
-    });
-  };
+  }, []);
 
   // The chip's gesture finalizer calls this so a cancelled drag or a plain
   // tap never leaves the chip dimmed.
-  const endDrag = () => setDragTaskId(null);
+  const endDrag = useCallback(() => setDragTaskId(null), []);
 
-  const dropTask = (taskId: string, px: number, py: number) => {
-    setDragTaskId(null);
-    const geom = gridGeom.current;
-    const matrix = monthMatrix(selected);
-    const idx = geom ? cellAtPoint({ ...geom, rows: Math.ceil(matrix.length / 7) }, px, py, matrix.length) : null;
-    if (idx === null) return;
-    const task = tasks.find((x) => x.id === taskId);
-    if (!task?.dueAt) return;
-    const target = matrix[idx].date;
-    const orig = new Date(task.dueAt);
-    updateTask(taskId, {
-      dueAt: new Date(target.getFullYear(), target.getMonth(), target.getDate(), orig.getHours(), orig.getMinutes()).toISOString(),
-    });
-  };
+  const dropTask = useCallback(
+    (taskId: string, px: number, py: number) => {
+      setDragTaskId(null);
+      gridRef.current?.measureInWindow((x, y, w, h) => {
+        const matrix = monthMatrix(selected);
+        const idx = cellAtPoint({ x, y, width: w, height: h, rows: Math.ceil(matrix.length / 7) }, px, py, matrix.length);
+        if (idx === null) return;
+        const task = tasks.find((item) => item.id === taskId);
+        if (!task?.dueAt) return;
+        const target = matrix[idx].date;
+        const orig = new Date(task.dueAt);
+        updateTask(taskId, {
+          dueAt: new Date(target.getFullYear(), target.getMonth(), target.getDate(), orig.getHours(), orig.getMinutes()).toISOString(),
+        });
+      });
+    },
+    [selected, tasks],
+  );
+
+  // A chip can unmount mid-drag (a sync removed the task) and its gesture
+  // finalizer never runs; clear the dim then instead of leaving it stale.
+  useEffect(() => {
+    if (dragTaskId && !tasks.some((task) => task.id === dragTaskId)) setDragTaskId(null);
+  }, [tasks, dragTaskId]);
 
   const title =
     mode === "month"

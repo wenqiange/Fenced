@@ -421,8 +421,10 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
           >
             {/* Fixed-size box: the circle and the check overlay each other,
                 so the checkmark can animate in on completion without the
-                two glyphs stacking in the flow. */}
-            <View style={{ width: 24, height: 24 }}>
+                two glyphs stacking in the flow. Centering keeps the circle
+                aligned with the check when the icon's line box is taller
+                than the glyph (Android). */}
+            <View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}>
               {!task.completed && <Ionicons name="ellipse-outline" size={24} color={t.borderStrong} />}
               <View style={StyleSheet.absoluteFill}>
                 <AnimatedCheck size={24} checked={task.completed} color={t.success} />
