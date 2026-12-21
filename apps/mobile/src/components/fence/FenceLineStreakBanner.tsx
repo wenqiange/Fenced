@@ -4,6 +4,7 @@ import Animated, { FadeInRight, useReducedMotion } from "react-native-reanimated
 import Svg, { Line, Polygon, Rect } from "react-native-svg";
 import { fenceMaterial, motion, type FenceMaterial } from "@fenced/ui";
 import { useAppSelector } from "../../hooks/use-app-state";
+import { useTranslation } from "../../lib/i18n";
 import { formatDate, formatWeekdayInitial } from "../../lib/i18n/format";
 import { currentStreak, fenceLine, type FenceLineDay } from "../../lib/stats";
 import { useThemeColors } from "../../lib/theme";
@@ -33,6 +34,7 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
   showSummary?: boolean;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation("metrics");
   const history = useAppSelector((s) => s.sessionHistory);
   const settingsStyle = useAppSelector((s) => s.settings.fenceStyle);
   const m = fenceMaterial(styleId ?? settingsStyle);
@@ -53,7 +55,7 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
       {showSummary && (
         <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
           <Txt variant="headline">
-            {streak > 0 ? `Your fence line is ${streak} day${streak === 1 ? "" : "s"} long` : "Start your fence line today"}
+            {streak > 0 ? tr("streak.long", { count: streak }) : tr("streak.start")}
           </Txt>
           <Txt variant="caption" tone="muted" numeric>
             {Math.round(totalMinutes / 60)}h · {days}d
@@ -65,7 +67,7 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
         horizontal
         showsHorizontalScrollIndicator={false}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
-        accessibilityLabel={`Fence line for the last ${days} days. ${line.filter((d) => d.sessions > 0).length} days with focus sessions.`}
+        accessibilityLabel={tr("streak.a11y", { days, active: line.filter((d) => d.sessions > 0).length })}
         contentContainerStyle={{ paddingRight: 4 }}
       >
         <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
@@ -98,6 +100,8 @@ const DayPanel = memo(function DayPanel({
   mutedInk: string;
   accent: string;
 }) {
+  // Memoized on its day, so it subscribes to the language by itself.
+  const { t: tr } = useTranslation("metrics");
   const r = richness(day.minutes);
   const pickets = 3;
   const pw = Math.min(6, width * 0.2);
@@ -108,8 +112,8 @@ const DayPanel = memo(function DayPanel({
     <View
       accessible
       accessibilityLabel={`${formatDate(day.date, { weekday: "long", month: "short", day: "numeric" })}: ${
-        day.minutes > 0 ? `${day.minutes} minutes focused` : "no sessions"
-      }${day.repaired ? ", emergency pass used" : ""}`}
+        day.minutes > 0 ? tr("streak.dayFocused", { minutes: day.minutes }) : tr("streak.dayNone")
+      }${day.repaired ? `, ${tr("streak.repaired")}` : ""}`}
       style={{ width, alignItems: "center" }}
     >
       <Svg width={width} height={H}>

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { calculateLoadScore } from "@fenced/core";
 import { resources } from "../resources";
 
 type Tree = { [key: string]: string | Tree };
@@ -47,6 +48,17 @@ for (const lang of ["es", "ca"] as const) {
     assert.deepEqual(untranslated, []);
   });
 }
+
+test("the load reasons in the catalog are the ones core gives", () => {
+  // Core returns English prose next to the recommendation id; screens translate by id.
+  const scores = [
+    calculateLoadScore({ priority: "none", estimateMinutes: 5 }),
+    calculateLoadScore({ priority: "high", estimateMinutes: 60 }),
+    calculateLoadScore({ priority: "urgent", estimateMinutes: 300, checklistLength: 10 }),
+  ];
+  assert.deepEqual(scores.map((s) => s.recommendation), ["rail", "picket", "palisade"]);
+  for (const s of scores) assert.equal(resources.en.metrics.reason[s.recommendation], s.reason);
+});
 
 test("no catalog has an empty string", () => {
   for (const [lang, catalog] of Object.entries(resources)) {

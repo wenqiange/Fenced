@@ -19,6 +19,7 @@ import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useProgress } from "../../src/hooks/use-progress";
 import { hapticTaskCheck } from "../../src/lib/haptics";
+import { useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatTime } from "../../src/lib/i18n/format";
 import {
   formatFocusHours,
@@ -29,15 +30,16 @@ import {
   type LocalTask,
 } from "../../src/lib/local-store";
 import { getDefaultSessionMinutes, INTENT_DEFAULTS } from "../../src/lib/onboarding-state";
+import { sessionLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
 import { isFloatingRecurring, isOverdue, overdueTasks, rescheduleWithNudge, todayMoveIsOfferable } from "../../src/lib/tasks";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
-function greeting(h: number): string {
-  if (h < 5) return "Late night";
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
+function greeting(h: number) {
+  if (h < 5) return "lateNight";
+  if (h < 12) return "morning";
+  if (h < 18) return "afternoon";
+  return "evening";
 }
 
 const timeOf = (iso: string) => formatTime(new Date(iso));
@@ -48,6 +50,7 @@ type AgendaItem =
 
 export default function TodayScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["today", "metrics"]);
   const s = useThemedStyles(createStyles);
   const { onboarding } = useOnboarding();
   const tasks = useAppSelector((st) => st.tasks);
@@ -119,7 +122,7 @@ export default function TodayScreen() {
   const fencedToday = useMemo(() => getFencedHoursForToday(), [fencedHours]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const duration = lastPreset?.durationMinutes ?? getDefaultSessionMinutes();
-  const presetName = lastPreset?.label ?? (onboarding.intent ? INTENT_DEFAULTS[onboarding.intent].label : "Focus");
+  const presetName = sessionLabel(lastPreset?.label ?? (onboarding.intent ? INTENT_DEFAULTS[onboarding.intent].label : "Focus"));
 
   const agenda = useMemo<AgendaItem[]>(() => {
     const items: AgendaItem[] = [];
@@ -146,7 +149,7 @@ export default function TodayScreen() {
           {formatDate(now, { weekday: "long", month: "long", day: "numeric" })}
         </Txt>
         <Txt variant="title1" accessibilityRole="header" style={{ marginBottom: 16 }}>
-          {greeting(now.getHours())}
+          {tr(`greeting.${greeting(now.getHours())}`)}
           {onboarding.displayName && onboarding.displayName !== "You" ? `, ${onboarding.displayName.split(" ")[0]}` : ""}
         </Txt>
 
@@ -157,25 +160,29 @@ export default function TodayScreen() {
         {todayLoad && (
           <FenceCard style={{ marginBottom: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-              <Txt variant="headline">Today's Focus Load</Txt>
+              <Txt variant="headline">{tr("load.title")}</Txt>
               <Txt variant="callout" numeric tone="accent" style={{ fontWeight: "700" }}>
                 {todayLoad.score}/100
               </Txt>
             </View>
             <Txt variant="caption" tone="muted">
-              Recommended Fence: <Txt variant="caption" tone="accent" style={{ fontWeight: "700" }}>{todayLoad.recommendation.toUpperCase()}</Txt> · {todayLoad.suggestedFocusMinutes}m blocks ({todayLoad.suggestedStrictDelayMinutes}m shield)
+              {tr("load.recommended")}{" "}
+              <Txt variant="caption" tone="accent" style={{ fontWeight: "700" }}>
+                {tr(`metrics:fence.${todayLoad.recommendation}`).toUpperCase()}
+              </Txt>{" "}
+              · {tr("load.blocks", { focus: todayLoad.suggestedFocusMinutes, shield: todayLoad.suggestedStrictDelayMinutes })}
             </Txt>
             <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
-              {todayLoad.reason}
+              {tr(`metrics:reason.${todayLoad.recommendation}`)}
             </Txt>
             <Txt variant="micro" tone="muted" style={{ marginTop: 4 }}>
-              Day load combines every open task due today or overdue. A single task's own score lives on its detail page.
+              {tr("load.note")}
             </Txt>
             {todayLoad.score >= 80 && (
               <View style={{ marginTop: 8, padding: 8, borderRadius: radii.sm, backgroundColor: t.surfaceAlt, flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Ionicons name="shield-half-outline" size={16} color={t.accent} />
                 <Txt variant="caption" tone="accent" style={{ flex: 1, fontWeight: "600" }}>
-                  Burnout Defense: High load detected. Rest is part of the work — non-urgent tasks can wait.
+                  {tr("load.burnout")}
                 </Txt>
               </View>
             )}
@@ -184,7 +191,7 @@ export default function TodayScreen() {
 
         {overdue.length > 0 && (
           <>
-            <SectionHeader title={`Overdue (${overdue.length})`} />
+            <SectionHeader title={tr("overdue.title", { n: overdue.length })} />
             <FenceCard style={{ paddingVertical: 4 }}>
               {overdue.map((taskItem, i) => (
                 <OverdueLine
@@ -205,9 +212,9 @@ export default function TodayScreen() {
 
         {!onboarding.completed && (
           <FenceCard tone="tint" onPress={() => router.push("/(onboarding)")} style={{ marginBottom: 12 }}>
-            <Txt variant="headline">Try your first 5-minute session</Txt>
+            <Txt variant="headline">{tr("setup.title")}</Txt>
             <Txt variant="callout" tone="muted">
-              Finish setup and watch your first panel go up.
+              {tr("setup.body")}
             </Txt>
           </FenceCard>
         )}
@@ -221,7 +228,7 @@ export default function TodayScreen() {
         {/* Primary action: start a session. */}
         <AnimatedPressable
           onPress={() => router.push("/session-sheet")}
-          accessibilityLabel={`Start a session. ${presetName}, ${duration} minutes`}
+          accessibilityLabel={tr("start.a11y", { preset: presetName, minutes: duration })}
           haptic="selection"
           style={s.startCard}
           pressScale={0.98}
@@ -231,7 +238,7 @@ export default function TodayScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Txt variant="title2" tone="onPrimary">
-              Start a session
+              {tr("start.title")}
             </Txt>
             <Txt variant="callout" numeric style={{ color: t.onPrimaryMuted }}>
               {presetName} · {duration} min
@@ -242,7 +249,7 @@ export default function TodayScreen() {
 
         {keystones.length > 0 && (
           <>
-            <SectionHeader title="Keystones" />
+            <SectionHeader title={tr("keystones")} />
             <FenceCard style={{ paddingVertical: 4 }}>
               {keystones.map((k, i) => (
                 <TaskLine key={k.id} task={k} onCheck={() => check(k.id)} keystone last={i === keystones.length - 1} />
@@ -253,7 +260,7 @@ export default function TodayScreen() {
 
         {nextUp && keystones.length === 0 && (
           <>
-            <SectionHeader title="Next up" />
+            <SectionHeader title={tr("nextUp")} />
             <FenceCard style={{ paddingVertical: 4 }}>
               <TaskLine task={nextUp} onCheck={() => check(nextUp.id)} overdue={isOverdue(nextUp)} last />
             </FenceCard>
@@ -262,7 +269,7 @@ export default function TodayScreen() {
 
         {fencedToday.length > 0 && (
           <>
-            <SectionHeader title="Fenced Hours today" action="Manage" onAction={() => router.push("/fence-hub")} />
+            <SectionHeader title={tr("fencedHours.title")} action={tr("fencedHours.manage")} onAction={() => router.push("/fence-hub")} />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {fencedToday.map((h) => (
                 <View key={h.id} style={s.hourPill}>
@@ -276,12 +283,12 @@ export default function TodayScreen() {
           </>
         )}
 
-        <SectionHeader title="Today's agenda" action="Calendar" onAction={() => router.push("/(tabs)/calendar")} />
+        <SectionHeader title={tr("agenda.title")} action={tr("agenda.calendar")} onAction={() => router.push("/(tabs)/calendar")} />
         <FenceCard style={{ paddingVertical: 4 }}>
           {agenda.length === 0 ? (
             <View style={{ paddingVertical: 16 }}>
               <Txt variant="callout" tone="muted">
-                Nothing on the books for today. Add a task with a date, or plan the day above.
+                {tr("agenda.empty")}
               </Txt>
             </View>
           ) : (
@@ -297,7 +304,7 @@ export default function TodayScreen() {
                     </Txt>
                     <Txt variant="caption" tone="muted" numeric>
                       {timeOf(item.at)}–{timeOf(item.endAt)}
-                      {item.block ? " · focus block" : ""}
+                      {item.block ? ` · ${tr("agenda.focusBlock")}` : ""}
                     </Txt>
                   </View>
                 </Animated.View>
@@ -306,39 +313,37 @@ export default function TodayScreen() {
           )}
         </FenceCard>
 
-        <SectionHeader title="The Yard" />
+        <SectionHeader title={tr("metrics:yard.title")} />
         <FenceCard style={{ marginBottom: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.accentSoft, alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="leaf-outline" size={24} color={t.accent} />
             </View>
             <View style={{ flex: 1 }}>
-              <Txt variant="headline" style={{ textTransform: "capitalize" }}>
-                {yard.tier.replace(/_/g, " ")}
-              </Txt>
+              <Txt variant="headline">{tr(`metrics:yard.tier.${yard.tier}`)}</Txt>
               <Txt variant="caption" tone="muted" numeric>
-                {yard.totalPicketsPlanted} pickets planted · {yard.fencesCompleted} fences completed
+                {tr("metrics:yard.pickets", { count: yard.totalPicketsPlanted })} · {tr("metrics:yard.fences", { count: yard.fencesCompleted })}
               </Txt>
             </View>
             <Txt variant="caption" tone="accent" numeric style={{ fontWeight: "700" }}>
-              {yard.durabilityScore}% durability
+              {tr("metrics:yard.durability", { score: yard.durabilityScore })}
             </Txt>
           </View>
         </FenceCard>
 
-        <SectionHeader title="This week" />
-        <FenceCard onPress={() => router.push("/profile/insights")} accessibilityLabel="Open insights">
+        <SectionHeader title={tr("week.title")} />
+        <FenceCard onPress={() => router.push("/profile/insights")} accessibilityLabel={tr("week.open")}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <View style={{ flex: 1 }}>
               <Txt variant="title2" numeric>
                 {formatFocusHours(progress.weekFocusMinutes)}
               </Txt>
               <Txt variant="caption" tone="muted" numeric>
-                focused across {progress.weekSessions} session{progress.weekSessions === 1 ? "" : "s"}
+                {tr("week.across", { count: progress.weekSessions })}
               </Txt>
             </View>
             <Txt variant="caption" tone="accent">
-              Insights
+              {tr("week.insights")}
             </Txt>
             <Ionicons name="chevron-forward" size={16} color={t.accent} />
           </View>
@@ -368,6 +373,7 @@ function TaskLine({
   last?: boolean;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation("today");
   const s = useThemedStyles(createStyles);
   return (
     <Animated.View layout={LinearTransition} style={[s.line, last && { borderBottomWidth: 0 }]}>
@@ -375,7 +381,7 @@ function TaskLine({
         onPress={onCheck}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: task.completed }}
-        accessibilityLabel={`Complete ${task.title}`}
+        accessibilityLabel={tr("task.complete", { title: task.title })}
         style={s.check}
         pressScale={0.85}
       >
@@ -396,14 +402,14 @@ function TaskLine({
         )}
         {overdue && !task.completed && (
           <Txt variant="micro" tone="breach" numeric>
-            Overdue
+            {tr("overdue.badge")}
           </Txt>
         )}
       </AnimatedPressable>
       {!task.completed && (
         <AnimatedPressable
           onPress={() => router.push({ pathname: "/session-sheet", params: { linkedTaskId: task.id } })}
-          accessibilityLabel={`Start a focus session on ${task.title}`}
+          accessibilityLabel={tr("task.startFocus", { title: task.title })}
           haptic="selection"
           style={s.check}
         >
@@ -428,6 +434,7 @@ function OverdueLine({
   onDone: () => void;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["today", "common"]);
   const s = useThemedStyles(createStyles);
   // Floating recurring tasks re-anchor their series at dueAt, so moving the
   // date would shift every future occurrence. Only "Done" is offered.
@@ -441,31 +448,31 @@ function OverdueLine({
           {task.title}
         </Txt>
         <Txt variant="micro" tone="breach" numeric>
-          due {formatDate(new Date(task.dueAt!), { month: "short", day: "numeric" })}
+          {tr("overdue.due", { date: formatDate(new Date(task.dueAt!), { month: "short", day: "numeric" }) })}
         </Txt>
       </View>
       <View style={{ flexDirection: "row", gap: 8, paddingLeft: 26, marginTop: 6 }}>
         {movable ? (
           <>
             {showToday && (
-              <AnimatedPressable onPress={onToday} accessibilityLabel={`Move "${task.title}" to today`} pressScale={0.97} style={s.overdueBtn}>
+              <AnimatedPressable onPress={onToday} accessibilityLabel={tr("overdue.moveToday", { title: task.title })} pressScale={0.97} style={s.overdueBtn}>
                 <Txt variant="caption" tone="accent">
-                  Do today
+                  {tr("overdue.doToday")}
                 </Txt>
               </AnimatedPressable>
             )}
-            <AnimatedPressable onPress={onTomorrow} accessibilityLabel={`Move "${task.title}" to tomorrow`} pressScale={0.97} style={s.overdueBtn}>
+            <AnimatedPressable onPress={onTomorrow} accessibilityLabel={tr("overdue.moveTomorrow", { title: task.title })} pressScale={0.97} style={s.overdueBtn}>
               <Txt variant="caption" tone="accent">
-                Tomorrow
+                {tr("common:tomorrow")}
               </Txt>
             </AnimatedPressable>
           </>
         ) : (
           <Txt variant="micro" tone="muted" style={{ flex: 1 }}>
-            Repeats — completing it advances the schedule.
+            {tr("overdue.repeats")}
           </Txt>
         )}
-        <AnimatedPressable onPress={onDone} accessibilityRole="checkbox" accessibilityLabel={`Mark "${task.title}" done`} pressScale={0.85} style={s.check}>
+        <AnimatedPressable onPress={onDone} accessibilityRole="checkbox" accessibilityLabel={tr("overdue.markDone", { title: task.title })} pressScale={0.85} style={s.check}>
           <Ionicons name="checkmark-circle-outline" size={22} color={t.borderStrong} />
         </AnimatedPressable>
       </View>

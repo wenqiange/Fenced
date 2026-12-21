@@ -13,6 +13,7 @@ import {
   updateTask,
   type LocalTask,
 } from "../../lib/local-store";
+import { useTranslation } from "../../lib/i18n";
 import { dateKey } from "../../lib/stats";
 import { isFloatingRecurring, rescheduleWithNudge, todayMoveIsOfferable } from "../../lib/tasks";
 import { formatBlockRange, proposeBlocksForDay } from "../../lib/time-block";
@@ -22,7 +23,6 @@ import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, BottomSheetModal, Button, FenceCard, SectionHeader, Txt } from "../ui";
 
 const MAX_KEYSTONES = 3;
-const REPEATING_NOTE = "This kind of repeating task advances when you complete it, not by moving its date.";
 
 function atHour(base: Date, dayOffset: number, hour: number): string {
   const d = new Date(base);
@@ -48,17 +48,18 @@ export function useRitualPrompt(now = new Date()): RitualKind | null {
 
 export function RitualCard({ kind, onOpen }: { kind: RitualKind; onOpen: () => void }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation("today");
   const morning = kind === "morning";
   return (
-    <FenceCard onPress={onOpen} tone="tint" accessibilityLabel={morning ? "Plan and arm today" : "Evening unlatch"}>
+    <FenceCard onPress={onOpen} tone="tint" accessibilityLabel={tr(morning ? "ritual.morningA11y" : "ritual.eveningTitle")}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.primary, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name={morning ? "sunny-outline" : "moon-outline"} size={20} color={t.onPrimary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt variant="headline">{morning ? "Plan & arm today" : "Evening unlatch"}</Txt>
+          <Txt variant="headline">{tr(morning ? "ritual.morningTitle" : "ritual.eveningTitle")}</Txt>
           <Txt variant="caption" tone="muted">
-            {morning ? "Carry over, pick 3 keystones, block the time. About a minute." : "See what got built, move what's left, close the day."}
+            {tr(morning ? "ritual.morningBody" : "ritual.eveningBody")}
           </Txt>
         </View>
         <Ionicons name="chevron-forward" size={18} color={t.textMuted} />
@@ -69,6 +70,7 @@ export function RitualCard({ kind, onOpen }: { kind: RitualKind; onOpen: () => v
 
 export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["today", "common", "calendar"]);
   const tasks = useAppSelector((s) => s.tasks);
   const [step, setStep] = useState(0);
   const [keystones, setKeystones] = useState<string[]>(() => getDayPlan().keystoneTaskIds);
@@ -100,7 +102,7 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
           endAt: b.endAt.toISOString(),
           linkedTaskId: b.taskId,
           source: "time-block" as const,
-          notes: "Morning fence: keystone block",
+          notes: tr("calendar:keystoneNotes"),
         })),
       );
     }
@@ -116,7 +118,7 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
     onClose();
   };
 
-  const titles = ["Carry over", "Keystones", "Arm the day"];
+  const titles = [tr("ritual.carryOver"), tr("keystones"), tr("ritual.arm")];
 
   return (
     <BottomSheetModal visible={visible} onClose={onClose} title={`${step + 1}/3 · ${titles[step]}`}>
@@ -125,10 +127,10 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
           <>
             <Txt variant="callout" tone="muted" style={{ marginTop: 4 }}>
               {carryOver.length === 0
-                ? "Nothing overdue. Clean slate."
+                ? tr("ritual.cleanSlate")
                 : carryOver.every(isFloatingRecurring)
-                  ? `These slipped, but there's no date to pick. ${REPEATING_NOTE}`
-                  : "These slipped. Give each one a day — no guilt, just a decision."}
+                  ? tr("ritual.slippedNoDate", { note: tr("ritual.repeatingNote") })
+                  : tr("ritual.slipped")}
             </Txt>
             {carryOver.map((task) => (
               <View key={task.id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: t.borderSubtle }}>
@@ -139,22 +141,22 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
                   // Re-anchoring a floating series by moving its date would
                   // shift every future occurrence; only completing advances it.
                   <Txt variant="micro" tone="muted" style={{ marginTop: 6 }}>
-                    Repeats — completing it advances the schedule.
+                    {tr("overdue.repeats")}
                   </Txt>
                 ) : (
                   <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                     {[
-                      ...(todayMoveIsOfferable(task) ? [{ label: "Today", fn: () => moveTo(task, 0) }] : []),
-                      { label: "Tomorrow", fn: () => moveTo(task, 1) },
+                      ...(todayMoveIsOfferable(task) ? [{ label: tr("common:today"), fn: () => moveTo(task, 0) }] : []),
+                      { label: tr("common:tomorrow"), fn: () => moveTo(task, 1) },
                       // Without a date, a series re-anchors at whatever time it
                       // gets completed, so repeating tasks can't go to Someday.
-                      ...(task.rrule ? [] : [{ label: "Someday", fn: () => updateTask(task.id, { dueAt: null }) }]),
+                      ...(task.rrule ? [] : [{ label: tr("ritual.someday"), fn: () => updateTask(task.id, { dueAt: null }) }]),
                     ].map((a) => (
                       <AnimatedPressable
                         key={a.label}
                         onPress={a.fn}
                         haptic="selection"
-                        accessibilityLabel={`Move ${task.title} to ${a.label}`}
+                        accessibilityLabel={tr("ritual.moveA11y", { title: task.title, when: a.label })}
                         style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: "center", borderRadius: radii.pill, backgroundColor: t.track }}
                       >
                         <Txt variant="caption">{a.label}</Txt>
@@ -164,14 +166,14 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
                 )}
               </View>
             ))}
-            <Button label="Next" onPress={() => setStep(1)} style={{ marginTop: 16 }} />
+            <Button label={tr("common:next")} onPress={() => setStep(1)} style={{ marginTop: 16 }} />
           </>
         )}
 
         {step === 1 && (
           <>
             <Txt variant="callout" tone="muted" style={{ marginTop: 4 }}>
-              Pick up to three. If only these get done, today was a good day.
+              {tr("ritual.pickThree")}
             </Txt>
             {candidates.map((task) => {
               const on = keystones.includes(task.id);
@@ -198,24 +200,24 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
             })}
             {candidates.length === 0 && (
               <Txt variant="callout" tone="muted" style={{ marginTop: 12 }}>
-                No open tasks yet — add some in Tasks, or skip ahead.
+                {tr("ritual.noOpenTasks")}
               </Txt>
             )}
             <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
-              <Button label="Back" kind="secondary" onPress={() => setStep(0)} style={{ flex: 1 }} />
-              <Button label={`Next · ${keystones.length}/3`} onPress={() => setStep(2)} style={{ flex: 2 }} />
+              <Button label={tr("common:back")} kind="secondary" onPress={() => setStep(0)} style={{ flex: 1 }} />
+              <Button label={`${tr("common:next")} · ${keystones.length}/3`} onPress={() => setStep(2)} style={{ flex: 2 }} />
             </View>
           </>
         )}
 
         {step === 2 && (
           <>
-            <SectionHeader title="Proposed focus blocks" style={{ marginTop: 8 }} />
+            <SectionHeader title={tr("ritual.proposed")} style={{ marginTop: 8 }} />
             {!proposal || proposal.blocks.length === 0 ? (
               <Txt variant="callout" tone="muted">
                 {keystones.length === 0
-                  ? "No keystones picked, so nothing to block."
-                  : "No free gap fits today. Your keystones are still pinned to today."}
+                  ? tr("ritual.noKeystones")
+                  : tr("ritual.noGap")}
               </Txt>
             ) : (
               proposal.blocks.map((b) => (
@@ -231,7 +233,7 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
             )}
             {allHours.length > 0 && (
               <>
-                <SectionHeader title="Fenced Hours today" />
+                <SectionHeader title={tr("fencedHours.title")} />
                 {allHours
                   .filter((h) => h.daysOfWeek.includes(new Date().getDay()))
                   .map((h) => {
@@ -242,7 +244,7 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
                         onPress={() => toggleFencedHour(h.id)}
                         accessibilityRole="switch"
                         accessibilityState={{ checked: on }}
-                        accessibilityLabel={`${h.label} ${h.startTime} to ${h.endTime}`}
+                        accessibilityLabel={tr("ritual.hourA11y", { label: h.label, start: h.startTime, end: h.endTime })}
                         style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48 }}
                       >
                         <Ionicons name={on ? "shield-checkmark" : "shield-outline"} size={18} color={on ? t.success : t.textMuted} />
@@ -258,12 +260,12 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
               </>
             )}
             <Button
-              label={proposal && proposal.blocks.length > 0 ? "Apply blocks & arm the day" : "Arm the day"}
+              label={tr(proposal && proposal.blocks.length > 0 ? "ritual.applyArm" : "ritual.arm")}
               icon="lock-closed-outline"
               onPress={() => finish(true)}
               style={{ marginTop: 20 }}
             />
-            <Button label="Back" kind="ghost" onPress={() => setStep(1)} />
+            <Button label={tr("common:back")} kind="ghost" onPress={() => setStep(1)} />
           </>
         )}
       </ScrollView>
@@ -273,6 +275,7 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
 
 export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["today", "common", "calendar"]);
   const tasks = useAppSelector((s) => s.tasks);
   const history = useAppSelector((s) => s.sessionHistory);
   const keystones = useAppSelector((s) => (s.dayPlan?.date === dateKey(new Date()) ? s.dayPlan.keystoneTaskIds : []));
@@ -296,13 +299,13 @@ export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onC
   };
 
   return (
-    <BottomSheetModal visible={visible} onClose={onClose} title="Evening unlatch">
+    <BottomSheetModal visible={visible} onClose={onClose} title={tr("ritual.eveningTitle")}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }}>
         <View style={{ flexDirection: "row", marginTop: 12 }}>
           {[
-            { v: String(done.length), l: done.length === 1 ? "Panel built" : "Panels built" },
-            { v: `${minutes}m`, l: "Focused" },
-            { v: String(completedTasks.length), l: "Tasks done" },
+            { v: String(done.length), l: tr("ritual.panels", { count: done.length }) },
+            { v: `${minutes}m`, l: tr("ritual.focused") },
+            { v: String(completedTasks.length), l: tr("ritual.tasksDone") },
           ].map((s) => (
             <View key={s.l} style={{ flex: 1, alignItems: "center" }}>
               <Txt variant="title2" numeric>
@@ -317,7 +320,7 @@ export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onC
 
         {leftovers.length > 0 && (
           <>
-            <SectionHeader title="Still open" />
+            <SectionHeader title={tr("ritual.stillOpen")} />
             {leftovers.map((x) => (
               <View key={x.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 }}>
                 <Ionicons name={keystones.includes(x.id) ? "diamond-outline" : "ellipse-outline"} size={14} color={t.textMuted} />
@@ -328,7 +331,7 @@ export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onC
             ))}
             {movable.length > 0 && (
               <Button
-                label="Move all to tomorrow"
+                label={tr("ritual.moveAll")}
                 kind="secondary"
                 icon="arrow-forward"
                 onPress={() => movable.forEach((x) => moveTo(x, 1))}
@@ -337,16 +340,16 @@ export function EveningRitualSheet({ visible, onClose }: { visible: boolean; onC
             )}
             {skipped > 0 && (
               <Txt variant="caption" tone="muted" style={{ marginTop: 8 }}>
-                {movable.length > 0 ? `${skipped} repeating ${skipped === 1 ? "task stays" : "tasks stay"} put. ` : ""}
-                {REPEATING_NOTE}
+                {movable.length > 0 ? `${tr("ritual.staysPut", { count: skipped })} ` : ""}
+                {tr("ritual.repeatingNote")}
               </Txt>
             )}
           </>
         )}
         <Txt variant="callout" tone="muted" align="center" style={{ marginTop: 20 }}>
-          {done.length > 0 ? "The fence held today. Leave it there." : "A quiet day still counts as a day. Tomorrow's panel is waiting."}
+          {tr(done.length > 0 ? "ritual.held" : "ritual.quietDay")}
         </Txt>
-        <Button label="Unlatch the day" icon="moon-outline" onPress={unlatch} style={{ marginTop: 12 }} />
+        <Button label={tr("ritual.unlatch")} icon="moon-outline" onPress={unlatch} style={{ marginTop: 12 }} />
       </ScrollView>
     </BottomSheetModal>
   );
