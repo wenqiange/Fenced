@@ -15,6 +15,7 @@ const NAV = [
   { href: "/", icon: "today-outline", labelKey: "tabs.today" },
   { href: "/tasks", icon: "checkbox-outline", labelKey: "tabs.tasks" },
   { href: "/calendar", icon: "calendar-outline", labelKey: "tabs.calendar" },
+  { href: "/profile/circles", icon: "people-outline", labelKey: "tabs.rooms" },
   { href: "/you", icon: "person-outline", labelKey: "tabs.you" },
 ] as const;
 

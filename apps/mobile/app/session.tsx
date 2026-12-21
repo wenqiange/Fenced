@@ -85,6 +85,7 @@ function SessionBody() {
   const [muted, setMuted] = useState(focusSound === "silence");
   const [parkModal, setParkModal] = useState(false);
   const [parkedThought, setParkedThought] = useState("");
+  const [parkedList, setParkedList] = useState<string[]>([]);
   const now = useNow(1000, !!session && !summary);
 
   function continueWedge() {
@@ -239,6 +240,7 @@ function SessionBody() {
         entry={summary}
         styleId={fenceStyle}
         taskTitle={linkedTask?.title ?? null}
+        parkedThoughts={parkedList}
         onMarkDone={linkedTask && !linkedTask.completed ? () => markTaskDone(linkedTask.id) : null}
         onKeepGoing={continueWedge}
         continueToSetup={postRoute === "/(onboarding)/age"}
@@ -418,6 +420,7 @@ function SessionBody() {
                   rrule: null,
                 });
                 hapticPicketDrop();
+                setParkedList((prev) => [...prev, parkedThought.trim()]);
                 setParkedThought("");
               }
               setParkModal(false);
@@ -457,6 +460,7 @@ function SessionSummary({
   entry,
   styleId,
   taskTitle,
+  parkedThoughts = [],
   onMarkDone,
   onKeepGoing,
   continueToSetup,
@@ -465,6 +469,7 @@ function SessionSummary({
   entry: SessionHistoryEntry;
   styleId: string;
   taskTitle: string | null;
+  parkedThoughts?: string[];
   onMarkDone: (() => void) | null;
   onKeepGoing?: (() => void) | null;
   continueToSetup?: boolean;
@@ -493,6 +498,28 @@ function SessionSummary({
           />
         </Animated.View>
         <Animated.View entering={FadeInUp.delay(450).duration(350)} style={{ width: "100%" }}>
+          {parkedThoughts.length > 0 && (
+            <View
+              style={{
+                marginBottom: 14,
+                padding: 12,
+                borderRadius: radii.md,
+                backgroundColor: t.surface,
+                borderWidth: 1,
+                borderColor: t.border,
+                gap: 4,
+              }}
+            >
+              <Txt variant="label" tone="accent">
+                #parked ({parkedThoughts.length})
+              </Txt>
+              {parkedThoughts.map((thought, idx) => (
+                <Txt key={`${idx}-${thought}`} variant="callout" numberOfLines={2}>
+                  • {thought}
+                </Txt>
+              ))}
+            </View>
+          )}
           <Txt variant="title1" align="center" style={{ marginTop: 24 }} accessibilityRole="header">
             {tr(complete ? "summary.complete" : "summary.leftEarly")}
           </Txt>

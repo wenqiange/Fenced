@@ -8,6 +8,7 @@ import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
 import { LANGUAGE_NAMES, useTranslation } from "../../src/lib/i18n";
 import { formatFocusHours } from "../../src/lib/local-store";
+import { resolveVisibleFeatures } from "../../src/lib/feature-flags";
 import { TUTORIAL_ROUTE } from "../../src/lib/tutorial-state";
 import { useToast } from "../../src/components/ui";
 import {
@@ -62,6 +63,16 @@ export default function YouScreen() {
   const progress = useProgress();
   const theme = useAppSelector((s) => s.settings.theme);
   const language = useAppSelector((s) => s.settings.language);
+  const history = useAppSelector((s) => s.sessionHistory);
+  const hasClassSchedule = useAppSelector((s) => s.classSchedule !== null);
+  const totalFocusedMinutes = history
+    .filter((h) => !h.practice && h.status === "completed")
+    .reduce((sum, h) => sum + h.durationMinutes, 0);
+  const visible = resolveVisibleFeatures({
+    ageBand: onboarding.ageBand,
+    totalFocusedMinutes,
+    hasClassSchedule,
+  });
   const { t: tr } = useTranslation("settings");
   const toast = useToast();
   const auth = useAuth();
@@ -82,10 +93,32 @@ export default function YouScreen() {
       route: "/profile/insights",
     },
     {
-      icon: "ribbon-outline",
-      label: tr("you.items.certificate"),
-      detail: tr("you.items.certificateDetail"),
-      route: "/profile/certificate",
+      icon: "sparkles-outline",
+      label: tr("examMode.title"),
+      detail: tr("examMode.menuDetail"),
+      route: "/exam-mode",
+    },
+    {
+      icon: "share-social-outline",
+      label: tr("recap.title"),
+      detail: tr("recap.menuDetail"),
+      route: "/profile/recap",
+    },
+    ...(visible.showCertificate
+      ? [
+          {
+            icon: "ribbon-outline" as const,
+            label: tr("you.items.certificate"),
+            detail: tr("you.items.certificateDetail"),
+            route: "/profile/certificate",
+          },
+        ]
+      : []),
+    {
+      icon: "star-outline",
+      label: tr("pro.title"),
+      detail: tr("pro.menuDetail"),
+      route: "/profile/pro",
     },
   ];
 
@@ -96,18 +129,26 @@ export default function YouScreen() {
       detail: tr("you.items.roomsDetail"),
       route: "/profile/circles",
     },
-    {
-      icon: "school-outline",
-      label: tr("you.items.classMode"),
-      detail: tr("you.items.classModeDetail"),
-      route: "/profile/class-mode",
-    },
-    {
-      icon: "people-circle-outline",
-      label: tr("you.items.familyPact"),
-      detail: tr("you.items.familyPactDetail"),
-      route: "/profile/family-pact",
-    },
+    ...(visible.showClassMode
+      ? [
+          {
+            icon: "school-outline" as const,
+            label: tr("you.items.classMode"),
+            detail: tr("you.items.classModeDetail"),
+            route: "/profile/class-mode",
+          },
+        ]
+      : []),
+    ...(visible.showFamilyPact
+      ? [
+          {
+            icon: "people-circle-outline" as const,
+            label: tr("you.items.familyPact"),
+            detail: tr("you.items.familyPactDetail"),
+            route: "/profile/family-pact",
+          },
+        ]
+      : []),
   ];
 
   const settingsItems: MenuItem[] = [
