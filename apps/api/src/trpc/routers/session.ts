@@ -1,10 +1,12 @@
 import { z } from "zod";
-import { eq, and, sql, inArray } from "drizzle-orm";
+import { eq, and, gte, sql, inArray } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { MAX_STRICT_DELAY_CHILD } from "@fenced/policy";
+import { computeComparativeBenchmark } from "../../comparative-stats";
 import type { Database } from "../../db";
+import { requireFeature } from "../age-gate";
 import { router, authedProcedure, existingOrConflict } from "../init";
-import { sessions, streaks, fences, tasks } from "../../db/schema";
+import { sessions, streaks, fences, tasks, users } from "../../db/schema";
 
 /**
  * Offline clients report when a transition really happened. Accept it only
@@ -277,5 +279,58 @@ export const sessionRouter = router({
         offset: input.offset,
         orderBy: (s, { desc }) => [desc(s.createdAt)],
       });
+    }),
+
+  /**
+   * Anonymous weekly focus percentile (Phase 5c).
+   * Blocked for `child`; requires explicit `optIn: true` for `teen`;
+   * enforces k-anonymity (min 5 peers) inside the caller's own age band.
+   */
+  comparativeBenchmark: authedProcedure
+    .input(z.object({ optIn: z.boolean().default(false) }).default({}))
+    .query(async ({ ctx, input }) => {
+      requireFeature(
+        "leaderboards",
+        ctx.ageBand,
+        "Comparative benchmarks are not available on this account",
+      );
+      const band: "teen" | "adult" = ctx.ageBand === "teen" ? "teen" : "adult";
+      if (band === "teen" && !input.optIn) {
+        return {
+          eligible: false,
+          optInRequired: true,
+          userMinutes: 0,
+          percentile: null,
+          topBracketPct: null,
+          medianMinutes: null,
+          cohortSize: 0,
+        };
+      }
+
+      const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000);
+      const totals = await ctx.db
+        .select({
+          userId: sessions.userId,
+          totalMinutes: sql<number>`coalesce(sum(${sessions.durationMinutes}), 0)::int`,
+        })
+        .from(sessions)
+        .innerJoin(users, eq(sessions.userId, users.id))
+        .where(
+          and(
+            eq(sessions.status, "completed"),
+            gte(sessions.completedAt, sevenDaysAgo),
+            eq(users.ageBand, band),
+          ),
+        )
+        .groupBy(sessions.userId);
+
+      const userRow = totals.find((r) => r.userId === ctx.userId);
+      const userMinutes = userRow?.totalMinutes ?? 0;
+      const cohortMinutes = totals.map((r) => r.totalMinutes);
+
+      return {
+        optInRequired: false,
+        ...computeComparativeBenchmark(userMinutes, cohortMinutes),
+      };
     }),
 });
