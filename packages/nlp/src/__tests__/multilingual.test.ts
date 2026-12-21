@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { describeRrule } from "../describe";
 import { parseTaskInput, type DateLocale } from "../parser";
 
 const THURSDAY = new Date(2026, 1, 12, 10, 0);
@@ -106,5 +107,69 @@ describe("@fenced/nlp - Language resolution", () => {
     assert.equal(res.title, "nedar");
     assert.equal(res.dueAt, null);
     assert.equal(res.recurrence?.until?.getMonth(), 5);
+  });
+});
+
+describe("@fenced/nlp - Spanish, Catalan and English times", () => {
+  it("parses an explicit hour without asking which half of the day it is", () => {
+    expectDue("estudiar a las 17", "estudiar", "2-12 17:00");
+    expectDue("estudiar a les 17", "estudiar", "2-12 17:00");
+    expectDue("estudiar a las 17:30", "estudiar", "2-12 17:30");
+    expectDue("study at 17", "study", "2-12 17:00");
+    assert.deepEqual(parseTaskInput("estudiar a las 17", THURSDAY, "es").ambiguities, []);
+  });
+
+  it("combines a date with a time", () => {
+    expectDue("dentista el lunes a las 17", "dentista", "2-16 17:00");
+    expectDue("dentista dilluns a les 17", "dentista", "2-16 17:00");
+    expectDue("dentista pasado mañana a las 9:15", "dentista", "2-14 9:15");
+  });
+
+  it("reads the spoken half of the day, not as tomorrow", () => {
+    expectDue("correr a las 9 de la mañana", "correr", "2-12 9:00");
+    expectDue("cenar a las 9 de la noche", "cenar", "2-12 21:00");
+    expectDue("sopar a les 9:30 del vespre", "sopar", "2-12 21:30");
+    expectDue("córrer a les 5 del matí", "córrer", "2-12 5:00");
+    expectDue("volver a la 1 de la noche", "volver", "2-12 1:00");
+    expectDue("volver a las 12 de la noche", "volver", "2-12 0:00");
+    assert.deepEqual(parseTaskInput("correr a las 9 de la mañana", THURSDAY, "es").ambiguities, []);
+  });
+});
+
+describe("@fenced/nlp - Spanish, Catalan and English recurrence", () => {
+  const rules: Array<[string, string, string]> = [
+    ["yoga cada martes", "yoga", "FREQ=WEEKLY;BYDAY=TU"],
+    ["yoga cada dilluns", "yoga", "FREQ=WEEKLY;BYDAY=MO"],
+    ["yoga todos los lunes", "yoga", "FREQ=WEEKLY;BYDAY=MO"],
+    ["yoga tots els dilluns", "yoga", "FREQ=WEEKLY;BYDAY=MO"],
+    ["yoga cada martes y jueves", "yoga", "FREQ=WEEKLY;BYDAY=TU,TH"],
+    ["yoga cada dimarts i dijous", "yoga", "FREQ=WEEKLY;BYDAY=TU,TH"],
+    ["yoga every tuesday", "yoga", "FREQ=WEEKLY;BYDAY=TU"],
+    ["regar cada día", "regar", "FREQ=DAILY"],
+    ["regar todos los días", "regar", "FREQ=DAILY"],
+    ["regar tots els dies", "regar", "FREQ=DAILY"],
+    ["correr cada fin de semana", "correr", "FREQ=WEEKLY;BYDAY=SA,SU"],
+    ["córrer cada cap de setmana", "córrer", "FREQ=WEEKLY;BYDAY=SA,SU"],
+    ["fichar todos los días laborables", "fichar", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"],
+    ["pagar el 1 de cada mes", "pagar", "FREQ=MONTHLY;BYMONTHDAY=1"],
+    ["pagar el día 1 y 15 de cada mes", "pagar", "FREQ=MONTHLY;BYMONTHDAY=1,15"],
+    ["pagar l'últim dia del mes", "pagar", "FREQ=MONTHLY;BYMONTHDAY=-1"],
+    ["nedar cada setmana durant 6 setmanes", "nedar", "FREQ=WEEKLY;COUNT=6"],
+  ];
+
+  it("parses the same rule whatever the app language", () => {
+    for (const [input, title, rrule] of rules) {
+      for (const locale of ["en", "es", "ca"] as DateLocale[]) {
+        const res = parseTaskInput(input, THURSDAY, locale);
+        assert.deepEqual([res.title, res.rrule, res.dueAt], [title, rrule, null], `"${input}" in ${locale}`);
+      }
+    }
+  });
+
+  it("describes a parsed rule in the app language, not the typed one", () => {
+    const { rrule } = parseTaskInput("yoga cada martes", THURSDAY, "en");
+    assert.equal(describeRrule(rrule, "en"), "Every Tue");
+    assert.equal(describeRrule(rrule, "es"), "Cada mar");
+    assert.equal(describeRrule(rrule, "ca"), "Cada dt.");
   });
 });

@@ -16,6 +16,9 @@ const DAY_WORDS = DAY_CODES.map(([words]) => words).join("|");
 const DAY_LIST = `(?:${DAY_WORDS})(?:\\s*(?:,|and|&|\\+|y|i)\\s*(?:${DAY_WORDS}))*`;
 const DAY_ORDER = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 
+/** "every" in each language, including the Spanish and Catalan "all the …" forms. */
+const EVERY = "(?:every|each|cada|todos\\s+los|todas\\s+las|tots?\\s+els?|totes?\\s+les?)";
+
 const NUMBER_WORDS: Record<string, number> = {
   other: 2,
   otro: 2,
@@ -47,7 +50,7 @@ const ORDINAL = `(?:first|second|third|fourth|fifth|last|primero|primer|segundo|
 const ORDINAL_LIST = `${ORDINAL}(?:\\s*(?:,|and|&|y|i)\\s*${ORDINAL})*`;
 
 const UNIT_FREQ: Record<string, RecurrenceFreq> = {
-  day: "DAILY", dia: "DAILY", dies: "DAILY", dias: "DAILY",
+  day: "DAILY", dia: "DAILY", dies: "DAILY", dias: "DAILY", día: "DAILY", días: "DAILY",
   week: "WEEKLY", semana: "WEEKLY", semanas: "WEEKLY", setmana: "WEEKLY", setmanes: "WEEKLY",
   month: "MONTHLY", mes: "MONTHLY", meses: "MONTHLY", mesos: "MONTHLY",
   year: "YEARLY", ano: "YEARLY", anos: "YEARLY", año: "YEARLY", años: "YEARLY", any: "YEARLY", anys: "YEARLY",
@@ -134,9 +137,9 @@ interface FrequencyMatch {
 }
 
 function matchFrequency(input: string): FrequencyMatch | null {
-  // "the first of each month", "on the 1st and 15th of every month"
+  // "the first of each month", "on the 1st and 15th of every month", "el 1 de cada mes", "l'últim dia del mes"
   const monthDayOf = new RegExp(
-    `\\b(?:on\\s+)?(?:the\\s+)?(${ORDINAL_LIST})\\s+(?:day\\s+)?of\\s+(?:each|every|the)\\s+month\\b`,
+    `\\b(?:on\\s+)?(?:the\\s+|el\\s+(?:d[íi]a\\s+)?|l['’])?(${ORDINAL_LIST})\\s+(?:(?:day|d[íi]a)\\s+)?(?:of\\s+(?:each|every|the)\\s+month|(?:de\\s+cada|del)\\s+mes)\\b`,
     "i",
   ).exec(input);
   if (monthDayOf) {
@@ -164,9 +167,9 @@ function matchFrequency(input: string): FrequencyMatch | null {
     };
   }
 
-  // "every monday", "every other tuesday", "every mon, wed and fri", "cada lunes", "tots els dilluns"
+  // "every monday", "every other tuesday", "every mon, wed and fri", "cada lunes", "todos los lunes", "tots els dilluns"
   const everyDays = new RegExp(
-    `\\b(?:every|each|cada|tots?\\s+els?|totes?\\s+les?)\\s+(?:(${INTERVAL})\\s+)?(${DAY_LIST})\\b`,
+    `\\b${EVERY}\\s+(?:(${INTERVAL})\\s+)?(${DAY_LIST})\\b`,
     "i",
   ).exec(input);
   if (everyDays) {
@@ -180,7 +183,10 @@ function matchFrequency(input: string): FrequencyMatch | null {
   }
 
   // "weekdays at 9", "every weekend". The bare singular ("plan the weekend") is left alone.
-  const span = /\b(?:(?:every|each|cada|tots?\s+els?)\s+(weekdays?|weekends?|dias\s+laborables|dies\s+laborables|fines\s+de\s+semana|caps\s+de\s+setmana)|(weekdays|weekends))\b/i.exec(input);
+  const span = new RegExp(
+    `\\b(?:${EVERY}\\s+(weekdays?|weekends?|d[íi]as\\s+laborables|dies\\s+laborables|fin(?:es)?\\s+de\\s+semana|caps?\\s+de\\s+setmana)|(weekdays|weekends))\\b`,
+    "i",
+  ).exec(input);
   if (span) {
     const raw = (span[1] ?? span[2]).toLowerCase();
     const isWeekend = raw.includes("weekend") || raw.includes("fin") || raw.includes("cap");
@@ -195,7 +201,7 @@ function matchFrequency(input: string): FrequencyMatch | null {
 
   // "every day", "every two weeks", "every 3 months", "cada 2 semanas", "cada 3 mesos"
   const everyUnit = new RegExp(
-    `\\b(?:every|each|cada|tots?\\s+els?|totes?\\s+les?)\\s+(?:(${INTERVAL})\\s+)?(${Object.keys(UNIT_FREQ).join("|")})s?\\b`,
+    `\\b${EVERY}\\s+(?:(${INTERVAL})\\s+)?(${Object.keys(UNIT_FREQ).join("|")})s?\\b`,
     "i",
   ).exec(input);
   if (everyUnit) {
@@ -254,7 +260,7 @@ function matchCount(input: string, freq: RecurrenceFreq): { count: number; match
   if (times) return { count: parseInt(times[1], 10), match: times[0] };
 
   // "for 10 weeks" only reads as a count when the unit matches the frequency.
-  const forUnit = /\b(?:for|durante|durant)\s+(\d{1,3})\s+(day|week|month|year|d[ií]a|dies|dias|semana|setmana|mes|meses|mesos|a[ñn]o|any)s?\b/i.exec(input);
+  const forUnit = /\b(?:for|durante|durant)\s+(\d{1,3})\s+(day|week|month|year|d[ií]a|dies|dias|semana|setmana|setmanes|mes|meses|mesos|a[ñn]o|any)s?\b/i.exec(input);
   if (forUnit && UNIT_FREQ[forUnit[2].toLowerCase()] === freq) {
     return { count: parseInt(forUnit[1], 10), match: forUnit[0] };
   }

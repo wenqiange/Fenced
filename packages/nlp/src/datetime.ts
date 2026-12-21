@@ -30,6 +30,9 @@ const LANGUAGE_CHAIN: Record<DateLocale, readonly DateLocale[]> = {
 };
 
 const TIME_12H_RE = /\b(?:(?:at|a\s+las?|a\s+les?|@)\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i;
+// The spoken am/pm: "a las 9 de la mañana", "a les 9:30 del vespre".
+const TIME_DAYPART_RE =
+  /\ba\s+l[ae]s?\s+(\d{1,2})(?::([0-5]\d))?\s*h?\s+(?:de\s+la|del)\s+(mañana|madrugada|tarde|noche|matí|matinada|tarda|vespre|nit)(?![\p{L}\p{N}])/iu;
 const TIME_24H_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s+([01]?\d|2[0-3]):([0-5]\d)\b/i;
 const TIME_HOUR_H_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s*(\d{1,2})\s*h\b/i;
 const TIME_BARE_HOUR_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s+(\d{1,2})\b(?!\s*[:.]\d)/i;
@@ -181,6 +184,17 @@ export function extractTime(input: string): ExtractedTime | null {
     if (period === "pm" && hours !== 12) hours += 12;
     if (period === "am" && hours === 12) hours = 0;
     return { hours, minutes, match: m12[0], meridiemAssumed: false };
+  }
+
+  const spoken = TIME_DAYPART_RE.exec(input);
+  if (spoken && parseInt(spoken[1], 10) <= 23) {
+    let hours = parseInt(spoken[1], 10);
+    const part = spoken[3].toLowerCase();
+    const night = part === "noche" || part === "nit";
+    // Night runs past midnight: "las 9 de la noche" is 21:00 but "la 1 de la noche" is 01:00.
+    if (hours < 12 && (/^(?:tard|vespre)/.test(part) || (night && hours >= 6))) hours += 12;
+    else if (hours === 12 && (night || part === "madrugada" || part === "matinada")) hours = 0;
+    return { hours, minutes: spoken[2] ? parseInt(spoken[2], 10) : 0, match: spoken[0], meridiemAssumed: false };
   }
 
   const m24 = TIME_24H_RE.exec(input);
