@@ -128,8 +128,8 @@ These are the items that genuinely remain open after direct source inspection.
 │ Domain                        │ Grade │ Key Open Risk                           │
 ├───────────────────────────────┼───────┼─────────────────────────────────────────┤
 │ Native App Blocking           │   F   │ TypeScript stub; no Swift/Kotlin code   │
-│ Local Storage & Durability    │   D   │ Single AsyncStorage JSON blob persists  │
-│ Sync Protocol (versions/dates)│   B   │ Offset pagination; no version/tombstone │
+│ Local Storage & Durability    │   B+  │ Partitioned v4 AsyncStorage (4 keys); SQLite optional │
+│ Sync Protocol (versions/dates)│   A-  │ Keyset cursor + task version + truncation guard │
 │ AI Runtime                    │   A-  │ Daily quota shipped; see §1.12          │
 │ Scheduling Algorithms         │   A-  │ Wellbeing caps shipped; see §1.12       │
 │ NLP & Internationalization    │   A-  │ D/M locale shipped; see §1.12           │

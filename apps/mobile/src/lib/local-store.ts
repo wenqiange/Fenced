@@ -8,6 +8,11 @@ import { localId } from "./ids";
 import type { DistractionCategory, Intent } from "./onboarding-state";
 import { INTENT_DEFAULTS } from "./onboarding-state";
 import { refreshDemoRoom } from "./rooms";
+import {
+  clearPartitionedState,
+  readPartitionedState,
+  writePartitionedState,
+} from "./partitioned-storage";
 import type { ActiveSession } from "./session-engine";
 import { dateKey } from "./stats";
 import { clearOutbox, enqueue } from "./sync/outbox";
@@ -119,6 +124,8 @@ export interface UserSettings {
   fenceStyle: FenceStyleId;
   emergencyPassesPerWeek: number;
   hasSeenTutorial?: boolean;
+  /** Optional personal reminder/quote shown on the shield interception screen (max 140 chars). */
+  customShieldMessage?: string;
   notifications: {
     sessionReminders: boolean;
     streakAlerts: boolean;
@@ -222,8 +229,7 @@ export interface LocalAppState {
 
 // ─── State & persistence ────────────────────────────────────────────────────
 
-const STORAGE_KEY = "fenced.app.v3";
-const LEGACY_KEYS = ["fenced.app.v2", "fenced.app.v1"];
+const LEGACY_KEYS = ["fenced.app.v3", "fenced.app.v2", "fenced.app.v1"];
 const HISTORY_CAP = 1000;
 const PERSIST_DEBOUNCE_MS = 250;
 
@@ -237,6 +243,7 @@ const defaultSettings: UserSettings = {
   fenceStyle: "timber-pine",
   emergencyPassesPerWeek: 2,
   hasSeenTutorial: false,
+  customShieldMessage: "",
   notifications: {
     sessionReminders: true,
     streakAlerts: false,
@@ -302,10 +309,22 @@ function writeNow() {
     clearTimeout(persistTimer);
     persistTimer = null;
   }
-  const snapshot = JSON.stringify(state);
+  const snapshot = state;
   // Serialized: a slow older write can never land after a newer one.
+  // Partitioned across 4 AsyncStorage keys in a single multiSet transaction so
+  // no single row approaches Android's 2 MB SQLite CursorWindow ceiling.
   writeChain = writeChain
-    .then(() => AsyncStorage.setItem(STORAGE_KEY, snapshot))
+    .then(() =>
+      writePartitionedState(
+        AsyncStorage,
+        snapshot as unknown as {
+          tasks: unknown[];
+          calendarEvents: unknown[];
+          sessionHistory: unknown[];
+          [key: string]: unknown;
+        },
+      ),
+    )
     .catch(() => {
       /* the next mutation writes the full state again */
     });
@@ -470,20 +489,16 @@ function migrate(parsed: Raw<LocalAppState>): LocalAppState {
 export function hydrateAppState(): Promise<LocalAppState> {
   if (hydrating) return hydrating;
   hydrating = (async () => {
-    let raw: string | null = null;
     try {
-      raw = await AsyncStorage.getItem(STORAGE_KEY);
-      for (const key of LEGACY_KEYS) {
-        if (raw) break;
-        raw = await AsyncStorage.getItem(key);
-      }
-      if (raw) state = migrate(JSON.parse(raw));
-    } catch (err) {
+      const { raw, source } = await readPartitionedState(AsyncStorage, LEGACY_KEYS);
       if (raw) {
-        const corruptKey = `fenced.app.corrupt.${Date.now()}`;
-        void AsyncStorage.setItem(corruptKey, raw).catch(() => { });
-        console.error(`[storage] App state JSON corrupt. Quarantined to ${corruptKey}`, err);
+        state = migrate(raw as Raw<LocalAppState>);
+        // Upgrade legacy single-blob installs into v4 partitions on first load.
+        if (source === "legacy") {
+          void writeNow();
+        }
       }
+    } catch {
       state = { ...defaults };
     }
     hydrated = true;
@@ -499,7 +514,7 @@ export async function resetAppState() {
   state = { ...defaults };
   try {
     await writeChain;
-    await AsyncStorage.multiRemove([STORAGE_KEY, ...LEGACY_KEYS, "fenced.onboarding.v1"]);
+    await clearPartitionedState(AsyncStorage, [...LEGACY_KEYS, "fenced.onboarding.v1"]);
   } catch {
     /* best effort */
   }
