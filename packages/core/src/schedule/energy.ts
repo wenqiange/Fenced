@@ -20,8 +20,9 @@ export interface EnergyProfile {
   sampleSessions: number;
   /**
    * True only when some hour has at least 2 completed sessions AND at least
-   * half of the sessions started in it were completed. Without it, chronotype/peakHour are the generic circadian baseline
-   * wearing a personal mask, and the UI should show an empty state.
+   * half of the sessions started in it were completed. Without it,
+   * chronotype/peakHour are the generic circadian baseline wearing a personal
+   * mask, and the UI should show an empty state.
    */
   hasPersonalPeak: boolean;
 }
@@ -82,9 +83,10 @@ export function computeEnergyCurve(history: SessionRecord[]): EnergyProfile {
 
   // The peak comes ONLY from hours where the user actually finished work:
   // at least 2 completed sessions and a success rate of 50% or more (an hour
-  // that mostly fails is no peak, however often it is tried), scored by volume × success rate so a thin
-  // hour can never outweigh a heavily focused one. The generic baseline (the
-  // 40% blend in the curve) never decides between hours that have data.
+  // that mostly fails is no peak, however often it is tried), scored by
+  // volume × success rate so a thin hour can never outweigh a heavily focused
+  // one. The generic baseline (the 40% blend in the curve) never decides
+  // between hours that have data.
   let peakHour = -1;
   let peakScore = 0;
   for (let h = 0; h < 24; h++) {

@@ -24,7 +24,7 @@ import { AnimatedPressable, BottomSheetModal, Button, FenceCard, SectionHeader, 
 const MAX_KEYSTONES = 3;
 const REPEATING_NOTE = "This kind of repeating task advances when you complete it, not by moving its date.";
 
-function atHour(base: Date, dayOffset: number, hour = 9): string {
+function atHour(base: Date, dayOffset: number, hour: number): string {
   const d = new Date(base);
   d.setDate(d.getDate() + dayOffset);
   d.setHours(hour, 0, 0, 0);
