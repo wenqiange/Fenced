@@ -1,5 +1,6 @@
 export { Txt, useTypography, type TxtProps, type TextVariant, type TextTone } from "./Txt";
 export { AnimatedPressable, type AnimatedPressableProps } from "./AnimatedPressable";
+export { InfoTip } from "./InfoTip";
 export {
   Badge,
   BottomSheetModal,

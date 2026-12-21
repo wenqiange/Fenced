@@ -220,11 +220,13 @@ export function SectionHeader({
   title,
   action,
   onAction,
+  accessory,
   style,
 }: {
   title: string;
   action?: string;
   onAction?: () => void;
+  accessory?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
@@ -232,9 +234,12 @@ export function SectionHeader({
       accessibilityRole="header"
       style={[{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 24, marginBottom: 10 }, style]}
     >
-      <Txt variant="label" tone="muted">
-        {title}
-      </Txt>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flex: 1 }}>
+        <Txt variant="label" tone="muted">
+          {title}
+        </Txt>
+        {accessory}
+      </View>
       {action && onAction && (
         <AnimatedPressable onPress={onAction} accessibilityLabel={action} style={{ minHeight: HIT_TARGET, justifyContent: "center" }}>
           <Txt variant="caption" tone="accent">

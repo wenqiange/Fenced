@@ -31,5 +31,69 @@
     "dayFocused": "{{minutes}} minutes focused",
     "dayNone": "no sessions",
     "repaired": "emergency pass used"
+  },
+  "tips": {
+    "buttonA11y": "What is {{topic}}?",
+    "howItWorksLabel": "How it works",
+    "streak": {
+      "title": "Focus streak",
+      "subtitle": "Fence line",
+      "summary": "Counts consecutive days where you completed at least one focus session.",
+      "howItWorks": "Each bar in the timeline is one day — taller bars mean more minutes focused. If you haven't started today yet, your streak still counts through yesterday so it never looks broken mid-day. Days where you used an Emergency Pass show a diagonal brace instead of a gap."
+    },
+    "focusLoad": {
+      "title": "Focus Load",
+      "subtitle": "Workload score (5–100)",
+      "summary": "Estimates how demanding your work is and suggests a matching session length and exit delay.",
+      "howItWorks": "Scored from task priority, time estimate, checklist steps, tasks waited on, and deep-work tags. Under 35 suggests Light (Rail · 25m, leave any time); 35–74 suggests Standard (Picket · 45m, 5m exit delay); 75+ suggests Deep (Palisade · 60m, 10m exit delay). At 80+, a rest reminder appears."
+    },
+    "durability": {
+      "title": "Consistency & Progress",
+      "subtitle": "The Yard · Durability",
+      "summary": "Tracks how steadily you finish sessions — without penalties for stepping away early.",
+      "howItWorks": "Durability is a moving average of your last {{window}} sessions: finished sessions earn 100%, and ending early still keeps {{earlyCredit}}% credit (no dead trees, no penalties). Every {{picketMinutes}} completed focus minutes adds a picket, and tiers unlock at 10, 25, and 50 finished sessions."
+    },
+    "completionRate": {
+      "title": "Finished sessions (30 days)",
+      "subtitle": "Completion rate",
+      "summary": "The percentage of sessions you completed in full over the last {{days}} days.",
+      "howItWorks": "Compares finished sessions against total sessions started in the last {{days}} days. Ending early is fine — if this number feels low, try shorter blocks or a 3-minute Quick start."
+    },
+    "breachRadar": {
+      "title": "Distractions by hour",
+      "subtitle": "Breach Radar",
+      "summary": "Shows which hours of the day you focus best and when you most often reach for blocked apps.",
+      "howItWorks": "Top bars show completed sessions; bottom bars show blocked app-open attempts grouped by start hour. Once an hour reaches at least {{minHits}} blocked attempts, Fenced highlights your most distracted hour and offers a scheduled block for it."
+    },
+    "energyCurve": {
+      "title": "Peak focus hours",
+      "subtitle": "Energy Curve",
+      "summary": "Finds the time of day when you finish focus sessions most reliably.",
+      "howItWorks": "Requires at least {{minSessions}} completed sessions and an hour with 2+ finished sessions and at least a 50% completion rate. Peaks before 10:00 label Morning Lark, 18:00 or later Night Owl, and hours in between Balanced."
+    },
+    "reachMap": {
+      "title": "Weekly focus & impulse map",
+      "subtitle": "Reach Map · 7×24",
+      "summary": "A 7-day by 24-hour heatmap of when you study and when distractions pull hardest.",
+      "howItWorks": "Green cells show focus time; warm red cells show hours where blocked app attempts outnumbered finished sessions. Darker cells mean higher activity, and the outlined cell is your busiest hour (patterns are called out once a cell reaches {{minSessions}} sessions)."
+    },
+    "distractionDebt": {
+      "title": "Earned free time",
+      "subtitle": "Distraction Debt Ledger",
+      "summary": "Estimates the refocusing time you saved whenever Fenced stopped an impulse app open.",
+      "howItWorks": "Each blocked attempt estimates ~{{minutes}} minutes of lost concentration avoided. It builds a guilt-free leisure balance you can spend intentionally in 15-minute chunks. It is an estimate, not extra focus time."
+    },
+    "deadlineGravity": {
+      "title": "Plan backwards from deadline",
+      "subtitle": "Deadline Gravity",
+      "summary": "Automatically schedules focus blocks into open calendar gaps before a task is due.",
+      "howItWorks": "Takes your task's time estimate and places {{minBlock}}–{{maxBlock}} minute focus blocks into free gaps in your calendar working backwards from the due date, so work gets done ahead of time instead of in a last-minute rush."
+    },
+    "weeklyCoach": {
+      "title": "Weekly coach",
+      "subtitle": "Optional AI brief",
+      "summary": "Turns your weekly numbers into a short plain-language recap and one suggested next step.",
+      "howItWorks": "Generated on demand from your weekly metrics and cached for 7 days. The charts and counts above are always computed locally and remain the source of truth."
+    }
   }
 }

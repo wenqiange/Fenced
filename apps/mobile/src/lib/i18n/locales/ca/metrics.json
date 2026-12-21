@@ -31,5 +31,69 @@
     "dayFocused": "{{minutes}} minuts de concentració",
     "dayNone": "sense sessions",
     "repaired": "passi d'emergència usat"
+  },
+  "tips": {
+    "buttonA11y": "Què és {{topic}}?",
+    "howItWorksLabel": "Com es calcula",
+    "streak": {
+      "title": "Ratxa de concentració",
+      "subtitle": "Línia de tanca",
+      "summary": "Compta els dies seguits en què has completat almenys una sessió de concentració.",
+      "howItWorks": "Cada barra representa un dia: com més alta, més minuts concentrat. Si avui encara no has començat, compta fins ahir perquè no sembli trencada a mig dia. Els dies en què vas fer servir un passi d'emergència mostren un reforç diagonal en comptes d'un buit."
+    },
+    "focusLoad": {
+      "title": "Càrrega de concentració",
+      "subtitle": "Puntuació de càrrega (5–100)",
+      "summary": "Estima quant esforç demana la feina i suggereix una durada de sessió i una espera en sortir adequades.",
+      "howItWorks": "Es calcula segons prioritat, temps estimat, passos, dependències i etiquetes d'estudi profund. Menys de 35 suggereix Suau (25m, sortida lliure); 35–74 Estàndard (45m, 5m d'espera); 75+ Intens (60m, 10m d'espera). A partir de 80 surt un avís de descans."
+    },
+    "durability": {
+      "title": "Constància i progrés",
+      "subtitle": "El pati · Solidesa",
+      "summary": "Mesura amb quina regularitat acabes les sessions, sense càstigs si surts abans.",
+      "howItWorks": "És la mitjana mòbil de les teves últimes {{window}} sessions: les completades sumen el 100% i sortir abans conserva el {{earlyCredit}}% de crèdit (sense arbres morts ni càstigs). Cada {{picketMinutes}} minuts completats afegeixen una estaca, i puges de nivell en completar 10, 25 i 50 sessions."
+    },
+    "completionRate": {
+      "title": "Sessions acabades (30 dies)",
+      "subtitle": "Taxa de finalització",
+      "summary": "El percentatge de sessions que vas completar senceres durant els últims {{days}} dies.",
+      "howItWorks": "Compara les sessions acabades amb el total de sessions iniciades els últims {{days}} dies. Sortir abans no penalitza: si el percentatge és baix, prova blocs més curts o l'Arrencada de 3m."
+    },
+    "breachRadar": {
+      "title": "Distraccions per hora",
+      "subtitle": "Radar de distraccions",
+      "summary": "Mostra a quines hores del dia et concentres millor i quan intentes obrir apps bloquejades més sovint.",
+      "howItWorks": "Les barres superiors són sessions completades; les inferiors, intents d'obrir apps bloquejades segons l'hora d'inici. Quan una hora arriba almenys a {{minHits}} intents bloquejats, Fenced destaca la teva franja més vulnerable i t'ofereix programar un bloqueig automàtic."
+    },
+    "energyCurve": {
+      "title": "Les teves millors hores de concentració",
+      "subtitle": "Corba d'energia",
+      "summary": "Detecta la franja del dia en què completes sessions de concentració amb més facilitat.",
+      "howItWorks": "Calen almenys {{minSessions}} sessions completades i una hora amb 2 o més sessions acabades i com a mínim un 50% d'èxit. Un pic abans de les 10:00 marca Alosa matinera; a partir de les 18:00, Mussol nocturn; entremig, Equilibrat."
+    },
+    "reachMap": {
+      "title": "Mapa setmanal de concentració i impulsos",
+      "subtitle": "Mapa 7×24",
+      "summary": "Un mapa de 7 dies per 24 hores que mostra quan estudies i quan estiren més les distraccions.",
+      "howItWorks": "Les caselles verdes mostren temps de concentració; les vermelloses, hores amb més intents bloquejats que sessions acabades. Com més intensa, més activitat, i la casella amb vora és la teva hora més activa (es marca un patró a partir de {{minSessions}} sessions en aquella casella)."
+    },
+    "distractionDebt": {
+      "title": "Temps lliure guanyat",
+      "subtitle": "Saldo de distraccions evitades",
+      "summary": "Estima el temps de reconcentració que t'estalvies cada cop que Fenced frena una distracció impulsiva.",
+      "howItWorks": "Cada intent bloquejat estima uns {{minutes}} minuts estalviats de tornar-te a concentrar. Acumula un saldo de temps lliure sense culpa que pots gastar de manera conscient en blocs de 15 minuts. És una estimació, no temps extra d'estudi."
+    },
+    "deadlineGravity": {
+      "title": "Planificar enrere des de la data límit",
+      "subtitle": "Planificació inversa",
+      "summary": "Col·loca automàticament blocs de concentració als forats lliures del calendari abans del lliurament.",
+      "howItWorks": "Agafa el temps estimat de la tasca i reparteix blocs de {{minBlock}} a {{maxBlock}} minuts als forats lliures del teu calendari comptant enrere des de la data límit, per arribar-hi sense presses d'última hora."
+    },
+    "weeklyCoach": {
+      "title": "Resum setmanal amb IA",
+      "subtitle": "Orientació opcional",
+      "summary": "Resumeix les teves dades de la setmana en poques línies i suggereix un pas següent pràctic.",
+      "howItWorks": "Es genera només quan tu ho demanes a partir de les teves mètriques setmanals i es desa 7 dies. Els gràfics i xifres de dalt es calculen sempre en local i són la referència real."
+    }
   }
 }

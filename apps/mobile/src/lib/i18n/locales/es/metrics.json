@@ -31,5 +31,69 @@
     "dayFocused": "{{minutes}} minutos de concentración",
     "dayNone": "sin sesiones",
     "repaired": "pase de emergencia usado"
+  },
+  "tips": {
+    "buttonA11y": "¿Qué es {{topic}}?",
+    "howItWorksLabel": "Cómo se calcula",
+    "streak": {
+      "title": "Racha de foco",
+      "subtitle": "Línea de valla",
+      "summary": "Cuenta los días seguidos en los que has completado al menos una sesión de foco.",
+      "howItWorks": "Cada barra representa un día: cuanto más alta, más minutos concentrado. Si hoy aún no has empezado, cuenta hasta ayer para que no parezca rota a mitad del día. Los días en que usaste un pase de emergencia muestran un refuerzo diagonal en lugar de un hueco."
+    },
+    "focusLoad": {
+      "title": "Carga de foco",
+      "subtitle": "Puntuación de carga (5–100)",
+      "summary": "Estima cuánto esfuerzo exige tu trabajo y sugiere una duración de sesión y espera al salir acordes.",
+      "howItWorks": "Se calcula según prioridad, tiempo estimado, pasos, dependencias y etiquetas de estudio profundo. Menos de 35 sugiere Suave (25m, salida libre); 35–74 Estándar (45m, 5m de espera); 75+ Intenso (60m, 10m de espera). A partir de 80 aparece un aviso de descanso."
+    },
+    "durability": {
+      "title": "Constancia y progreso",
+      "subtitle": "El patio · Solidez",
+      "summary": "Mide con qué regularidad terminas tus sesiones, sin castigos si sales antes.",
+      "howItWorks": "Es la media móvil de tus últimas {{window}} sesiones: las completadas suman 100% y salir antes conserva el {{earlyCredit}}% de crédito (sin árboles muertos ni castigos). Cada {{picketMinutes}} minutos completados añaden una estaca, y subes de nivel al completar 10, 25 y 50 sesiones."
+    },
+    "completionRate": {
+      "title": "Sesiones terminadas (30 días)",
+      "subtitle": "Tasa de finalización",
+      "summary": "El porcentaje de sesiones que completaste enteras durante los últimos {{days}} días.",
+      "howItWorks": "Compara tus sesiones terminadas con el total de sesiones iniciadas en los últimos {{days}} días. Salir antes no penaliza: si el porcentaje es bajo, prueba bloques más cortos o el Arranque de 3m."
+    },
+    "breachRadar": {
+      "title": "Distracciones por hora",
+      "subtitle": "Radar de distracciones",
+      "summary": "Muestra a qué horas del día te concentras mejor y cuándo intentas abrir apps bloqueadas con más frecuencia.",
+      "howItWorks": "Las barras superiores son sesiones completadas; las inferiores, intentos de abrir apps bloqueadas según la hora de inicio. Cuando una hora alcanza al menos {{minHits}} intentos bloqueados, Fenced señala tu franja más vulnerable y te ofrece programar un bloqueo automático."
+    },
+    "energyCurve": {
+      "title": "Tus mejores horas de foco",
+      "subtitle": "Curva de energía",
+      "summary": "Detecta la franja del día en la que completas sesiones de foco con más facilidad.",
+      "howItWorks": "Necesita al menos {{minSessions}} sesiones completadas y una hora con 2 o más sesiones terminadas y al menos un 50% de éxito. Un pico antes de las 10:00 marca Alondra matutina; a partir de las 18:00, Búho nocturno; entre medias, Equilibrado."
+    },
+    "reachMap": {
+      "title": "Mapa semanal de foco e impulsos",
+      "subtitle": "Mapa 7×24",
+      "summary": "Un mapa de 7 días por 24 horas que muestra cuándo estudias y cuándo tiran más las distracciones.",
+      "howItWorks": "Las casillas verdes muestran tiempo de foco; las rojizas, horas con más intentos bloqueados que sesiones terminadas. Cuanto más intensa, más actividad, y la casilla con borde es tu hora más activa (se señala un patrón a partir de {{minSessions}} sesiones en esa casilla)."
+    },
+    "distractionDebt": {
+      "title": "Tiempo libre ganado",
+      "subtitle": "Saldo de distracciones evitadas",
+      "summary": "Estima el tiempo de reconcentración que te ahorras cada vez que Fenced frena una distracción por impulso.",
+      "howItWorks": "Cada intento bloqueado estima unos {{minutes}} minutos ahorrados de volver a concentrarte. Acumula un saldo de tiempo libre sin culpa que puedes gastar de forma consciente en tramos de 15 minutos. Es una estimación, no tiempo extra de estudio."
+    },
+    "deadlineGravity": {
+      "title": "Planificar hacia atrás desde la fecha límite",
+      "subtitle": "Planificación inversa",
+      "summary": "Coloca automáticamente bloques de foco en huecos libres del calendario antes de la fecha de entrega.",
+      "howItWorks": "Toma el tiempo estimado de la tarea y reparte bloques de {{minBlock}} a {{maxBlock}} minutos en los huecos libres de tu calendario contando hacia atrás desde la fecha límite, para llegar sin agobios de última hora."
+    },
+    "weeklyCoach": {
+      "title": "Resumen semanal con IA",
+      "subtitle": "Orientación opcional",
+      "summary": "Resume tus datos de la semana en pocas líneas y sugiere un siguiente paso práctico.",
+      "howItWorks": "Se genera solo cuando tú lo pides a partir de tus métricas semanales y se guarda 7 días. Los gráficos y cifras de arriba se calculan siempre en local y son la referencia real."
+    }
   }
 }
