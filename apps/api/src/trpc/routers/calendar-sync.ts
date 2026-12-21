@@ -13,6 +13,7 @@ import {
   decryptToken,
 } from "../../integrations/token-crypto";
 import {
+  stopPushChannel,
   syncConnection,
   syncUserCalendars,
 } from "../../integrations/calendar-sync";
@@ -125,6 +126,8 @@ export const calendarSyncRouter = router({
         ctx.userId,
         input.connectionId
       );
+
+      await stopPushChannel(connection);
       const config = googleOAuthConfig();
       if (!config || !connection.refreshTokenEnc) {
         throw new TRPCError({
@@ -153,7 +156,8 @@ export const calendarSyncRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      await ownedConnection(ctx.db, ctx.userId, input.connectionId);
+      const connection = await ownedConnection(ctx.db, ctx.userId, input.connectionId);
+      await stopPushChannel(connection);
 
       // When switching provider calendars, purge previously pulled events for this connection
       // so events from the old calendar are not orphaned or mixed with the new one.
@@ -191,7 +195,10 @@ export const calendarSyncRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      await ownedConnection(ctx.db, ctx.userId, input.connectionId);
+      const connection = await ownedConnection(ctx.db, ctx.userId, input.connectionId);
+      if (input.syncEnabled === false || input.syncDirection === "push") {
+        await stopPushChannel(connection);
+      }
 
       const [updated] = await ctx.db
         .update(calendarConnections)
@@ -248,6 +255,8 @@ export const calendarSyncRouter = router({
         ctx.userId,
         input.connectionId
       );
+
+      await stopPushChannel(connection);
 
       let revoked = false;
       if (connection.refreshTokenEnc) {

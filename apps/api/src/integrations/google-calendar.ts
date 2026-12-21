@@ -385,3 +385,77 @@ export async function deleteEvent(
     throw err;
   }
 }
+
+export interface GoogleWatchChannel {
+  id: string;
+  resourceId: string;
+  expiration: Date;
+}
+
+/**
+ * Registers a Google Calendar push notification channel (`events.watch`).
+ * Google requires an HTTPS `address` on a verified domain and caps channel
+ * lifetimes (defaulting to ~7 days when `ttlSeconds` is 604800).
+ */
+export async function watchEvents(
+  accessToken: string,
+  calendarId: string,
+  options: {
+    channelId: string;
+    address: string;
+    token: string;
+    ttlSeconds?: number;
+  }
+): Promise<GoogleWatchChannel> {
+  const ttl = String(options.ttlSeconds ?? 7 * 24 * 60 * 60);
+  const payload = await callApi<{
+    id: string;
+    resourceId: string;
+    expiration?: string;
+  }>(
+    accessToken,
+    `/calendars/${encodeURIComponent(calendarId)}/events/watch`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        id: options.channelId,
+        type: "web_hook",
+        address: options.address,
+        token: options.token,
+        params: { ttl },
+      }),
+    }
+  );
+
+  const expMs = payload.expiration ? Number(payload.expiration) : Date.now() + Number(ttl) * 1000;
+  return {
+    id: payload.id,
+    resourceId: payload.resourceId,
+    expiration: new Date(Number.isFinite(expMs) ? expMs : Date.now() + 7 * 24 * 60 * 60 * 1000),
+  };
+}
+
+/**
+ * Stops an active Google Calendar watch channel. 404/410 are treated as
+ * already stopped so cleanup paths stay idempotent.
+ */
+export async function stopWatchChannel(
+  accessToken: string,
+  channelId: string,
+  resourceId: string
+): Promise<void> {
+  try {
+    await callApi<void>(accessToken, "/channels/stop", {
+      method: "POST",
+      body: JSON.stringify({ id: channelId, resourceId }),
+    });
+  } catch (err) {
+    if (
+      err instanceof GoogleApiError &&
+      (err.status === 404 || err.status === 410)
+    ) {
+      return;
+    }
+    throw err;
+  }
+}

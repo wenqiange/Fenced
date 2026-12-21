@@ -279,11 +279,22 @@ export const calendarConnections = pgTable(
     lastSyncError: text("last_sync_error"),
     leaseUntil: timestamp("lease_until", { withTimezone: true }),
     leasedBy: text("leased_by"),
+    /** Active Google Calendar push-notification watch channel (events.watch). */
+    pushChannelId: text("push_channel_id"),
+    pushResourceId: text("push_resource_id"),
+    /** SHA-256 hash of the channel verification token sent in X-Goog-Channel-Token. */
+    pushChannelTokenHash: text("push_channel_token_hash"),
+    pushChannelExpiresAt: timestamp("push_channel_expires_at", {
+      withTimezone: true,
+    }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("idx_calendar_connections_user").on(table.userId),
+    uniqueIndex("uq_calendar_connections_push_channel")
+      .on(table.pushChannelId)
+      .where(sql`${table.pushChannelId} is not null`),
     // Reconnecting the same provider calendar updates the link in place rather
     // than accumulating duplicates that would each sync the same events.
     uniqueIndex("uq_calendar_connection").on(

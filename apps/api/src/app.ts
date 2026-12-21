@@ -19,7 +19,12 @@ import {
 import { verifyOAuthState } from "./integrations/oauth-state";
 import { encryptToken } from "./integrations/token-crypto";
 import { buildUserCalendar } from "./integrations/calendar-feed";
-import { syncAllCalendars } from "./integrations/calendar-sync";
+import {
+  stopPushChannel,
+  syncAllCalendars,
+  syncConnection,
+  verifyPushToken,
+} from "./integrations/calendar-sync";
 
 import { rateLimit } from "./rate-limit";
 import { processStreakRollover } from "./jobs/streak-rollover";
@@ -271,6 +276,66 @@ app.post("/webhooks/vpc", async (c) => {
     userId,
     needsGuardianConsent: !isGranted,
   });
+});
+
+/**
+ * Receives Google Calendar push notifications (`events.watch`).
+ *
+ * Google authenticates the delivery by echoing the per-channel secret token in
+ * `X-Goog-Channel-Token`, which we verify in constant time against the SHA-256
+ * hash stored on `calendar_connections`. The sync itself holds a DB lease lock,
+ * so bursty webhook deliveries coalesce safely.
+ */
+app.post("/webhooks/google-calendar", async (c) => {
+  const channelId = c.req.header("x-goog-channel-id")?.trim();
+  const channelToken = c.req.header("x-goog-channel-token")?.trim();
+  const resourceId = c.req.header("x-goog-resource-id")?.trim();
+  const resourceState = c.req.header("x-goog-resource-state")?.trim();
+
+  if (!channelId || !channelToken) {
+    return c.json({ error: "Missing Google channel headers" }, 401);
+  }
+
+  const [row] = await db
+    .select({ connection: calendarConnections, ageBand: users.ageBand })
+    .from(calendarConnections)
+    .innerJoin(users, eq(calendarConnections.userId, users.id))
+    .where(eq(calendarConnections.pushChannelId, channelId))
+    .limit(1);
+
+  if (
+    !row ||
+    !verifyPushToken(channelToken, row.connection.pushChannelTokenHash) ||
+    (row.connection.pushResourceId &&
+      resourceId &&
+      row.connection.pushResourceId !== resourceId)
+  ) {
+    return c.json({ error: "Unauthorized push channel" }, 401);
+  }
+
+  if (
+    !row.connection.syncEnabled ||
+    !canAccess("external-calendar-sync", row.ageBand)
+  ) {
+    await stopPushChannel(row.connection);
+    return c.json({ ok: true, ignored: true });
+  }
+
+  // Google sends an initial `sync` message immediately upon channel creation.
+  if (resourceState === "sync") {
+    return c.json({ ok: true, state: "sync" });
+  }
+
+  if (resourceState === "exists" || resourceState === "update") {
+    const result = await syncConnection(row.connection);
+    return c.json({
+      ok: !result.error,
+      pulled: result.pulled,
+      pushed: result.pushed,
+    });
+  }
+
+  return c.json({ ok: true, ignored: true });
 });
 
 /**

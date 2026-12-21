@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { canAccess } from "@fenced/policy";
 import { db } from "../db";
@@ -625,7 +626,13 @@ export async function syncAllCalendars(): Promise<{
     const result = await syncConnection(connection);
     pulled += result.pulled;
     pushed += result.pushed;
-    if (result.error) failed += 1;
+    if (result.error) {
+      failed += 1;
+    } else {
+      // Best-effort registration/renewal of Google push webhook channel;
+      // the 15-min polling cron remains the safety net if push is unavailable.
+      await ensurePushChannel(connection);
+    }
   }
 
   return {
@@ -635,6 +642,145 @@ export async function syncAllCalendars(): Promise<{
     pushed,
     failed,
   };
+}
+
+/* ----------------------------------------------------------- push channels */
+
+/** Renew channels when fewer than 24 hours remain before Google expires them. */
+const PUSH_RENEW_LEAD_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Returns the public HTTPS webhook URL for Google Calendar push notifications,
+ * or `null` when `API_PUBLIC_URL` is unset or not HTTPS (Google rejects HTTP
+ * and localhost webhook endpoints).
+ */
+export function pushWebhookUrl(): string | null {
+  const raw = process.env.API_PUBLIC_URL?.trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+      return null;
+    }
+    const base = raw.replace(/\/$/, "");
+    return `${base}/webhooks/google-calendar`;
+  } catch {
+    return null;
+  }
+}
+
+export function hashPushToken(token: string): string {
+  return crypto.createHash("sha256").update(token, "utf8").digest("hex");
+}
+
+/** Constant-time verification of `X-Goog-Channel-Token` against stored SHA-256 hash. */
+export function verifyPushToken(
+  providedToken: string | undefined | null,
+  storedHash: string | undefined | null
+): boolean {
+  if (!providedToken || !storedHash) return false;
+  const computedHex = hashPushToken(providedToken);
+  const a = Buffer.from(computedHex, "hex");
+  const b = Buffer.from(storedHash, "hex");
+  if (a.length !== b.length || a.length === 0) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+/**
+ * Registers or renews a Google Calendar `events.watch` push channel for a
+ * connection. Never throws — failures are logged and the polling cron keeps
+ * syncing normally.
+ */
+export async function ensurePushChannel(
+  connection: Connection
+): Promise<boolean> {
+  const address = pushWebhookUrl();
+  if (!address) return false;
+  if (!connection.syncEnabled || connection.syncDirection === "push") {
+    return false;
+  }
+
+  const stillFresh =
+    connection.pushChannelId &&
+    connection.pushChannelTokenHash &&
+    connection.pushChannelExpiresAt &&
+    connection.pushChannelExpiresAt.getTime() > Date.now() + PUSH_RENEW_LEAD_MS;
+  if (stillFresh) return true;
+
+  try {
+    const token = await accessTokenFor(connection);
+    const channelId = crypto.randomUUID();
+    const channelToken = crypto.randomBytes(32).toString("hex");
+    const channelTokenHash = hashPushToken(channelToken);
+
+    const watch = await google.watchEvents(
+      token,
+      connection.externalCalendarId,
+      {
+        channelId,
+        address,
+        token: channelToken,
+      }
+    );
+
+    const prevChannelId = connection.pushChannelId;
+    const prevResourceId = connection.pushResourceId;
+
+    await db
+      .update(calendarConnections)
+      .set({
+        pushChannelId: watch.id,
+        pushResourceId: watch.resourceId,
+        pushChannelTokenHash: channelTokenHash,
+        pushChannelExpiresAt: watch.expiration,
+        updatedAt: new Date(),
+      })
+      .where(eq(calendarConnections.id, connection.id));
+
+    if (prevChannelId && prevResourceId && prevChannelId !== watch.id) {
+      try {
+        await google.stopWatchChannel(token, prevChannelId, prevResourceId);
+      } catch (stopErr) {
+        console.warn("[calendar-sync] Could not stop old push channel:", stopErr);
+      }
+    }
+
+    return true;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(
+      `[calendar-sync] Push channel registration skipped for ${connection.id}: ${message}`
+    );
+    return false;
+  }
+}
+
+/** Best-effort stops an active Google push channel and clears its columns. */
+export async function stopPushChannel(connection: Connection): Promise<void> {
+  if (connection.pushChannelId && connection.pushResourceId) {
+    try {
+      const token = await accessTokenFor(connection);
+      await google.stopWatchChannel(
+        token,
+        connection.pushChannelId,
+        connection.pushResourceId
+      );
+    } catch (err) {
+      console.warn("[calendar-sync] Could not stop push channel:", err);
+    }
+  }
+
+  await db
+    .update(calendarConnections)
+    .set({
+      pushChannelId: null,
+      pushResourceId: null,
+      pushChannelTokenHash: null,
+      pushChannelExpiresAt: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(calendarConnections.id, connection.id));
 }
 
 /**
