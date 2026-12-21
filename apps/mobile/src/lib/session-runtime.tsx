@@ -5,6 +5,9 @@ import { FencedBlocking } from "@fenced/blocking";
 import { getAppState, setActiveSession } from "./local-store";
 import { advance, isShieldPaused } from "./session-engine";
 import { finishSession, resumeShield, setBreakShield } from "./session-actions";
+import { shouldCompleteFirstSession } from "./onboarding-flow";
+import { getOnboardingState, markFirstSessionCompleted } from "./onboarding-state";
+import { isTutorialMiniSession } from "./tutorial-state";
 import { hapticPanelComplete } from "./haptics";
 import { playSfx } from "./sound-engine";
 
@@ -61,6 +64,9 @@ export function SessionRuntime() {
       if (r.done) {
         void hapticPanelComplete();
         finishSession(r.session, "completed", new Date(r.session.endsAt));
+        if (!isTutorialMiniSession(r.session) && shouldCompleteFirstSession(getOnboardingState())) {
+          markFirstSessionCompleted();
+        }
         return;
       }
       if (r.changed) {

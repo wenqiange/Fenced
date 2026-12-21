@@ -12,6 +12,7 @@ import {
   resolveNextDeferredRoute,
   resolvePostSessionRoute,
   shouldAutoShowTutorial,
+  shouldCompleteFirstSession,
   type OnboardingFlowSlice,
 } from "../onboarding-flow";
 
@@ -179,4 +180,62 @@ test("tutorial auto-shows only after deferred setup is complete and unseen", () 
   assert.equal(shouldAutoShowTutorial({ hasSeenTutorial: false, onboarding: { deferredSetupCompleted: false } }), false);
   assert.equal(shouldAutoShowTutorial({ hasSeenTutorial: false, onboarding: { deferredSetupCompleted: true } }), true);
   assert.equal(shouldAutoShowTutorial({ hasSeenTutorial: true, onboarding: { deferredSetupCompleted: true } }), false);
+});
+
+test("restarting mid-first-session resumes in tabs instead of welcome and keeps deferred setup open", () => {
+  // Starting the first session marks `completed: true` while leaving both phases false.
+  const midFirstSession: OnboardingFlowSlice = {
+    ...fresh,
+    completed: true,
+    firstSessionCompleted: false,
+    deferredSetupCompleted: false,
+  };
+
+  // Cold start never drops the user back to the welcome screen.
+  assert.equal(resolveInitialRoute({ isSignedIn: true, onboarding: midFirstSession }), "/(tabs)");
+
+  // A remote profile pull during that restart must not mark deferred setup done (P1 guard).
+  const patch = reconcileRemoteOnboardingPatch(midFirstSession, { completed: true });
+  const afterPull: OnboardingFlowSlice = { ...midFirstSession, ...patch };
+  assert.equal(afterPull.firstSessionCompleted, false);
+  assert.equal(afterPull.deferredSetupCompleted, false);
+});
+
+test("a session without the onboarding route param still completes the first session from stored state", () => {
+  const beforeFinish: OnboardingFlowSlice = {
+    ...fresh,
+    completed: true,
+    firstSessionCompleted: false,
+    deferredSetupCompleted: false,
+  };
+
+  // Resumed from ActiveSessionBanner or started from Today after "Not now" (no onboarding=1 param).
+  assert.equal(shouldCompleteFirstSession(beforeFinish), true);
+
+  const afterFinish: OnboardingFlowSlice = {
+    ...beforeFinish,
+    firstSessionCompleted: true,
+  };
+  assert.equal(shouldCompleteFirstSession(afterFinish), false);
+  assert.equal(needsDeferredSetup(afterFinish), true);
+
+  // That first session hands off into deferred setup even without the route param.
+  assert.equal(
+    resolvePostSessionRoute({
+      isOnboardingSession: false,
+      completedFirstSession: true,
+      onboarding: afterFinish,
+    }),
+    "/(onboarding)/age",
+  );
+
+  // Subsequent normal sessions do not force the user back into deferred setup.
+  assert.equal(
+    resolvePostSessionRoute({
+      isOnboardingSession: false,
+      completedFirstSession: false,
+      onboarding: afterFinish,
+    }),
+    "/(tabs)",
+  );
 });

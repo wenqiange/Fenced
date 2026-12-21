@@ -49,6 +49,10 @@ export default function FirstSessionScreen() {
 
   function start() {
     setFirstSessionMinutes(minutes);
+    // Mark quick-start entered before launching so a mid-session restart never
+    // sends the user back to the welcome screen; deferred setup stays pending
+    // until the post-session flow finishes.
+    completeOnboarding();
     // Shield permissions are deferred until after the first session, so this
     // initial run uses practice mode and starts immediately without OS prompts.
     setPracticeMode(true);
@@ -58,7 +62,7 @@ export default function FirstSessionScreen() {
       durationMinutes: minutes,
       practice: true,
     });
-    router.replace({ pathname: "/session", params: { onboarding: "1" } });
+    router.replace("/session");
   }
 
   function skip() {

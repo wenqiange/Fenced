@@ -165,15 +165,31 @@ export function resolveInitialRoute(args: {
 }
 
 /**
+ * True when completing or ending a focus session should mark the user's first
+ * session done. Driven by persisted onboarding state rather than a route param,
+ * so a session resumed from the banner after a restart or a normal session
+ * started after "Not now" still advances onboarding.
+ */
+export function shouldCompleteFirstSession(
+  onboarding: Pick<OnboardingFlowSlice, "firstSessionCompleted">,
+): boolean {
+  return !onboarding.firstSessionCompleted;
+}
+
+/**
  * Where `SessionSummary` routes when the user taps Done / Continue.
- * Right after the onboarding first session, route into the deferred setup
- * (age band, privacy notice, permissions, calendar) if it has not been done yet.
+ * Right after the user's first session (whether launched from onboarding,
+ * resumed after a restart, or started from Today after "Not now"), route into
+ * the deferred setup (age band, privacy notice, permissions, calendar) if it
+ * has not been done yet.
  */
 export function resolvePostSessionRoute(args: {
-  isOnboardingSession: boolean;
+  isOnboardingSession?: boolean;
+  completedFirstSession?: boolean;
   onboarding: Pick<OnboardingFlowSlice, "deferredSetupCompleted">;
 }): "/(onboarding)/age" | "/(tabs)" {
-  if (args.isOnboardingSession && !args.onboarding.deferredSetupCompleted) {
+  const handOff = Boolean(args.isOnboardingSession || args.completedFirstSession);
+  if (handOff && !args.onboarding.deferredSetupCompleted) {
     return "/(onboarding)/age";
   }
   return "/(tabs)";

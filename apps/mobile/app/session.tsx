@@ -25,7 +25,7 @@ import {
   setUnacknowledgedCompletedSession,
   type SessionHistoryEntry,
 } from "../src/lib/local-store";
-import { resolvePostSessionRoute } from "../src/lib/onboarding-flow";
+import { resolvePostSessionRoute, shouldCompleteFirstSession } from "../src/lib/onboarding-flow";
 import { getOnboardingState, markFirstSessionCompleted } from "../src/lib/onboarding-state";
 import {
   beginSession,
@@ -77,6 +77,8 @@ function SessionBody() {
   const linkedTask = useAppSelector((st) => st.tasks.find((x) => x.id === st.activeSession?.taskId) ?? null);
 
   const [summary, setSummary] = useState<SessionHistoryEntry | null>(null);
+  const [completedFirstSession, setCompletedFirstSession] = useState(false);
+  const startedBeforeFirstSession = useRef(shouldCompleteFirstSession(getOnboardingState()));
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [shield, setShield] = useState<{ appName: string | null } | null>(null);
   const [muted, setMuted] = useState(focusSound === "silence");
@@ -113,7 +115,7 @@ function SessionBody() {
     if (unacknowledged && !summary) {
       setSummary(unacknowledged);
       setUnacknowledgedCompletedSession(null);
-      if (params.onboarding === "1") finishOnboarding();
+      completeFirstSessionIfNeeded();
       return;
     }
 
@@ -129,7 +131,7 @@ function SessionBody() {
     if (unack && !summary) {
       setSummary(unack);
       setUnacknowledgedCompletedSession(null);
-      if (params.onboarding === "1") finishOnboarding();
+      completeFirstSessionIfNeeded();
     }
   }, [session, summary]);
 
@@ -166,8 +168,12 @@ function SessionBody() {
     return () => sub.remove();
   });
 
-  function finishOnboarding() {
-    markFirstSessionCompleted();
+  function completeFirstSessionIfNeeded() {
+    const pending = shouldCompleteFirstSession(getOnboardingState());
+    if (!pending && !startedBeforeFirstSession.current) return;
+    startedBeforeFirstSession.current = false;
+    setCompletedFirstSession(true);
+    if (pending) markFirstSessionCompleted();
     if (auth.isSignedIn) void pushOnboardingProfile(api, auth.user?.displayName, auth.user?.email);
   }
 
@@ -186,7 +192,7 @@ function SessionBody() {
     setSummary(finishSession(cur, "abandoned"));
     setUnacknowledgedCompletedSession(null);
     // A first session cut short still finishes onboarding — never trap the user.
-    if (params.onboarding === "1") finishOnboarding();
+    completeFirstSessionIfNeeded();
   }
 
   function toggleMute() {
@@ -220,6 +226,7 @@ function SessionBody() {
   if (summary) {
     const postRoute = resolvePostSessionRoute({
       isOnboardingSession: params.onboarding === "1",
+      completedFirstSession,
       onboarding: getOnboardingState(),
     });
     return (
