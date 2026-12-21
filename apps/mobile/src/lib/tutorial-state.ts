@@ -68,3 +68,12 @@ export function prevTutorialStep(step: number): number {
 export function shouldResetTutorialOnOpen(wasVisible: boolean, isVisible: boolean): boolean {
   return !wasVisible && isVisible;
 }
+
+/**
+ * Determines how the `/tutorial` screen closes: go back to You / Help when
+ * pushed onto a stack, or fall back to Today when opened as a deep link.
+ */
+export function resolveTutorialCloseAction(canGoBack: boolean): "back" | "tabs" {
+  return canGoBack ? "back" : "tabs";
+}
+

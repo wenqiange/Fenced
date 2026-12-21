@@ -3,5 +3,12 @@
     "title": "Idioma",
     "auto": "Automático",
     "autoDetail": "Según tu dispositivo: {{language}}"
+  },
+  "tutorial": {
+    "title": "Guía y tutorial",
+    "detail": "Vuelve a ver el recorrido interactivo en 4 pasos",
+    "tourTitle": "Recorrido interactivo",
+    "tourSubtitle": "Repite los 4 pasos: minisesión de 1 minuto, tareas, límites flexibles y Modo Clase.",
+    "tourA11y": "Abrir el recorrido interactivo"
   }
 }

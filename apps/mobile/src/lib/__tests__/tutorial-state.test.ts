@@ -5,12 +5,14 @@ import {
   TUTORIAL_MINI_SESSION_LABEL,
   TUTORIAL_MINI_SESSION_MINUTES,
   TUTORIAL_MINI_SESSION_PRESET_ID,
+  TUTORIAL_ROUTE,
   TUTORIAL_TOTAL_STEPS,
   buildTutorialMiniSessionPlan,
   canLaunchTutorialMiniSession,
   isTutorialMiniSession,
   nextTutorialStep,
   prevTutorialStep,
+  resolveTutorialCloseAction,
   resolveTutorialSessionMode,
   shouldResetTutorialOnOpen,
 } from "../tutorial-state";
@@ -59,4 +61,10 @@ test("tutorial step navigation clamps within 0..3 and resets on relaunch", () =>
   assert.equal(shouldResetTutorialOnOpen(false, true), true);
   assert.equal(shouldResetTutorialOnOpen(true, true), false);
   assert.equal(shouldResetTutorialOnOpen(true, false), false);
+});
+
+test("relaunch route and close action return to caller or fall back to tabs", () => {
+  assert.equal(TUTORIAL_ROUTE, "/tutorial");
+  assert.equal(resolveTutorialCloseAction(true), "back");
+  assert.equal(resolveTutorialCloseAction(false), "tabs");
 });

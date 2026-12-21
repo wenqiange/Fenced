@@ -8,6 +8,7 @@ import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
 import { LANGUAGE_NAMES, useTranslation } from "../../src/lib/i18n";
 import { formatFocusHours } from "../../src/lib/local-store";
+import { TUTORIAL_ROUTE } from "../../src/lib/tutorial-state";
 import {
   useThemeColors,
   useThemedStyles,
@@ -114,9 +115,9 @@ export default function YouScreen() {
   const settingsItems: MenuItem[] = [
     {
       icon: "compass-outline",
-      label: "App guide & tutorial",
-      detail: "Interactive walkthrough of Fenced",
-      route: "/tutorial",
+      label: tr("tutorial.title"),
+      detail: tr("tutorial.detail"),
+      route: TUTORIAL_ROUTE,
     },
     { icon: "notifications-outline", label: "Notifications", route: "/profile/notifications" },
     {

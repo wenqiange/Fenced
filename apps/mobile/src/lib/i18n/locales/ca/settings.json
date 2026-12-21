@@ -3,5 +3,12 @@
     "title": "Idioma",
     "auto": "Automàtic",
     "autoDetail": "Segons el teu dispositiu: {{language}}"
+  },
+  "tutorial": {
+    "title": "Guia i tutorial",
+    "detail": "Torna a fer el recorregut interactiu en 4 passos",
+    "tourTitle": "Recorregut interactiu",
+    "tourSubtitle": "Repeteix els 4 passos: minisessió d'1 minut, tasques, límits flexibles i Mode Classe.",
+    "tourA11y": "Obrir el recorregut interactiu"
   }
 }

@@ -3,9 +3,12 @@ import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert } from 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useTranslation } from "../../src/lib/i18n";
+import { TUTORIAL_ROUTE } from "../../src/lib/tutorial-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function HelpScreen() {
+  const { t: tr } = useTranslation("settings");
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const [feedback, setFeedback] = useState("");
@@ -43,17 +46,17 @@ export default function HelpScreen() {
 
         <Pressable
           style={styles.tourCard}
-          onPress={() => router.push("/tutorial")}
+          onPress={() => router.push(TUTORIAL_ROUTE)}
           accessibilityRole="button"
-          accessibilityLabel="Launch Interactive App Tour"
+          accessibilityLabel={tr("tutorial.tourA11y")}
         >
           <View style={styles.tourIconCircle}>
             <Ionicons name="sparkles" size={24} color={t.accent} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.tourTitle}>Interactive App Tour</Text>
+            <Text style={styles.tourTitle}>{tr("tutorial.tourTitle")}</Text>
             <Text style={styles.tourSubtitle}>
-              Replay the 4-step walkthrough: shield mechanics, agenda integration, emergency passes, and Class Mode.
+              {tr("tutorial.tourSubtitle")}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={t.accent} />

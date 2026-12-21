@@ -3,5 +3,12 @@
     "title": "Language",
     "auto": "Auto",
     "autoDetail": "Follows your device: {{language}}"
+  },
+  "tutorial": {
+    "title": "App guide & tutorial",
+    "detail": "Replay the 4-step interactive walkthrough",
+    "tourTitle": "Interactive App Tour",
+    "tourSubtitle": "Replay the 4-step walkthrough: 1-minute mini-session, tasks, guardrails, and Class Mode.",
+    "tourA11y": "Launch interactive app tour"
   }
 }
