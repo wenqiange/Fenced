@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fenced</title>
+    <style>
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #faf7f2;
+        color: #171a18;
+      }
+      h1 { font-size: 18px; margin: 0 0 4px; color: #1f3d30; }
+      p { font-size: 12px; color: #5c635f; margin: 0 0 12px; }
+      .row { display: flex; gap: 6px; margin-bottom: 10px; }
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .primary { background: #1f3d30; color: #faf7f2; flex: 1; }
+      .secondary { background: #e8efe9; color: #1f3d30; }
+      .danger { background: #9b3d20; color: #fff; flex: 1; }
+      input {
+        flex: 1;
+        padding: 7px 10px;
+        border-radius: 8px;
+        border: 1px solid #d5ddd8;
+        font-size: 13px;
+      }
+      ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 150px; overflow: auto; }
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 0;
+        border-bottom: 1px solid #ece8e0;
+        font-size: 13px;
+      }
+      .status { font-weight: 700; color: #1f3d30; margin-bottom: 10px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Fenced</h1>
+    <p>Calm website blocking for your focus sessions.</p>
+    <div id="status" class="status">Ready</div>
+    <div id="controls" class="row">
+      <button class="secondary" data-min="25">25m</button>
+      <button class="secondary" data-min="45">45m</button>
+      <button class="primary" id="startBtn">Focus 25m</button>
+    </div>
+    <div class="row">
+      <input id="domainInput" placeholder="Add site (e.g. reddit.com)" />
+      <button class="secondary" id="addBtn">Add</button>
+    </div>
+    <ul id="domainList"></ul>
+    <script src="popup.js"></script>
+  </body>
+</html>
