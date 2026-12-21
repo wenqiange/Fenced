@@ -60,6 +60,8 @@ export interface NativeFencedBlocking {
   clearShield(): Promise<void>;
   /** Emergency pass: lift the shield, re-apply automatically after N s. */
   pauseShield?(seconds: number): Promise<void>;
+  /** Syncs the user's custom shield quote to iOS App Group / Android SharedPreferences. */
+  setCustomShieldMessage?(message: string): Promise<void>;
   addListener?(event: "onShieldHit", cb: (e: ShieldHitEvent) => void): { remove(): void };
 }
 
@@ -254,6 +256,10 @@ class FencedBlockingModule {
     this.nativeSub?.remove();
     this.nativeSub = null;
     await this.native()?.clearShield();
+  }
+
+  async setCustomShieldMessage(message: string): Promise<void> {
+    await this.native()?.setCustomShieldMessage?.(message.slice(0, 140));
   }
 
   /** Emergency pass: lowers the shield for `seconds`, then re-arms itself. */

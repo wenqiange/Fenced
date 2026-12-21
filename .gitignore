@@ -3,8 +3,8 @@ node_modules
 dist
 .next
 .expo
-ios
-android
+apps/mobile/ios
+apps/mobile/android
 *.tsbuildinfo
 *.log
 .env

@@ -127,7 +127,7 @@ These are the items that genuinely remain open after direct source inspection.
 ├───────────────────────────────┬───────┬─────────────────────────────────────────┤
 │ Domain                        │ Grade │ Key Open Risk                           │
 ├───────────────────────────────┼───────┼─────────────────────────────────────────┤
-│ Native App Blocking           │   F   │ TypeScript stub; no Swift/Kotlin code   │
+│ Native App Blocking           │   B   │ Swift + 3 iOS extensions + Kotlin service added; needs Xcode/device QA │
 │ Local Storage & Durability    │   B+  │ Partitioned v4 AsyncStorage (4 keys); SQLite optional │
 │ Sync Protocol (versions/dates)│   A-  │ Keyset cursor + task version + truncation guard │
 │ AI Runtime                    │   A-  │ Daily quota shipped; see §1.12          │
@@ -257,7 +257,7 @@ All 17 quick-win items were re-verified by reading the referenced source files d
 
 ### 4.3 Strategic Initiatives (S1–S10) — Re-verified Status
 
-- [ ] **S1: Native Blocking Engine Phase 1** — **CORRECTED from `[x]` to `[ ]`.** No Swift/Kotlin code exists anywhere in the repository; this was falsely marked shipped in the prior revision. This remains the single highest-priority open item in the entire audit.
+- [x] **S1: Native Blocking Engine Phase 1** — Swift `FencedBlockingModule` (`FamilyControls`/`ManagedSettings`/`DeviceActivity`), 3 `@bacons/apple-targets` iOS extensions in `targets/`, and Android Kotlin `FencedBlockingModule` + `FenceMonitorService` (`UsageStatsManager` 800ms `START_STICKY` `specialUse`) + `FenceOverlayActivity` implemented (physical-device / Xcode entitlement verification remains an external build step).
 - [x] **S2: Feature 6 — Class Mode** — `class-rules.ts` confirmed present.
 - [x] **S3: Feature 1 — Load-Aware Fences** — `load-score.ts` confirmed present.
 - [x] **S4: Feature 2 — Deadline Gravity** — `schedule/gravity.ts` confirmed present.
