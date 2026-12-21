@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import Animated, { FadeInRight, useReducedMotion } from "react-native-reanimated";
 import Svg, { Line, Polygon, Rect } from "react-native-svg";
@@ -40,9 +40,15 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
   const scroll = useRef<ScrollView>(null);
   const reduce = useReducedMotion();
   const totalMinutes = line.reduce((s, d) => s + d.minutes, 0);
+  const [containerW, setContainerW] = useState(0);
+
+  // Fit every day inside the card whenever possible; only very narrow screens
+  // fall back to horizontal scrolling. Fixed 30px panels used to overflow the
+  // card by a third and clip the last day's label.
+  const dayW = containerW > 0 ? Math.max(10, Math.min(DAY_W, (containerW - 4) / days)) : DAY_W;
 
   return (
-    <View>
+    <View onLayout={(e) => setContainerW(e.nativeEvent.layout.width)}>
       {showSummary && (
         <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
           <Txt variant="headline">
@@ -67,7 +73,7 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
               key={d.key}
               entering={!reduce && i === line.length - 1 ? FadeInRight.duration(motion.streakExtend) : undefined}
             >
-              <DayPanel day={d} m={m} isToday={i === line.length - 1} mutedInk={t.textMuted} accent={t.accent} />
+              <DayPanel day={d} width={dayW} m={m} isToday={i === line.length - 1} mutedInk={t.textMuted} accent={t.accent} />
             </Animated.View>
           ))}
         </View>
@@ -78,12 +84,14 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
 
 const DayPanel = memo(function DayPanel({
   day,
+  width,
   m,
   isToday,
   mutedInk,
   accent,
 }: {
   day: FenceLineDay;
+  width: number;
   m: FenceMaterial;
   isToday: boolean;
   mutedInk: string;
@@ -91,8 +99,8 @@ const DayPanel = memo(function DayPanel({
 }) {
   const r = richness(day.minutes);
   const pickets = 3;
-  const pw = 6;
-  const gap = (DAY_W - 4 - pickets * pw) / (pickets + 1);
+  const pw = Math.min(6, width * 0.2);
+  const gap = (width - 4 - pickets * pw) / (pickets + 1);
   const label = day.date.toLocaleDateString(undefined, { weekday: "narrow" });
 
   return (
@@ -101,12 +109,12 @@ const DayPanel = memo(function DayPanel({
       accessibilityLabel={`${day.date.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}: ${
         day.minutes > 0 ? `${day.minutes} minutes focused` : "no sessions"
       }${day.repaired ? ", emergency pass used" : ""}`}
-      style={{ width: DAY_W, alignItems: "center" }}
+      style={{ width, alignItems: "center" }}
     >
-      <Svg width={DAY_W} height={H}>
+      <Svg width={width} height={H}>
         {/* Rails run continuously across days: the line stays connected. */}
-        <Rect x={0} y={H * 0.38} width={DAY_W} height={3} fill={m.rail} opacity={r > 0 ? 1 : 0.35} />
-        <Rect x={0} y={H * 0.72} width={DAY_W} height={3} fill={m.rail} opacity={r > 0 ? 1 : 0.35} />
+        <Rect x={0} y={H * 0.38} width={width} height={3} fill={m.rail} opacity={r > 0 ? 1 : 0.35} />
+        <Rect x={0} y={H * 0.72} width={width} height={3} fill={m.rail} opacity={r > 0 ? 1 : 0.35} />
         {r > 0 &&
           Array.from({ length: pickets }, (_, i) => {
             const x = 2 + gap * (i + 1) + pw * i;
@@ -122,11 +130,12 @@ const DayPanel = memo(function DayPanel({
           })}
         {/* Repaired joint: a diagonal brace, craft rather than damage. */}
         {day.repaired && (
-          <Line x1={3} y1={H * 0.74} x2={DAY_W - 3} y2={H * 0.4} stroke={m.latch} strokeWidth={2} strokeLinecap="round" />
+          <Line x1={3} y1={H * 0.74} x2={width - 3} y2={H * 0.4} stroke={m.latch} strokeWidth={2} strokeLinecap="round" />
         )}
         <Rect x={0} y={H * 0.2} width={2.5} height={H * 0.8} fill={m.post} />
       </Svg>
-      <Txt variant="micro" style={{ color: isToday ? accent : mutedInk, marginTop: 4 }}>
+      {/* Today's panel is the one that matters: bold ink, not a muted gray. */}
+      <Txt variant="micro" weight={isToday ? "700" : undefined} style={{ color: isToday ? accent : mutedInk, marginTop: 4 }}>
         {label}
       </Txt>
     </View>

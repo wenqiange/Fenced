@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { View, type LayoutChangeEvent } from "react-native";
+import { Platform, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   interpolate,
@@ -15,7 +15,7 @@ import { fenceMaterial, radii, springs } from "@fenced/ui";
 import { useThemeColors } from "../../lib/theme";
 import { hapticLatchClose, hapticSelection } from "../../lib/haptics";
 import { playSfx } from "../../lib/sound-engine";
-import { Txt } from "../ui";
+import { Button, Txt } from "../ui";
 
 const KNOB = 56;
 const PAD = 4;
@@ -63,6 +63,8 @@ export function GateLatchSlider({
   const pan = Gesture.Pan()
     .enabled(!disabled && !latched)
     .activeOffsetX([-8, 8])
+    // Mouse drags on web can leave the track mid-gesture; keep tracking them.
+    .shouldCancelWhenOutside(false)
     .onBegin(() => runOnJS(hapticSelection)())
     .onUpdate((e) => {
       x.value = Math.min(max, Math.max(0, e.translationX));
@@ -90,10 +92,11 @@ export function GateLatchSlider({
   }));
 
   return (
-    <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
-      <View
-        accessible
-        accessibilityRole="button"
+    <View style={{ gap: 8 }}>
+      <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+        <View
+          accessible
+          accessibilityRole="button"
         accessibilityLabel={latched ? "Gate latched" : label}
         accessibilityHint="Starts the session and puts the fence up"
         accessibilityState={{ disabled: !!disabled }}
@@ -167,7 +170,18 @@ export function GateLatchSlider({
             </View>
           )}
         </Animated.View>
-      </View>
-    </GestureDetector>
+        </View>
+      </GestureDetector>
+      {/* Desktop: mouse drags over gesture-handler on web are unreliable, so
+          a plain button offers the same latch with a real click target. */}
+      {Platform.OS === "web" && (
+        <Button
+          label="Latch the gate & start"
+          kind="primary"
+          onPress={latchNow}
+          disabled={disabled || latched}
+        />
+      )}
+    </View>
   );
 }
