@@ -66,7 +66,6 @@ export default function InsightsScreen() {
   const totalHits = buckets.reduce((sum, b) => sum + b.shieldHits, 0);
   const alreadyFenced = weak && fencedHours.some((h) => h.enabled && Number(h.startTime.slice(0, 2)) <= weak.hour && Number(h.endTime.slice(0, 2)) > weak.hour);
   const reachMap = useMemo(() => computeReachMap(history), [history]);
-  const completedSessions = history.filter((h) => h.status === "completed").length;
   const debtSpent = useMemo(() => totalDistractionDebtSpent(), [history]);
   const debtBalance = Math.max(0, Math.round(reclaimed) - debtSpent);
   const [debtSpentNow, setDebtSpentNow] = useState(false);
@@ -193,7 +192,7 @@ export default function InsightsScreen() {
 
         <SectionHeader title="Biological Energy Curve" />
         <FenceCard>
-          {energyProfile.sampleSessions >= 5 ? (
+          {energyProfile.hasPersonalPeak && energyProfile.sampleSessions >= 5 ? (
             <>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
                 <Txt variant="headline">
@@ -212,6 +211,11 @@ export default function InsightsScreen() {
                 Your personal focus efficiency peaks around {hourLabel(energyProfile.peakHour)}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.
               </Txt>
             </>
+          ) : energyProfile.sampleSessions >= 5 ? (
+            /* Sessions exist but are spread too thin to name a personal hour. */
+            <Txt variant="callout" tone="muted">
+              Your sessions are spread across too many hours to name a personal peak yet. Keep focusing — the curve sharpens as patterns emerge.
+            </Txt>
           ) : (
             /* Never present the generic circadian baseline as a personal finding. */
             <Txt variant="callout" tone="muted">
@@ -271,12 +275,14 @@ export default function InsightsScreen() {
               </View>
             </View>
           ))}
-          {reachMap.maxDensityCell && completedSessions >= 3 && (
+          {/* The "most active cell" claim needs that CELL to hold real data —
+              three sessions in three different cells prove nothing. */}
+          {reachMap.maxDensityCell && reachMap.maxDensityCell.sessions >= 3 && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
               Your most active cell: {DAY_LABELS[reachMap.maxDensityCell.dayOfWeek]} around {hourLabel(reachMap.maxDensityCell.hour)}.
             </Txt>
           )}
-          {reachMap.maxDensityCell && completedSessions < 3 && (
+          {reachMap.maxDensityCell && reachMap.maxDensityCell.sessions < 3 && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
               Too early to call a pattern — the map keeps filling as you focus.
             </Txt>
