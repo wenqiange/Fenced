@@ -14,6 +14,7 @@ import { AnimatedPressable, Button, FenceCard, Txt } from "../ui";
 import { FenceAssemblyView } from "../fence/FenceAssemblyView";
 import { useAppSelector } from "../../hooks/use-app-state";
 import { useNow } from "../../hooks/use-now";
+import { useTranslation } from "../../lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../lib/theme";
 import {
   getAppState,
@@ -31,6 +32,7 @@ import {
 } from "../../lib/haptics";
 import { beginSession, finishSession } from "../../lib/session-actions";
 import { formatClock, phaseProgress, remainingMs } from "../../lib/session-engine";
+import { sessionLabel } from "../../lib/session-label";
 import { playSfx } from "../../lib/sound-engine";
 import { focusedDurationLabel } from "../../lib/stats";
 import {
@@ -54,6 +56,7 @@ interface AppTutorialModalProps {
 }
 
 export function AppTutorialModal({ visible, onClose, embedded = false }: AppTutorialModalProps) {
+  const { t: tr } = useTranslation(["onboarding", "common"]);
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const [currentStep, setCurrentStep] = useState(0);
@@ -215,11 +218,11 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
         <AnimatedPressable
           onPress={handleFinish}
           accessibilityRole="button"
-          accessibilityLabel="Skip tutorial"
+          accessibilityLabel={tr("tutorial.skipA11y")}
           style={styles.skipButton}
         >
           <Txt variant="caption" tone="muted" style={styles.skipText}>
-            Skip
+            {tr("tutorial.skip")}
           </Txt>
           <Ionicons name="close" size={18} color={t.textMuted} />
         </AnimatedPressable>
@@ -237,16 +240,16 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
               <View style={[styles.badgePill, { backgroundColor: t.accentTint }]}>
                 <Ionicons name="shield-checkmark" size={14} color={t.accent} />
                 <Txt variant="caption" tone="accent" style={styles.badgeText}>
-                  STEP 1 OF 4 · REAL 1-MIN SESSION
+                  {tr("tutorial.step1.badge")}
                 </Txt>
               </View>
             </View>
 
             <Txt variant="title1" style={styles.stepTitle}>
-              Focus without guilt or shame
+              {tr("tutorial.step1.title")}
             </Txt>
             <Txt variant="body" tone="muted" style={styles.stepSubtitle}>
-              Try a real 1-minute mini-session right here. It uses the same timer, pickets, and shield lifecycle as a full study block.
+              {tr("tutorial.step1.subtitle")}
             </Txt>
 
             {/* Real 1-Minute Interactive Mini-Session Card */}
@@ -255,7 +258,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 <View style={styles.rowAlign}>
                   <Ionicons name="timer-outline" size={18} color={t.accent} />
                   <Txt variant="headline" style={styles.cardHeaderTitle}>
-                    1-minute mini-session
+                    {tr("tutorial.step1.cardTitle")}
                   </Txt>
                 </View>
                 <Txt variant="caption" tone="accent" numeric style={{ fontWeight: "700" }}>
@@ -292,18 +295,18 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
               {sessionMode === "idle" && (
                 <>
                   <Txt variant="caption" tone="muted" style={{ marginBottom: 10 }}>
-                    Runs in practice mode for 60 seconds. Watch pickets drop in real time — or end early to see how partial credit works.
+                    {tr("tutorial.step1.idleBody")}
                   </Txt>
                   <AnimatedPressable
                     onPress={startMiniSession}
                     accessibilityRole="button"
-                    accessibilityLabel="Start 1-minute mini-session"
+                    accessibilityLabel={tr("tutorial.step1.startCta")}
                     style={styles.actionPill}
                     pressScale={0.96}
                   >
                     <Ionicons name="play-circle" size={18} color={t.onPrimary} />
                     <Txt variant="caption" style={{ color: t.onPrimary, fontWeight: "600" }}>
-                      Start 1-minute mini-session
+                      {tr("tutorial.step1.startCta")}
                     </Txt>
                   </AnimatedPressable>
                 </>
@@ -312,7 +315,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
               {sessionMode === "running" && activeSession && (
                 <View style={{ gap: 8 }}>
                   <Txt variant="caption" tone="muted" align="center" numeric>
-                    Live session running · {activeSession.shieldHits} shield hits
+                    {tr("tutorial.step1.runningStatus", { count: activeSession.shieldHits })}
                   </Txt>
                   {sandbox && (
                     <AnimatedPressable
@@ -323,7 +326,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                     >
                       <Ionicons name="flask-outline" size={16} color={t.accent} />
                       <Txt variant="caption" tone="accent" style={{ fontWeight: "600" }}>
-                        Simulate opening a fenced app
+                        {tr("tutorial.step1.simulateCta")}
                       </Txt>
                     </AnimatedPressable>
                   )}
@@ -335,7 +338,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                   >
                     <Ionicons name="stop-circle-outline" size={16} color={t.textMuted} />
                     <Txt variant="caption" tone="muted" style={{ fontWeight: "600" }}>
-                      End early (keeps 70% durability credit)
+                      {tr("tutorial.step1.endEarlyCta")}
                     </Txt>
                   </AnimatedPressable>
                 </View>
@@ -344,9 +347,11 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
               {sessionMode === "completed" && miniResult && (
                 <View style={{ gap: 10 }}>
                   <Txt variant="caption" tone="accent" style={{ fontWeight: "600" }}>
-                    {miniResult.status === "completed"
-                      ? "1-minute panel complete! Finished blocks count 100% toward your yard durability."
-                      : "Ended early — no dead trees, no penalties. Your progress stays and keeps 70% durability credit."}
+                    {tr(
+                      miniResult.status === "completed"
+                        ? "tutorial.step1.completedFull"
+                        : "tutorial.step1.completedEarly",
+                    )}
                   </Txt>
                   <AnimatedPressable
                     onPress={startMiniSession}
@@ -356,7 +361,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                   >
                     <Ionicons name="refresh" size={16} color={t.accent} />
                     <Txt variant="caption" tone="accent" style={{ fontWeight: "600" }}>
-                      Run 1-minute session again
+                      {tr("tutorial.step1.runAgainCta")}
                     </Txt>
                   </AnimatedPressable>
                 </View>
@@ -364,7 +369,9 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
 
               {sessionMode === "other-active" && activeSession && (
                 <Txt variant="caption" tone="muted">
-                  You already have a live session running ({activeSession.presetLabel}), so we kept it untouched.
+                  {tr("tutorial.step1.otherActive", {
+                    label: sessionLabel(activeSession.presetLabel),
+                  })}
                 </Txt>
               )}
             </FenceCard>
@@ -377,10 +384,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    No dead trees, no penalties — we celebrate progress
+                    {tr("tutorial.step1.durabilityTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Yard durability is a moving average of your last 10 sessions: finished blocks earn full credit and ending early still keeps 70% credit, so one interruption never resets you to zero. Every 10 focused minutes plants a picket in your yard.
+                    {tr("tutorial.step1.durabilityBody")}
                   </Txt>
                 </View>
               </View>
@@ -391,10 +398,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    On-device app shielding
+                    {tr("tutorial.step1.privacyTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Shielding uses your operating system's own controls (Apple Screen Time or Android Usage Access). Fenced never reads your messages, browsing history, or what you do inside blocked apps.
+                    {tr("tutorial.step1.privacyBody")}
                   </Txt>
                 </View>
               </View>
@@ -408,26 +415,26 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
               <View style={[styles.badgePill, { backgroundColor: t.accentTint }]}>
                 <Ionicons name="calendar-outline" size={14} color={t.accent} />
                 <Txt variant="caption" tone="accent" style={styles.badgeText}>
-                  STEP 2 OF 4 · TASKS & TIME-BLOCKS
+                  {tr("tutorial.step2.badge")}
                 </Txt>
               </View>
             </View>
 
             <Txt variant="title1" style={styles.stepTitle}>
-              From agenda to deep work
+              {tr("tutorial.step2.title")}
             </Txt>
             <Txt variant="body" tone="muted" style={styles.stepSubtitle}>
-              Type tasks naturally in English, Spanish, or Catalan with dates, times, or durations, and connect them straight to a focus block.
+              {tr("tutorial.step2.subtitle")}
             </Txt>
 
             {/* Interactive Task Card */}
             <FenceCard style={styles.interactiveCard}>
               <View style={styles.interactiveCardHeader}>
                 <Txt variant="headline" style={styles.cardHeaderTitle}>
-                  Try checking off a task
+                  {tr("tutorial.step2.cardTitle")}
                 </Txt>
                 <Txt variant="caption" tone="accent">
-                  Live Demo
+                  {tr("tutorial.step2.cardTag")}
                 </Txt>
               </View>
 
@@ -452,17 +459,17 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                       demoTaskDone && { textDecorationLine: "line-through", opacity: 0.6 },
                     ]}
                   >
-                    Study Biology Chapter 4: Cell Division
+                    {tr("tutorial.step2.demoTaskTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Estimated 45m · High priority
+                    {tr("tutorial.step2.demoTaskMeta")}
                   </Txt>
                 </View>
 
                 <View style={styles.playBadge}>
                   <Ionicons name="play" size={14} color={t.accent} />
                   <Txt variant="caption" tone="accent" style={{ fontWeight: "700" }}>
-                    Focus
+                    {tr("tutorial.step2.demoFocusPill")}
                   </Txt>
                 </View>
               </View>
@@ -476,10 +483,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    The 3-Minute Wedge (Anti-Inertia)
+                    {tr("tutorial.step2.wedgeTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Struggling to start? Pick the 3m Wedge when starting a session. Once those 3 minutes finish, Fenced offers to roll your momentum into a 25-minute block.
+                    {tr("tutorial.step2.wedgeBody")}
                   </Txt>
                 </View>
               </View>
@@ -490,10 +497,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    Google Calendar sync & .ics export
+                    {tr("tutorial.step2.calendarTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Connect Google Calendar (two-way, import only, or export only) to see classes and events next to your focus blocks, or export an .ics file anytime.
+                    {tr("tutorial.step2.calendarBody")}
                   </Txt>
                 </View>
               </View>
@@ -507,16 +514,16 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
               <View style={[styles.badgePill, { backgroundColor: t.accentTint }]}>
                 <Ionicons name="key-outline" size={14} color={t.accent} />
                 <Txt variant="caption" tone="accent" style={styles.badgeText}>
-                  STEP 3 OF 4 · TRUST & GUARDRAILS
+                  {tr("tutorial.step3.badge")}
                 </Txt>
               </View>
             </View>
 
             <Txt variant="title1" style={styles.stepTitle}>
-              Human-first guardrails
+              {tr("tutorial.step3.title")}
             </Txt>
             <Txt variant="body" tone="muted" style={styles.stepSubtitle}>
-              You stay in control. Fenced adds mindful friction against impulse unlocks without trapping you.
+              {tr("tutorial.step3.subtitle")}
             </Txt>
 
             {/* Interactive Emergency Pass Card */}
@@ -525,7 +532,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 <View style={styles.rowAlign}>
                   <Ionicons name="ticket-outline" size={18} color={t.accent} />
                   <Txt variant="headline" style={styles.cardHeaderTitle}>
-                    Emergency Pass System
+                    {tr("tutorial.step3.cardTitle")}
                   </Txt>
                 </View>
                 <Txt
@@ -535,12 +542,12 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                     fontWeight: "700",
                   }}
                 >
-                  {passActive ? "Pass Active (3:00)" : "2/2 passes this week"}
+                  {tr(passActive ? "tutorial.step3.passStatusActive" : "tutorial.step3.passStatusReady")}
                 </Txt>
               </View>
 
               <Txt variant="body" tone="muted" style={{ fontSize: 13, marginBottom: 12 }}>
-                Need a 2FA code or urgent reply? Use one of your 2 weekly passes to lower the shield for 3 minutes without breaking your session — it re-arms automatically.
+                {tr("tutorial.step3.cardBody")}
               </Txt>
 
               <AnimatedPressable
@@ -560,7 +567,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                   variant="caption"
                   style={{ color: passActive ? "#fff" : t.onPrimary, fontWeight: "600" }}
                 >
-                  {passActive ? "Pass Active · Shield down for 3m" : "Test an Emergency Pass"}
+                  {tr(passActive ? "tutorial.step3.passCtaActive" : "tutorial.step3.passCtaIdle")}
                 </Txt>
               </AnimatedPressable>
             </FenceCard>
@@ -573,10 +580,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    Strict Mode Delay (5–60 min)
+                    {tr("tutorial.step3.strictTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Optional unresettable delay (5, 15, 30, or 60 minutes, capped lower for child accounts) paired with a breathing screen when you try to leave early.
+                    {tr("tutorial.step3.strictBody")}
                   </Txt>
                 </View>
               </View>
@@ -587,10 +594,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    Distraction Debt Ledger
+                    {tr("tutorial.step3.debtTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Each blocked reach estimates ~6 minutes of refocus saved — a guilt-free leisure balance you can track and spend in Insights.
+                    {tr("tutorial.step3.debtBody")}
                   </Txt>
                 </View>
               </View>
@@ -604,16 +611,16 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
               <View style={[styles.badgePill, { backgroundColor: t.accentTint }]}>
                 <Ionicons name="school-outline" size={14} color={t.accent} />
                 <Txt variant="caption" tone="accent" style={styles.badgeText}>
-                  STEP 4 OF 4 · STUDENT SUPERPOWERS
+                  {tr("tutorial.step4.badge")}
                 </Txt>
               </View>
             </View>
 
             <Txt variant="title1" style={styles.stepTitle}>
-              Built for school & real life
+              {tr("tutorial.step4.title")}
             </Txt>
             <Txt variant="body" tone="muted" style={styles.stepSubtitle}>
-              Timetable automation and mutual commitments built for high school, university, and family harmony.
+              {tr("tutorial.step4.subtitle")}
             </Txt>
 
             {/* Class Mode preview card */}
@@ -622,12 +629,12 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 <View style={styles.rowAlign}>
                   <Ionicons name="school" size={18} color={t.accent} />
                   <Txt variant="headline" style={styles.cardHeaderTitle}>
-                    Class Mode (School Timetable)
+                    {tr("tutorial.step4.cardTitle")}
                   </Txt>
                 </View>
                 <View style={[styles.statusPill, { backgroundColor: t.surfaceAlt }]}>
                   <Txt variant="caption" style={{ color: t.success, fontWeight: "700" }}>
-                    Auto-Arm
+                    {tr("tutorial.step4.autoArm")}
                   </Txt>
                 </View>
               </View>
@@ -638,13 +645,13 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                     08:30 – 10:00
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Mathematics
+                    {tr("tutorial.step4.period1Name")}
                   </Txt>
                 </View>
                 <View style={[styles.shieldIndicator, { backgroundColor: t.accentTint }]}>
                   <Ionicons name="shield-checkmark" size={14} color={t.accent} />
                   <Txt variant="caption" tone="accent" style={{ fontWeight: "600" }}>
-                    Shield Raised
+                    {tr("tutorial.step4.shieldRaised")}
                   </Txt>
                 </View>
               </View>
@@ -655,13 +662,13 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                     10:00 – 10:30
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Morning Break
+                    {tr("tutorial.step4.period2Name")}
                   </Txt>
                 </View>
                 <View style={[styles.shieldIndicator, { backgroundColor: t.surfaceAlt }]}>
                   <Ionicons name="cafe-outline" size={14} color={t.textMuted} />
                   <Txt variant="caption" tone="muted" style={{ fontWeight: "600" }}>
-                    Shield Dropped
+                    {tr("tutorial.step4.shieldDropped")}
                   </Txt>
                 </View>
               </View>
@@ -675,10 +682,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    Family Pact (Symmetric Trust)
+                    {tr("tutorial.step4.pactTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    A mutual focus agreement signed by student and guardian. Guardians celebrate completed focus goals, without seeing app activity or private task titles.
+                    {tr("tutorial.step4.pactBody")}
                   </Txt>
                 </View>
               </View>
@@ -689,10 +696,10 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
                 </View>
                 <View style={styles.pointTextContainer}>
                   <Txt variant="body" style={styles.pointTitle}>
-                    On-device Focus Certificate
+                    {tr("tutorial.step4.certTitle")}
                   </Txt>
                   <Txt variant="caption" tone="muted">
-                    Export a portable personal summary of your focus hours, fence line, and yard tier with a local verification code — generated on your device as a record of effort.
+                    {tr("tutorial.step4.certBody")}
                   </Txt>
                 </View>
               </View>
@@ -711,7 +718,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
           >
             <Ionicons name="arrow-back" size={18} color={t.text} />
             <Txt variant="body" style={{ fontWeight: "600" }}>
-              Back
+              {tr("common:back")}
             </Txt>
           </AnimatedPressable>
         ) : (
@@ -719,7 +726,7 @@ export function AppTutorialModal({ visible, onClose, embedded = false }: AppTuto
         )}
 
         <Button
-          label={currentStep === TUTORIAL_TOTAL_STEPS - 1 ? "Start Focusing" : "Continue"}
+          label={currentStep === TUTORIAL_TOTAL_STEPS - 1 ? tr("tutorial.finish") : tr("common:continue")}
           kind="primary"
           icon={currentStep === TUTORIAL_TOTAL_STEPS - 1 ? "rocket-outline" : "arrow-forward"}
           onPress={handleNext}
