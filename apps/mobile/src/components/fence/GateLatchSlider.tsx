@@ -174,10 +174,11 @@ export function GateLatchSlider({
       </GestureDetector>
       {/* Desktop: mouse drags over gesture-handler on web are unreliable, so
           a plain button offers the same latch with a real click target. It
-          echoes the slider's own label so onboarding copy stays consistent. */}
+          carries its own action label — echoing the slider hint would read
+          like an instruction and duplicate its accessible name. */}
       {Platform.OS === "web" && (
         <Button
-          label={latched ? "Gate latched" : label}
+          label={latched ? "Gate latched" : "Start the session"}
           kind="primary"
           onPress={latchNow}
           disabled={disabled || latched}
