@@ -1,0 +1,26 @@
+{
+  "title": "Sales d'estudi en silenci",
+  "joinWithCode": "Unir-se amb codi",
+  "createRoom": "Crear sala",
+  "yourRooms": "Les teves sales d'estudi ({{count}})",
+  "demoSection": "Vista prèvia d'exemple · dades de demostració",
+  "demoBadge": "Demo · sala d'exemple",
+  "demoPresence": "Sala d'exemple · no és en directe",
+  "studyingNow": "{{count}} estudiant ara",
+  "quietRoom": "La sala està en calma",
+  "focusedTotal": "{{amount}} de concentració",
+  "empty": {
+    "title": "Encara no ets a cap sala d'estudi",
+    "demoOnlyBody": "La sala de sota fa servir dades de demostració per mostrar com funcionen les sales en silenci, no són companys reals. Crea una sala per al teu grup o toca la icona de clau a dalt per unir-te amb un codi.",
+    "noRoomsBody": "Estudia al costat dels teus companys en silenci total: sense vídeo ni xat. Crea una sala per al teu grup o toca la icona de clau a dalt per unir-te amb un codi.",
+    "createCta": "Crear una sala d'estudi"
+  },
+  "detail": {
+    "notFoundTitle": "Sala no trobada",
+    "notFoundBody": "Pot ser que aquesta sala d'estudi s'hagi eliminat o que ja no en formis part.",
+    "backToRoomsCta": "Tornar a les sales",
+    "emptyDesksTitle": "La teva sala d'estudi és a punt",
+    "emptyDesksBody": "Comparteix el codi {{code}} amb els teus companys per concentrar-vos en silenci junts.",
+    "shareInviteCta": "Compartir codi d'invitació"
+  }
+}

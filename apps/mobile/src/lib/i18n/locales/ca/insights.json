@@ -1,5 +1,8 @@
 {
   "title": "Estadístiques",
+  "empty": {
+    "title": "Encara no hi ha dades de concentració"
+  },
   "stats": {
     "focused": "Concentració aquesta setmana",
     "streak": "Ratxa",

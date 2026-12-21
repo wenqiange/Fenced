@@ -8,12 +8,13 @@ import type { WeeklyCoachBrief } from "@fenced/ai/client";
 import { computeEnergyCurve } from "@fenced/core";
 import { radii } from "@fenced/ui";
 import { FenceLineStreakBanner } from "../../src/components/fence";
-import { Badge, Button, FenceCard, IconButton, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
+import { Badge, Button, EmptyState, FenceCard, IconButton, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { canUseLlmUi } from "../../src/lib/ai-access";
+import { getInsightsEmptyState } from "../../src/lib/empty-states";
 import { useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatHour } from "../../src/lib/i18n/format";
 import { addFencedHour, formatFocusHours, spendDistractionDebt, totalDistractionDebtSpent } from "../../src/lib/local-store";
@@ -35,12 +36,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function InsightsScreen() {
   const t = useThemeColors();
-  const { t: tr } = useTranslation(["insights", "common"]);
+  const { t: tr } = useTranslation(["insights", "today", "common"]);
   const s = useThemedStyles(createStyles);
   const history = useAppSelector((st) => st.sessionHistory);
   const fencedHours = useAppSelector((st) => st.fencedHours);
   const progress = useProgress();
   const auth = useAuth();
+  const insightsEmpty = getInsightsEmptyState(history.length);
 
   const energyProfile = useMemo(
     () =>
@@ -127,6 +129,28 @@ export default function InsightsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={s.scroll}>
+        {insightsEmpty === "no-sessions" ? (
+          <>
+            <EmptyState
+              variant="horizon"
+              card
+              testID="insights-empty-state"
+              title={tr("empty.title")}
+              body={tr("energy.empty", { n: MIN_ENERGY_SESSIONS })}
+              footnote={tr("recent.empty")}
+              ctaLabel={tr("today:start.title")}
+              ctaIcon="shield-outline"
+              onCtaPress={() => router.push("/session-sheet")}
+            />
+            <View style={s.notice}>
+              <Ionicons name="information-circle-outline" size={20} color={t.accent} />
+              <Txt variant="caption" tone="muted" style={{ flex: 1 }}>
+                {tr(Platform.OS === "ios" ? "notice.ios" : "notice.other")}
+              </Txt>
+            </View>
+          </>
+        ) : (
+          <>
         <View style={s.grid}>
           <Stat icon="time-outline" value={formatFocusHours(progress.weekFocusMinutes)} label={tr("stats.focused")} color={t.accent} />
           <Stat icon="git-commit-outline" value={`${progress.streakDays}d`} label={tr("stats.streak")} color={t.accentAlt} infoTip={<InfoTip id="streak" size={16} />} />
@@ -419,6 +443,8 @@ export default function InsightsScreen() {
             ))
           )}
         </FenceCard>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

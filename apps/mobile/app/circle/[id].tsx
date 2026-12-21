@@ -12,8 +12,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, router } from "expo-router";
 import { radii } from "@fenced/ui";
-import { AnimatedPressable, Button, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Button, EmptyState, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
+import { useTranslation } from "../../src/lib/i18n";
 import {
   formatFocusHours,
   leaveLocalCircle,
@@ -27,6 +28,7 @@ import { hapticSelection } from "../../src/lib/haptics";
 
 export default function CircleLiveRoomScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t: tr } = useTranslation("rooms");
   const t = useThemeColors();
   const styles = useThemedStyles(createStyles);
   const api = useApi();
@@ -148,7 +150,19 @@ export default function CircleLiveRoomScreen() {
           <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={t.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>Room Not Found</Text>
+          <Text style={styles.headerTitle}>{tr("detail.notFoundTitle")}</Text>
+        </View>
+        <View style={{ padding: 20 }}>
+          <EmptyState
+            variant="study-hall"
+            card
+            testID="room-not-found-empty-state"
+            title={tr("detail.notFoundTitle")}
+            body={tr("detail.notFoundBody")}
+            ctaLabel={tr("detail.backToRoomsCta")}
+            ctaIcon="arrow-back-outline"
+            onCtaPress={() => router.back()}
+          />
         </View>
       </SafeAreaView>
     );
@@ -242,6 +256,19 @@ export default function CircleLiveRoomScreen() {
           <Text style={styles.minorSafeBadge}>🔒 Zero-DM Safe Room</Text>
         </View>
 
+        {currentMembers.length === 0 ? (
+          <EmptyState
+            variant="study-hall"
+            compact
+            card
+            testID="room-empty-desks"
+            title={tr("detail.emptyDesksTitle")}
+            body={tr("detail.emptyDesksBody", { code: currentCircle.inviteCode })}
+            ctaLabel={tr("detail.shareInviteCta")}
+            ctaIcon="share-social-outline"
+            onCtaPress={handleShareInvite}
+          />
+        ) : (
         <View style={styles.desksGrid}>
           {currentMembers.map((member) => (
             <View
@@ -299,6 +326,7 @@ export default function CircleLiveRoomScreen() {
             </View>
           ))}
         </View>
+        )}
       </ScrollView>
 
       {/* Floating Bottom Action */}

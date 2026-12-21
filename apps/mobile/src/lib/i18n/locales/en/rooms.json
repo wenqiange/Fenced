@@ -1,0 +1,26 @@
+{
+  "title": "Silent Study Rooms",
+  "joinWithCode": "Join with code",
+  "createRoom": "Create room",
+  "yourRooms": "Your study rooms ({{count}})",
+  "demoSection": "Sample preview · demo data",
+  "demoBadge": "Demo · sample room",
+  "demoPresence": "Sample room · not live",
+  "studyingNow": "{{count}} studying now",
+  "quietRoom": "Room is quiet",
+  "focusedTotal": "{{amount}} focused",
+  "empty": {
+    "title": "No study rooms joined yet",
+    "demoOnlyBody": "The sample room below uses demo data to show how silent study rooms work — not live classmates. Create a room for your group, or tap the key icon above to join with an invite code.",
+    "noRoomsBody": "Study alongside classmates in complete silence — no video and no chat. Create a room for your group, or tap the key icon above to join with an invite code.",
+    "createCta": "Create a study room"
+  },
+  "detail": {
+    "notFoundTitle": "Room not found",
+    "notFoundBody": "This study room may have been removed or you may no longer be a member.",
+    "backToRoomsCta": "Back to study rooms",
+    "emptyDesksTitle": "Your study hall is ready",
+    "emptyDesksBody": "Share invite code {{code}} with classmates so you can focus in silence together.",
+    "shareInviteCta": "Share invite code"
+  }
+}

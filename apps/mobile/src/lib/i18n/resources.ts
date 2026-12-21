@@ -3,6 +3,7 @@ import caCommon from "./locales/ca/common.json";
 import caInsights from "./locales/ca/insights.json";
 import caMetrics from "./locales/ca/metrics.json";
 import caOnboarding from "./locales/ca/onboarding.json";
+import caRooms from "./locales/ca/rooms.json";
 import caSession from "./locales/ca/session.json";
 import caSettings from "./locales/ca/settings.json";
 import caTasks from "./locales/ca/tasks.json";
@@ -12,6 +13,7 @@ import enCommon from "./locales/en/common.json";
 import enInsights from "./locales/en/insights.json";
 import enMetrics from "./locales/en/metrics.json";
 import enOnboarding from "./locales/en/onboarding.json";
+import enRooms from "./locales/en/rooms.json";
 import enSession from "./locales/en/session.json";
 import enSettings from "./locales/en/settings.json";
 import enTasks from "./locales/en/tasks.json";
@@ -21,6 +23,7 @@ import esCommon from "./locales/es/common.json";
 import esInsights from "./locales/es/insights.json";
 import esMetrics from "./locales/es/metrics.json";
 import esOnboarding from "./locales/es/onboarding.json";
+import esRooms from "./locales/es/rooms.json";
 import esSession from "./locales/es/session.json";
 import esSettings from "./locales/es/settings.json";
 import esTasks from "./locales/es/tasks.json";
@@ -37,6 +40,7 @@ const en = {
   insights: enInsights,
   settings: enSettings,
   onboarding: enOnboarding,
+  rooms: enRooms,
   metrics: enMetrics,
 };
 
@@ -53,6 +57,7 @@ export const resources: Record<Language, Catalog> = {
     insights: esInsights,
     settings: esSettings,
     onboarding: esOnboarding,
+    rooms: esRooms,
     metrics: esMetrics,
   },
   ca: {
@@ -64,6 +69,7 @@ export const resources: Record<Language, Catalog> = {
     insights: caInsights,
     settings: caSettings,
     onboarding: caOnboarding,
+    rooms: caRooms,
     metrics: caMetrics,
   },
 };

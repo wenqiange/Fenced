@@ -1,0 +1,26 @@
+{
+  "title": "Salas de estudio en silencio",
+  "joinWithCode": "Unirse con código",
+  "createRoom": "Crear sala",
+  "yourRooms": "Tus salas de estudio ({{count}})",
+  "demoSection": "Vista previa de ejemplo · datos de demostración",
+  "demoBadge": "Demo · sala de ejemplo",
+  "demoPresence": "Sala de ejemplo · no es en vivo",
+  "studyingNow": "{{count}} estudiando ahora",
+  "quietRoom": "La sala está en calma",
+  "focusedTotal": "{{amount}} de foco",
+  "empty": {
+    "title": "Aún no estás en ninguna sala de estudio",
+    "demoOnlyBody": "La sala de abajo usa datos de demostración para enseñar cómo funcionan las salas en silencio, no son compañeros reales. Crea una sala para tu grupo o toca el icono de llave arriba para unirte con un código.",
+    "noRoomsBody": "Estudia junto a tus compañeros en completo silencio: sin vídeo ni chat. Crea una sala para tu grupo o toca el icono de llave arriba para unirte con un código.",
+    "createCta": "Crear una sala de estudio"
+  },
+  "detail": {
+    "notFoundTitle": "Sala no encontrada",
+    "notFoundBody": "Puede que esta sala de estudio se haya eliminado o que ya no formes parte de ella.",
+    "backToRoomsCta": "Volver a las salas",
+    "emptyDesksTitle": "Tu sala de estudio está lista",
+    "emptyDesksBody": "Comparte el código {{code}} con tus compañeros para concentraros en silencio juntos.",
+    "shareInviteCta": "Compartir código de invitación"
+  }
+}

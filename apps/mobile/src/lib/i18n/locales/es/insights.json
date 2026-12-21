@@ -1,5 +1,8 @@
 {
   "title": "Estadísticas",
+  "empty": {
+    "title": "Aún no hay datos de foco"
+  },
   "stats": {
     "focused": "Foco esta semana",
     "streak": "Racha",

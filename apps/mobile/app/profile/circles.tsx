@@ -13,22 +13,28 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { radii } from "@fenced/ui";
-import { AnimatedPressable, Button, FenceCard, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Button, EmptyState, FenceCard, IconButton, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
+import { getRoomsEmptyState } from "../../src/lib/empty-states";
+import { useTranslation } from "../../src/lib/i18n";
 import {
   addLocalCircle,
   formatFocusHours,
   type LocalCircle,
 } from "../../src/lib/local-store";
+import { partitionRooms } from "../../src/lib/rooms";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 import { useApi } from "../../src/lib/api";
 import { hapticSelection } from "../../src/lib/haptics";
 
 export default function CirclesScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["rooms", "common"]);
   const styles = useThemedStyles(createStyles);
   const api = useApi();
   const circles = useAppSelector((s) => s.circles);
+  const { realRooms, demoRooms } = partitionRooms(circles);
+  const roomsEmpty = getRoomsEmptyState(circles);
 
   const [joinModalVisible, setJoinModalVisible] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -143,133 +149,173 @@ export default function CirclesScreen() {
     }
   };
 
+  const renderRoomCard = (circle: LocalCircle) => {
+    const isGlobal = circle.id === "fenced-global-library";
+    return (
+      <AnimatedPressable
+        key={circle.id}
+        onPress={() => {
+          hapticSelection();
+          router.push(`/circle/${circle.id}`);
+        }}
+        pressScale={0.98}
+        style={styles.roomCard}
+      >
+        <View style={styles.roomCardHeader}>
+          <View style={{ flex: 1 }}>
+            <View style={styles.rowAlign}>
+              <Text style={styles.roomName}>{circle.name}</Text>
+              {circle.demo && (
+                <View style={[styles.badge, { backgroundColor: t.surfaceAlt }]}>
+                  <Text style={[styles.badgeText, { color: t.textMuted }]}>{tr("demoBadge")}</Text>
+                </View>
+              )}
+              {isGlobal && !circle.demo && (
+                <View style={[styles.badge, { backgroundColor: t.accentTint }]}>
+                  <Text style={[styles.badgeText, { color: t.accent }]}>Official 24/7</Text>
+                </View>
+              )}
+            </View>
+            {circle.description && (
+              <Text style={styles.roomDesc} numberOfLines={2}>
+                {circle.description}
+              </Text>
+            )}
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={t.textMuted} />
+        </View>
+
+        {/* Live Activity Row — demo rooms never claim real live presence. */}
+        <View style={styles.statsRow}>
+          <View style={[styles.presencePill, { backgroundColor: t.surfaceAlt }]}>
+            <View
+              style={[
+                styles.pulseDot,
+                { backgroundColor: !circle.demo && circle.activeCount > 0 ? t.success : t.textMuted },
+              ]}
+            />
+            <Text style={styles.presenceText}>
+              {circle.demo
+                ? tr("demoPresence")
+                : circle.activeCount > 0
+                  ? tr("studyingNow", { count: circle.activeCount })
+                  : tr("quietRoom")}
+            </Text>
+          </View>
+
+          {!circle.demo && (
+            <Text style={styles.focusTotalText}>
+              {tr("focusedTotal", { amount: formatFocusHours(circle.circleFocusMinutes) })}
+            </Text>
+          )}
+        </View>
+
+        {/* Current Subjects Pills */}
+        {circle.focusingSubjects && circle.focusingSubjects.length > 0 && (
+          <View style={styles.subjectsRow}>
+            {circle.focusingSubjects.slice(0, 3).map((subj, idx) => (
+              <View key={idx} style={[styles.subjectTag, { backgroundColor: t.surfaceAlt }]}>
+                <Ionicons name="book-outline" size={12} color={t.textMuted} />
+                <Text style={styles.subjectText}>{subj}</Text>
+              </View>
+            ))}
+            {circle.focusingSubjects.length > 3 && (
+              <Text style={styles.moreSubjects}>+{circle.focusingSubjects.length - 3} more</Text>
+            )}
+          </View>
+        )}
+      </AnimatedPressable>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel={tr("common:back")}>
           <Ionicons name="chevron-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Silent Study Rooms</Text>
+        <Text style={[styles.headerTitle, { flex: 1 }]}>{tr("title")}</Text>
+        <IconButton
+          icon="key-outline"
+          label={tr("joinWithCode")}
+          color={t.accent}
+          onPress={() => {
+            hapticSelection();
+            setJoinModalVisible(true);
+          }}
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Banner Explainer */}
-        <View style={styles.explainerCard}>
-          <View style={styles.explainerIconCircle}>
-            <Ionicons name="library" size={28} color={t.accent} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.explainerTitle}>Silent Body Doubling</Text>
-            <Text style={styles.explainerSub}>
-              Focus alongside classmates in complete silence. No video, no toxic chat, no harassment—just shared human presence.
-            </Text>
-          </View>
-        </View>
-
-        {/* Action Buttons */}
-        <View style={styles.actionRow}>
-          <Pressable
-            style={[styles.actionBtn, { backgroundColor: t.primary }]}
-            onPress={() => {
+        {roomsEmpty !== "none" ? (
+          <EmptyState
+            variant="study-hall"
+            card
+            testID="rooms-empty-state"
+            style={{ marginBottom: 24 }}
+            title={tr("empty.title")}
+            body={roomsEmpty === "demo-only" ? tr("empty.demoOnlyBody") : tr("empty.noRoomsBody")}
+            ctaLabel={tr("empty.createCta")}
+            ctaIcon="add-circle-outline"
+            onCtaPress={() => {
               hapticSelection();
               setCreateModalVisible(true);
             }}
-          >
-            <Ionicons name="add-circle-outline" size={20} color={t.onPrimary} />
-            <Text style={[styles.actionBtnText, { color: t.onPrimary }]}>Create Room</Text>
-          </Pressable>
+          />
+        ) : (
+          <>
+            {/* Banner Explainer */}
+            <View style={styles.explainerCard}>
+              <View style={styles.explainerIconCircle}>
+                <Ionicons name="library" size={28} color={t.accent} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.explainerTitle}>Silent Body Doubling</Text>
+                <Text style={styles.explainerSub}>
+                  Focus alongside classmates in complete silence. No video, no toxic chat, no harassment—just shared human presence.
+                </Text>
+              </View>
+            </View>
 
-          <Pressable
-            style={[styles.actionBtn, { backgroundColor: t.surface, borderWidth: 1, borderColor: t.borderStrong }]}
-            onPress={() => {
-              hapticSelection();
-              setJoinModalVisible(true);
-            }}
-          >
-            <Ionicons name="key-outline" size={20} color={t.text} />
-            <Text style={[styles.actionBtnText, { color: t.text }]}>Join with Code</Text>
-          </Pressable>
-        </View>
-
-        {/* Rooms List */}
-        <Text style={styles.sectionTitle}>Active Study Rooms ({circles.length})</Text>
-
-        <View style={styles.list}>
-          {circles.map((circle) => {
-            const isGlobal = circle.id === "fenced-global-library";
-            return (
-              <AnimatedPressable
-                key={circle.id}
+            {/* Action Buttons */}
+            <View style={styles.actionRow}>
+              <Pressable
+                style={[styles.actionBtn, { backgroundColor: t.primary }]}
                 onPress={() => {
                   hapticSelection();
-                  router.push(`/circle/${circle.id}`);
+                  setCreateModalVisible(true);
                 }}
-                pressScale={0.98}
-                style={styles.roomCard}
               >
-                <View style={styles.roomCardHeader}>
-                  <View style={{ flex: 1 }}>
-                    <View style={styles.rowAlign}>
-                      <Text style={styles.roomName}>{circle.name}</Text>
-                      {circle.demo && (
-                        <View style={[styles.badge, { backgroundColor: t.surfaceAlt }]}>
-                          <Text style={[styles.badgeText, { color: t.textMuted }]}>Demo · sample room</Text>
-                        </View>
-                      )}
-                      {isGlobal && !circle.demo && (
-                        <View style={[styles.badge, { backgroundColor: t.accentTint }]}>
-                          <Text style={[styles.badgeText, { color: t.accent }]}>Official 24/7</Text>
-                        </View>
-                      )}
-                    </View>
-                    {circle.description && (
-                      <Text style={styles.roomDesc} numberOfLines={2}>
-                        {circle.description}
-                      </Text>
-                    )}
-                  </View>
-                  <Ionicons name="chevron-forward" size={20} color={t.textMuted} />
-                </View>
+                <Ionicons name="add-circle-outline" size={20} color={t.onPrimary} />
+                <Text style={[styles.actionBtnText, { color: t.onPrimary }]}>{tr("createRoom")}</Text>
+              </Pressable>
 
-                {/* Live Activity Row */}
-                <View style={styles.statsRow}>
-                  <View style={[styles.presencePill, { backgroundColor: t.surfaceAlt }]}>
-                    <View
-                      style={[
-                        styles.pulseDot,
-                        { backgroundColor: circle.activeCount > 0 ? t.success : t.textMuted },
-                      ]}
-                    />
-                    <Text style={styles.presenceText}>
-                      {circle.activeCount > 0
-                        ? `${circle.activeCount} studying now`
-                        : "Library is quiet"}
-                    </Text>
-                  </View>
+              <Pressable
+                style={[styles.actionBtn, { backgroundColor: t.surface, borderWidth: 1, borderColor: t.borderStrong }]}
+                onPress={() => {
+                  hapticSelection();
+                  setJoinModalVisible(true);
+                }}
+              >
+                <Ionicons name="key-outline" size={20} color={t.text} />
+                <Text style={[styles.actionBtnText, { color: t.text }]}>{tr("joinWithCode")}</Text>
+              </Pressable>
+            </View>
 
-                  <Text style={styles.focusTotalText}>
-                    {formatFocusHours(circle.circleFocusMinutes)} focused
-                  </Text>
-                </View>
+            {/* Real Rooms List */}
+            <Text style={styles.sectionTitle}>{tr("yourRooms", { count: realRooms.length })}</Text>
+            <View style={[styles.list, demoRooms.length > 0 && { marginBottom: 24 }]}>
+              {realRooms.map(renderRoomCard)}
+            </View>
+          </>
+        )}
 
-                {/* Current Subjects Pills */}
-                {circle.focusingSubjects && circle.focusingSubjects.length > 0 && (
-                  <View style={styles.subjectsRow}>
-                    {circle.focusingSubjects.slice(0, 3).map((subj, idx) => (
-                      <View key={idx} style={[styles.subjectTag, { backgroundColor: t.surfaceAlt }]}>
-                        <Ionicons name="book-outline" size={12} color={t.textMuted} />
-                        <Text style={styles.subjectText}>{subj}</Text>
-                      </View>
-                    ))}
-                    {circle.focusingSubjects.length > 3 && (
-                      <Text style={styles.moreSubjects}>+{circle.focusingSubjects.length - 3} more</Text>
-                    )}
-                  </View>
-                )}
-              </AnimatedPressable>
-            );
-          })}
-        </View>
+        {demoRooms.length > 0 && (
+          <>
+            <Text style={styles.sectionTitle}>{tr("demoSection")}</Text>
+            <View style={styles.list}>{demoRooms.map(renderRoomCard)}</View>
+          </>
+        )}
       </ScrollView>
 
       {/* Join Modal */}
