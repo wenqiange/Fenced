@@ -41,3 +41,31 @@ export function isFloatingRecurring(task: Pick<LocalTask, "rrule">): boolean {
   if (upper.includes("BYDAY") || upper.includes("BYMONTHDAY")) return false;
   return !upper.includes("FREQ=DAILY");
 }
+
+/**
+ * rescheduleOffset for the "Today"/"Tomorrow" actions. A one-off task moved to
+ * today at a time already past would sit in the past, where Deadline Gravity
+ * rejects it, so it lands 30 minutes from now instead, capped at 23:59 so
+ * "today" never becomes tomorrow. Recurring tasks keep their time of day:
+ * changing it would shift every future occurrence.
+ */
+export function rescheduleWithNudge(
+  task: Pick<LocalTask, "dueAt" | "rrule">,
+  dayOffset: number,
+  now: Date = new Date(),
+): string {
+  const iso = rescheduleOffset(task, dayOffset, now);
+  if (dayOffset !== 0 || task.rrule || new Date(iso) > now) return iso;
+  const lastMinute = new Date(now);
+  lastMinute.setHours(23, 59, 0, 0);
+  return new Date(Math.min(now.getTime() + 30 * 60_000, lastMinute.getTime())).toISOString();
+}
+
+/**
+ * Whether "Today" is worth offering: the move must land later than now. Hides
+ * it for a recurring task whose own hour has passed (its time never shifts),
+ * for floating series, and in the last minute of the day.
+ */
+export function todayMoveIsOfferable(task: Pick<LocalTask, "dueAt" | "rrule">, now: Date = new Date()): boolean {
+  return !isFloatingRecurring(task) && new Date(rescheduleWithNudge(task, 0, now)) > now;
+}

@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isFloatingRecurring, isOverdue, overdueTasks, rescheduleOffset } from "../tasks";
+import {
+  isFloatingRecurring,
+  isOverdue,
+  overdueTasks,
+  rescheduleOffset,
+  rescheduleWithNudge,
+  todayMoveIsOfferable,
+} from "../tasks";
 import type { LocalTask } from "../local-store";
 
 const NOW = new Date(2026, 11, 21, 10, 30); // Dec 21 2026, 10:30 local
@@ -62,4 +69,42 @@ test("floating recurring tasks re-anchor when moved, fixed-day ones do not", () 
   assert.equal(isFloatingRecurring({ rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO" }), true);
   assert.equal(isFloatingRecurring({ rrule: "FREQ=DAILY;INTERVAL=3" }), true);
   assert.equal(isFloatingRecurring({ rrule: "FREQ=DAILY;INTERVAL=1" }), false);
+});
+
+// Overdue since Dec 19 at the given time of day.
+const slipped = (hour: number, rrule: string | null = null) => ({
+  dueAt: new Date(2026, 11, 19, hour, 0).toISOString(),
+  rrule,
+});
+
+test("a one-off moved to today at a past time is nudged 30 minutes ahead", () => {
+  assert.equal(todayMoveIsOfferable(slipped(8), NOW), true);
+  assert.equal(rescheduleWithNudge(slipped(8), 0, NOW), new Date(2026, 11, 21, 11, 0).toISOString());
+});
+
+test("no nudge when the time is still ahead or the move is to another day", () => {
+  assert.equal(rescheduleWithNudge(slipped(18), 0, NOW), new Date(2026, 11, 21, 18, 0).toISOString());
+  assert.equal(rescheduleWithNudge(slipped(8), 1, NOW), new Date(2026, 11, 22, 8, 0).toISOString());
+});
+
+test("recurring tasks keep their time of day; Today hides once that hour passed", () => {
+  const daily8 = slipped(8, "FREQ=DAILY");
+  assert.equal(todayMoveIsOfferable(daily8, NOW), false);
+  assert.equal(rescheduleWithNudge(daily8, 0, NOW), new Date(2026, 11, 21, 8, 0).toISOString());
+  assert.equal(rescheduleWithNudge(daily8, 1, NOW), new Date(2026, 11, 22, 8, 0).toISOString());
+  const daily18 = slipped(18, "FREQ=DAILY");
+  assert.equal(todayMoveIsOfferable(daily18, NOW), true);
+  assert.equal(rescheduleWithNudge(daily18, 0, NOW), new Date(2026, 11, 21, 18, 0).toISOString());
+});
+
+test("floating series never offer Today, even with their hour still ahead", () => {
+  assert.equal(todayMoveIsOfferable(slipped(18, "FREQ=WEEKLY"), NOW), false);
+});
+
+test("the nudge never crosses midnight", () => {
+  const lateNight = new Date(2026, 11, 21, 23, 45);
+  assert.equal(todayMoveIsOfferable(slipped(8), lateNight), true);
+  assert.equal(rescheduleWithNudge(slipped(8), 0, lateNight), new Date(2026, 11, 21, 23, 59).toISOString());
+  // Inside 23:59 there is no "later today" left, so the action hides.
+  assert.equal(todayMoveIsOfferable(slipped(8), new Date(2026, 11, 21, 23, 59, 30)), false);
 });

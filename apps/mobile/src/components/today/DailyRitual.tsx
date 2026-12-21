@@ -14,7 +14,7 @@ import {
   type LocalTask,
 } from "../../lib/local-store";
 import { dateKey } from "../../lib/stats";
-import { isFloatingRecurring } from "../../lib/tasks";
+import { isFloatingRecurring, rescheduleWithNudge, todayMoveIsOfferable } from "../../lib/tasks";
 import { formatBlockRange, proposeBlocksForDay } from "../../lib/time-block";
 import { hapticLatchClose, hapticSelection } from "../../lib/haptics";
 import { playSfx } from "../../lib/sound-engine";
@@ -30,14 +30,8 @@ function atHour(base: Date, dayOffset: number, hour = 9): string {
   return d.toISOString();
 }
 
-/** Keeps the task's time of day when moving it to another day. */
 function moveTo(task: LocalTask, dayOffset: number) {
-  const now = new Date();
-  const prev = task.dueAt ? new Date(task.dueAt) : null;
-  const target = new Date(now);
-  target.setDate(target.getDate() + dayOffset);
-  target.setHours(prev?.getHours() ?? 9, prev?.getMinutes() ?? 0, 0, 0);
-  updateTask(task.id, { dueAt: target.toISOString() });
+  updateTask(task.id, { dueAt: rescheduleWithNudge(task, dayOffset) });
 }
 
 export type RitualKind = "morning" | "evening";
@@ -145,7 +139,7 @@ export function MorningRitualSheet({ visible, onClose }: { visible: boolean; onC
                 ) : (
                   <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                     {[
-                      { label: "Today", fn: () => moveTo(task, 0) },
+                      ...(todayMoveIsOfferable(task) ? [{ label: "Today", fn: () => moveTo(task, 0) }] : []),
                       { label: "Tomorrow", fn: () => moveTo(task, 1) },
                       { label: "Someday", fn: () => updateTask(task.id, { dueAt: null }) },
                     ].map((a) => (

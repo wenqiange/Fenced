@@ -29,7 +29,7 @@ import {
 } from "../../src/lib/local-store";
 import { getDefaultSessionMinutes, INTENT_DEFAULTS } from "../../src/lib/onboarding-state";
 import { dateKey } from "../../src/lib/stats";
-import { isFloatingRecurring, isOverdue, overdueTasks, rescheduleOffset } from "../../src/lib/tasks";
+import { isFloatingRecurring, isOverdue, overdueTasks, rescheduleWithNudge, todayMoveIsOfferable } from "../../src/lib/tasks";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 function greeting(h: number): string {
@@ -113,15 +113,7 @@ export default function TodayScreen() {
   const moveOverdue = (id: string, offset: number) => {
     const taskItem = tasks.find((x) => x.id === id);
     if (!taskItem) return;
-    let iso = rescheduleOffset(taskItem, offset);
-    // One-off tasks moved to today at a time already past would sit in the
-    // past, where Deadline Gravity rejects them — nudge to a near-future time.
-    // Recurring tasks keep their time of day: changing it would shift every
-    // future occurrence ("Do today" hides itself when it would land past).
-    if (offset === 0 && !taskItem.rrule && new Date(iso).getTime() <= Date.now()) {
-      iso = new Date(Date.now() + 30 * 60_000).toISOString();
-    }
-    updateTask(id, { dueAt: iso });
+    updateTask(id, { dueAt: rescheduleWithNudge(taskItem, offset) });
   };
   const fencedToday = useMemo(() => getFencedHoursForToday(), [fencedHours]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -439,10 +431,7 @@ function OverdueLine({
   // Floating recurring tasks re-anchor their series at dueAt, so moving the
   // date would shift every future occurrence. Only "Done" is offered.
   const movable = !isFloatingRecurring(task);
-  // Recurring tasks never shift their time of day, so "Do today" hides when
-  // the task's own hour has already passed; one-off tasks get a future-time
-  // nudge in moveOverdue instead.
-  const showToday = movable && (!task.rrule || new Date(rescheduleOffset(task, 0)).getTime() > Date.now());
+  const showToday = todayMoveIsOfferable(task);
   return (
     <Animated.View layout={LinearTransition} style={[s.line, { flexDirection: "column", alignItems: "stretch", paddingVertical: 8 }, last && { borderBottomWidth: 0 }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
