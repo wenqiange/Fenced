@@ -157,7 +157,7 @@ export default function TaskDetailScreen() {
           // partially scheduled — say so instead of implying the whole task fits.
           line: `${created.length} focus block${created.length === 1 ? "" : "s"} created · ${fmt(created[0].startAt)} – ${fmt(
             created[created.length - 1].endAt
-          )          }${scheduledMinutes < estimateMinutes ? ` · ${scheduledMinutes} of ${estimateMinutes} min scheduled` : ""}`,
+          )}${scheduledMinutes < estimateMinutes ? ` · ${scheduledMinutes} of ${estimateMinutes} min scheduled` : ""}`,
         });
       } catch {
         setPlanError("Planning failed — check your calendar and try again.");
