@@ -120,7 +120,17 @@
     "reopenA11y": "Reabrir {{title}}",
     "completeA11y": "Completar {{title}}",
     "focusOnA11y": "Concentrarse en {{title}}",
-    "blocked": "bloqueada"
+    "blocked": "bloqueada",
+    "viewList": "Lista",
+    "viewBoard": "Tablero",
+    "board": {
+      "todo": "Por hacer",
+      "doing": "En curso",
+      "done": "Hechas",
+      "emptyCol": "Nada aquí",
+      "moveLeftA11y": "Mover {{title}} a la columna anterior",
+      "moveRightA11y": "Mover {{title}} a la columna siguiente"
+    }
   },
   "fenceTime": "Empezar sesión de foco para esta tarea"
 }

@@ -120,7 +120,17 @@
     "reopenA11y": "Reopen {{title}}",
     "completeA11y": "Complete {{title}}",
     "focusOnA11y": "Focus on {{title}}",
-    "blocked": "blocked"
+    "blocked": "blocked",
+    "viewList": "List",
+    "viewBoard": "Board",
+    "board": {
+      "todo": "To do",
+      "doing": "Doing",
+      "done": "Done",
+      "emptyCol": "Nothing here",
+      "moveLeftA11y": "Move {{title}} to previous column",
+      "moveRightA11y": "Move {{title}} to next column"
+    }
   },
   "fenceTime": "Start a focus session for this task"
 }

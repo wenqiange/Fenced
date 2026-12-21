@@ -46,6 +46,7 @@ export interface LocalTask {
   /** Local project id. */
   projectId: string | null;
   checklist: ChecklistItem[];
+  kanbanColumn?: "todo" | "doing" | "done";
   createdAt: string;
   updatedAt: string;
 }
@@ -391,6 +392,7 @@ function normalizeTask(raw: Raw<LocalTask> & { id: string; title: string }): Loc
     blockedByTaskIds: raw.blockedByTaskIds ?? [],
     projectId: raw.projectId ?? null,
     checklist: raw.checklist ?? [],
+    kanbanColumn: raw.kanbanColumn,
     createdAt: raw.createdAt ?? nowIso(),
     updatedAt: raw.updatedAt ?? raw.createdAt ?? nowIso(),
   };
@@ -1105,6 +1107,26 @@ export function updateLocalCirclePresence(
             focusingSubjects: subjects,
           }
         : c
+    ),
+  });
+}
+
+/**
+ * Moves a task to a Kanban column; moving into or out of `done` syncs
+ * completion via `toggleTask`.
+ */
+export function moveTaskKanbanColumn(id: string, target: "todo" | "doing" | "done") {
+  const existing = state.tasks.find((t) => t.id === id);
+  if (!existing) return;
+  if (target === "done") {
+    if (!existing.completed) toggleTask(id);
+    return;
+  }
+  if (existing.completed) toggleTask(id);
+  commit({
+    ...state,
+    tasks: state.tasks.map((t) =>
+      t.id === id ? { ...t, kanbanColumn: target, updatedAt: nowIso() } : t,
     ),
   });
 }

@@ -17,7 +17,8 @@ import { getTasksEmptyState } from "../../src/lib/empty-states";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { useLanguage, useTranslation } from "../../src/lib/i18n";
 import { formatDateTime } from "../../src/lib/i18n/format";
-import { addTask, deleteTask, groupTasks, toggleTask, type LocalTask } from "../../src/lib/local-store";
+import { addTask, deleteTask, groupTasks, moveTaskKanbanColumn, toggleTask, type LocalTask } from "../../src/lib/local-store";
+import { adjacentKanbanColumn, groupTasksForKanban, KANBAN_COLUMNS } from "../../src/lib/kanban";
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
@@ -73,6 +74,7 @@ export default function TasksScreen() {
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [viewMode, setViewMode] = useState<"list" | "board">("list");
   const [tag, setTag] = useState<string | null>(null);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [aiPreview, setAiPreview] = useState<ParsedTask | null>(null);
@@ -197,12 +199,25 @@ export default function TasksScreen() {
             <Txt variant="title1" accessibilityRole="header">
               {tr("list.title")}
             </Txt>
-            <AnimatedPressable onPress={() => router.push("/time-block")} style={s.planChip} accessibilityLabel={tr("list.scheduleA11y")} haptic="selection">
-              <Ionicons name="calendar-outline" size={16} color={t.accent} />
-              <Txt variant="caption" tone="accent">
-                {tr("list.schedule")}
-              </Txt>
-            </AnimatedPressable>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <AnimatedPressable
+                onPress={() => setViewMode(viewMode === "list" ? "board" : "list")}
+                style={s.planChip}
+                accessibilityLabel={viewMode === "list" ? tr("list.viewBoard") : tr("list.viewList")}
+                haptic="selection"
+              >
+                <Ionicons name={viewMode === "list" ? "grid-outline" : "list-outline"} size={16} color={t.accent} />
+                <Txt variant="caption" tone="accent">
+                  {viewMode === "list" ? tr("list.viewBoard") : tr("list.viewList")}
+                </Txt>
+              </AnimatedPressable>
+              <AnimatedPressable onPress={() => router.push("/time-block")} style={s.planChip} accessibilityLabel={tr("list.scheduleA11y")} haptic="selection">
+                <Ionicons name="calendar-outline" size={16} color={t.accent} />
+                <Txt variant="caption" tone="accent">
+                  {tr("list.schedule")}
+                </Txt>
+              </AnimatedPressable>
+            </View>
           </View>
           <View style={s.searchBar}>
             <Ionicons name="search-outline" size={18} color={t.textMuted} />
@@ -236,6 +251,96 @@ export default function TasksScreen() {
           </ScrollView>
         </View>
 
+        {viewMode === "board" ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={s.boardScroll}
+          >
+            {(() => {
+              const boardTasks = tasks.filter((item) => {
+                if (projectId && item.projectId !== projectId) return false;
+                if (tag && !item.tags.includes(tag)) return false;
+                if (search.trim()) {
+                  const q = search.trim().toLowerCase();
+                  const hit =
+                    item.title.toLowerCase().includes(q) ||
+                    item.tags.some((tg) => tg.toLowerCase().includes(q));
+                  if (!hit) return false;
+                }
+                return true;
+              });
+              const grouped = groupTasksForKanban(boardTasks);
+              return KANBAN_COLUMNS.map((col) => {
+                const colTasks = grouped[col];
+                const prevCol = adjacentKanbanColumn(col, -1);
+                const nextCol = adjacentKanbanColumn(col, 1);
+                return (
+                  <View key={col} style={s.boardColumn}>
+                    <View style={s.boardColHeader}>
+                      <Txt variant="label" tone="muted">
+                        {tr(`list.board.${col}`)}
+                      </Txt>
+                      <Badge label={String(colTasks.length)} tone="neutral" />
+                    </View>
+                    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 16 }}>
+                      {colTasks.length === 0 ? (
+                        <Txt variant="caption" tone="muted" style={{ paddingVertical: 12 }}>
+                          {tr("list.board.emptyCol")}
+                        </Txt>
+                      ) : (
+                        colTasks.map((item) => (
+                          <View key={item.id} style={s.boardCard}>
+                            <AnimatedPressable
+                              onPress={() => router.push({ pathname: "/task/[id]", params: { id: item.id } })}
+                            >
+                              <Txt
+                                variant="callout"
+                                weight="600"
+                                numberOfLines={2}
+                                style={item.completed ? { textDecorationLine: "line-through", opacity: 0.6 } : undefined}
+                              >
+                                {item.title}
+                              </Txt>
+                              <View style={[s.metaRow, { marginTop: 6 }]}>
+                                {item.dueAt && <Meta icon="calendar-outline" text={fmtDue(item.dueAt)} />}
+                                {item.estimateMinutes != null && <Meta icon="timer-outline" text={`${item.estimateMinutes}m`} />}
+                              </View>
+                            </AnimatedPressable>
+                            <View style={s.boardActions}>
+                              {prevCol ? (
+                                <AnimatedPressable
+                                  onPress={() => moveTaskKanbanColumn(item.id, prevCol)}
+                                  accessibilityLabel={tr("list.board.moveLeftA11y", { title: item.title })}
+                                  style={s.boardMoveBtn}
+                                  hitSlop={8}
+                                >
+                                  <Ionicons name="arrow-back" size={14} color={t.textMuted} />
+                                </AnimatedPressable>
+                              ) : (
+                                <View style={{ width: 28 }} />
+                              )}
+                              {nextCol && (
+                                <AnimatedPressable
+                                  onPress={() => moveTaskKanbanColumn(item.id, nextCol)}
+                                  accessibilityLabel={tr("list.board.moveRightA11y", { title: item.title })}
+                                  style={s.boardMoveBtn}
+                                  hitSlop={8}
+                                >
+                                  <Ionicons name="arrow-forward" size={14} color={t.accent} />
+                                </AnimatedPressable>
+                              )}
+                            </View>
+                          </View>
+                        ))
+                      )}
+                    </ScrollView>
+                  </View>
+                );
+              });
+            })()}
+          </ScrollView>
+        ) : (
         <SectionList
           sections={sections}
           keyExtractor={(item) => item.id}
@@ -287,6 +392,7 @@ export default function TasksScreen() {
           )}
           renderItem={({ item }) => <TaskRow task={item} projectName={projects.find((p) => p.id === item.projectId)?.name} />}
         />
+        )}
 
         <View style={s.quickAdd}>
           {preview && input.trim().length > 0 && (
@@ -530,4 +636,42 @@ const createStyles = (t: ThemeColors) =>
       fontSize: 16,
     },
     addButton: { width: 48, height: 48, borderRadius: radii.md, backgroundColor: t.primary, alignItems: "center", justifyContent: "center" },
+    boardScroll: { paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
+    boardColumn: {
+      width: 260,
+      backgroundColor: t.surface,
+      borderRadius: radii.lg,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: t.borderSubtle,
+    },
+    boardColHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 10,
+    },
+    boardCard: {
+      backgroundColor: t.bg,
+      borderRadius: radii.md,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: t.cardBorder,
+    },
+    boardActions: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: 10,
+      paddingTop: 8,
+      borderTopWidth: 1,
+      borderColor: t.borderSubtle,
+    },
+    boardMoveBtn: {
+      width: 28,
+      height: 28,
+      borderRadius: radii.sm,
+      backgroundColor: t.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
   });
