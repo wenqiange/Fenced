@@ -6,6 +6,7 @@ import { AppState } from "react-native";
 import { localId } from "./ids";
 import type { DistractionCategory, Intent } from "./onboarding-state";
 import { INTENT_DEFAULTS } from "./onboarding-state";
+import { refreshDemoRoom } from "./rooms";
 import type { ActiveSession } from "./session-engine";
 import { dateKey } from "./stats";
 import { clearOutbox, enqueue } from "./sync/outbox";
@@ -243,13 +244,13 @@ export const DEFAULT_GLOBAL_CIRCLES: LocalCircle[] = [
     name: "Biblioteca Global Silenciosa",
     description: "Espacio abierto 24/7 de body doubling silencioso para estudiantes y autodidactas.",
     inviteCode: "GLOBAL-24",
-    circleFocusMinutes: 14250,
-    // Consistent with the member list below (4 of 5 focusing), never invented
-    // headline numbers: the room is labelled as a demo sample everywhere.
+    // No invented focus totals: a demo room starts at zero until real
+    // sessions land in it. Counts and subjects derive from the member list.
+    circleFocusMinutes: 0,
     activeCount: 4,
     totalMembers: 5,
     demo: true,
-    focusingSubjects: ["Matemáticas", "Derecho", "Selectividad", "Programación"],
+    focusingSubjects: ["Biología Celular", "Física Cuántica", "Historia de España", "Álgebra Lineal"],
     members: [
       { id: "gm-1", userId: "u-1", displayName: "Lucía", avatarSeed: "lucia", isFocusing: true, currentSubject: "Biología Celular" },
       { id: "gm-2", userId: "u-2", displayName: "Marc", avatarSeed: "marc", isFocusing: true, currentSubject: "Física Cuántica" },
@@ -450,7 +451,9 @@ function migrate(parsed: Raw<LocalAppState>): LocalAppState {
     classSchedule: parsed.classSchedule ?? null,
     familyPact: parsed.familyPact ?? null,
     distractionDebtSpends: parsed.distractionDebtSpends ?? [],
-    circles: parsed.circles?.length ? parsed.circles : DEFAULT_GLOBAL_CIRCLES,
+    // Stored installs predate demo labelling: refresh the seeded room on load
+    // so old invented numbers never come back as real-looking data.
+    circles: parsed.circles?.length ? parsed.circles.map(refreshDemoRoom) : DEFAULT_GLOBAL_CIRCLES,
     activeCircleId: parsed.activeCircleId ?? null,
   };
 }
