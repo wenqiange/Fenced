@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { summarizeCirclePresence, type CoFocusCircle, type CoFocusMember } from "@fenced/core";
 import { router, authedProcedure } from "../init";
 import { coFocusCircles, circleMembers, users } from "../../db/schema";
+import { canPurchase } from "../../integrations/stripe";
 
 function randomInviteCode(): string {
   const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -72,7 +73,8 @@ export const circleRouter = router({
         },
       });
 
-      if (!circle) {
+      // Members only: a room id alone must not reveal who is in it.
+      if (!circle || !circle.members.some((m) => m.userId === ctx.userId)) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Study room not found" });
       }
 
@@ -132,6 +134,9 @@ export const circleRouter = router({
 
       if (!user) {
         throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+      }
+      if (canPurchase(ctx.ageBand) && user.planTier === "free") {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Creating rooms needs Fenced Pro" });
       }
 
       let inviteCode = randomInviteCode();

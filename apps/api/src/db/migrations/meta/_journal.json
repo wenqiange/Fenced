@@ -8,6 +8,20 @@
       "when": 1793791491305,
       "tag": "0000_serious_wrecking_crew",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797887723374,
+      "tag": "0001_launch_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797888224068,
+      "tag": "0002_billing_feedback",
+      "breakpoints": true
     }
   ]
 }

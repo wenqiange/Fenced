@@ -5,6 +5,7 @@ import { AgeBand, AssuranceMethod, type AgeBand as AgeBandT } from "@fenced/core
 import { requiresParentalConsent } from "@fenced/policy";
 import type { Database } from "../../db";
 import { activeConsent } from "../../consent";
+import { deleteCustomer } from "../../integrations/stripe";
 import { router, authedProcedure, signedInProcedure, publicProcedure } from "../init";
 
 import {
@@ -360,6 +361,15 @@ export const userRouter = router({
 
   // Signed-in, not authed: a login with no profile row must still be deletable.
   deleteAccount: signedInProcedure.mutation(async ({ ctx }) => {
+    if (ctx.userId) {
+      const [billing] = await ctx.db
+        .select({ customerId: users.stripeCustomerId })
+        .from(users)
+        .where(eq(users.id, ctx.userId));
+      // Before the row goes: once it is gone nothing links the user to the
+      // subscription and it would keep charging. A failure aborts the deletion.
+      if (billing?.customerId) await deleteCustomer(billing.customerId);
+    }
     await ctx.db.transaction(async (tx) => {
       if (ctx.userId) {
         await tx.delete(consentEvents).where(eq(consentEvents.userId, ctx.userId));

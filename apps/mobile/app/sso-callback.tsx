@@ -19,18 +19,22 @@ export default function SSOCallbackScreen() {
   }>();
   const [error, setError] = useState<string | null>(null);
   const attemptedVerifierRef = useRef<string | null>(null);
+  const finishedRef = useRef(false);
 
   useEffect(() => {
     WebBrowser.maybeCompleteAuthSession();
   }, []);
 
   useEffect(() => {
-    if (!auth.isLoaded || !auth.isSignedIn) return;
+    if (!auth.isLoaded || !auth.isSignedIn || finishedRef.current) return;
+    finishedRef.current = true;
 
     void (async () => {
       try {
         const displayName = auth.user?.displayName ?? "You";
-        await ensureProfileAfterAuth(api, displayName, auth.user?.email ?? null);
+        await ensureProfileAfterAuth(api, displayName, auth.user?.email ?? null, {
+          timeoutMs: 4000,
+        });
       } catch (e) {
         console.warn("[sso-callback] Failed to ensure profile:", e);
       }
@@ -103,7 +107,10 @@ export default function SSOCallbackScreen() {
           </Pressable>
         </>
       ) : (
-        <ActivityIndicator size="large" color="#6366f1" />
+        <>
+          <ActivityIndicator size="large" color="#6366f1" />
+          <Text style={styles.statusText}>Signing you in…</Text>
+        </>
       )}
     </View>
   );
@@ -134,5 +141,9 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 15,
     fontWeight: "600",
+  },
+  statusText: {
+    color: "#9ca3af",
+    fontSize: 14,
   },
 });

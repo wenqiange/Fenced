@@ -11,9 +11,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth, isNeonAuthConfigured } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
+import { resolveApiBaseUrl } from "../../src/lib/api-url";
 import {
   ensureProfileAfterAuth,
   pullOnboardingProfile,
@@ -87,17 +88,27 @@ function NeonAuthScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const finishedRef = useRef(false);
 
   const busy = finishing || submitting;
 
+  // Wake the API early (e.g. Render free-tier cold start) while the user signs in.
   useEffect(() => {
-    if (!auth.isLoaded || !auth.isSignedIn || finishing) return;
+    const baseUrl = resolveApiBaseUrl().replace(/\/+$/, "");
+    void fetch(`${baseUrl}/health`).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!auth.isLoaded || !auth.isSignedIn || finishedRef.current) return;
+    finishedRef.current = true;
     void (async () => {
       try {
         setFinishing(true);
         const displayName = auth.user?.displayName ?? "You";
         try {
-          await ensureProfileAfterAuth(api, displayName, auth.user?.email ?? null);
+          await ensureProfileAfterAuth(api, displayName, auth.user?.email ?? null, {
+            timeoutMs: 4000,
+          });
         } catch (e) {
           console.warn("[auth] Failed to ensure profile:", e);
         }
@@ -109,11 +120,12 @@ function NeonAuthScreen() {
           router.push("/(onboarding)/intent");
         }
       } catch (err: any) {
+        finishedRef.current = false;
         setError(err?.message || "Failed to finalize authentication");
         setFinishing(false);
       }
     })();
-  }, [auth.isLoaded, auth.isSignedIn, auth.user, api, finishing]);
+  }, [auth.isLoaded, auth.isSignedIn, auth.user, api]);
 
   async function run(action: () => Promise<void>) {
     setError(null);

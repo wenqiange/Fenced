@@ -4,12 +4,12 @@ import { z } from "zod";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { appRouter } from "./trpc/routers";
 import { createContext, type AppVariables } from "./trpc/context";
 import { resolveAuth } from "./auth";
 import { db } from "./db";
-import { calendarConnections, calendarFeeds, consentEvents, users } from "./db/schema";
+import { calendarConnections, calendarFeeds, consentEvents, feedback, users } from "./db/schema";
 import { canAccess } from "@fenced/policy";
 import {
   exchangeCode,
@@ -37,6 +37,7 @@ import {
   verifyStripeSignature,
 } from "./integrations/billing";
 
+import { fetchSubscription } from "./integrations/stripe";
 import { rateLimit } from "./rate-limit";
 import { processStreakRollover } from "./jobs/streak-rollover";
 import { processRetentionEnforcement } from "./jobs/retention-enforcement";
@@ -134,10 +135,7 @@ app.post("/api/feedback", async (c) => {
   if (!parsed.success) {
     return c.json({ error: "Malformed feedback", details: parsed.error.issues }, 400);
   }
-  // Structured non-PII intake log (no user identifiers stored).
-  console.info(
-    `[feedback] category=${parsed.data.category} locale=${parsed.data.locale ?? "unknown"} len=${parsed.data.message.length}`,
-  );
+  await db.insert(feedback).values(parsed.data);
   return c.json({ ok: true, receivedAt: new Date().toISOString() }, 201);
 });
 
@@ -404,16 +402,20 @@ app.post("/webhooks/billing/revenuecat", async (c) => {
     return c.json({ ok: true, ignored: true });
   }
 
+  // Anonymous RevenueCat ids are not UUIDs and belong to no account here.
+  if (!z.string().uuid().safeParse(event.app_user_id).success) {
+    return c.json({ ok: true, ignored: true });
+  }
   await db
     .update(users)
     .set({ planTier: nextPlan, updatedAt: new Date() })
-    .where(eq(users.id, event.app_user_id));
+    .where(and(eq(users.id, event.app_user_id), eq(users.proLifetime, false)));
 
   return c.json({ ok: true, planTier: nextPlan });
 });
 
 /**
- * Stripe team/seat subscription webhook (Phase 6).
+ * Stripe webhook: subscriptions and the one-time founder purchase.
  * Verifies `Stripe-Signature` HMAC-SHA256 with a 5-minute replay window.
  */
 app.post("/webhooks/billing/stripe", async (c) => {
@@ -427,34 +429,45 @@ app.post("/webhooks/billing/stripe", async (c) => {
     return c.json({ error: "Invalid Stripe signature" }, 401);
   }
 
-  let payload: {
-    type?: string;
-    data?: {
-      object?: {
-        status?: string;
-        metadata?: { userId?: string; planTier?: string };
-      };
-    };
-  };
+  let payload: { type?: string; data?: { object?: Record<string, unknown> } };
   try {
     payload = JSON.parse(rawBody);
   } catch {
     return c.json({ error: "Invalid JSON payload" }, 400);
   }
 
-  const sub = payload.data?.object;
-  const userId = sub?.metadata?.userId;
-  if (!userId || !sub?.status) {
-    return c.json({ ok: true, ignored: true });
+  const type = payload.type ?? "";
+  const object = payload.data?.object ?? {};
+  const uuid = z.string().uuid();
+
+  if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
+    const userId = uuid.safeParse(object.client_reference_id);
+    if (!userId.success) return c.json({ ok: true, ignored: true });
+    const founderPaid = object.mode === "payment" && object.payment_status === "paid";
+    await db
+      .update(users)
+      .set({
+        ...(typeof object.customer === "string" ? { stripeCustomerId: object.customer } : {}),
+        ...(founderPaid ? { planTier: "pro" as const, proLifetime: true } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId.data));
+    return c.json({ ok: true });
   }
 
-  const nextPlan = mapStripeSubscriptionStatusToPlan(sub.status, sub.metadata?.planTier);
-  await db
-    .update(users)
-    .set({ planTier: nextPlan, updatedAt: new Date() })
-    .where(eq(users.id, userId));
+  if (type.startsWith("customer.subscription.") && typeof object.id === "string") {
+    const subscription = await fetchSubscription(object.id);
+    const userId = uuid.safeParse(subscription.metadata?.userId);
+    if (!userId.success) return c.json({ ok: true, ignored: true });
+    const nextPlan = mapStripeSubscriptionStatusToPlan(subscription.status);
+    await db
+      .update(users)
+      .set({ planTier: nextPlan, stripeCustomerId: subscription.customer, updatedAt: new Date() })
+      .where(and(eq(users.id, userId.data), eq(users.proLifetime, false)));
+    return c.json({ ok: true, planTier: nextPlan });
+  }
 
-  return c.json({ ok: true, planTier: nextPlan });
+  return c.json({ ok: true, ignored: true });
 });
 
 /**

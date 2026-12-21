@@ -91,7 +91,8 @@ export function mapStripeSubscriptionStatusToPlan(
   status: string,
   tierMetadata?: string,
 ): PlanTier {
-  if (status === "active" || status === "trialing") {
+  // past_due: Stripe is still retrying the card, so access continues meanwhile.
+  if (status === "active" || status === "trialing" || status === "past_due") {
     return tierMetadata === "team" ? "team" : "pro";
   }
   return "free";

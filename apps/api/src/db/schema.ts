@@ -55,6 +55,9 @@ export const users = pgTable("users", {
   displayName: text("display_name").notNull(),
   ageBand: ageBandEnum("age_band").notNull(),
   planTier: planTierEnum("plan_tier").notNull().default("free"),
+  /** One-time founder purchase: no later subscription event may downgrade it. */
+  proLifetime: boolean("pro_lifetime").notNull().default(false),
+  stripeCustomerId: text("stripe_customer_id"),
   jurisdiction: text("jurisdiction").notNull(),
   assuranceMethod: assuranceMethodEnum("assurance_method").notNull(),
   assuranceAt: timestamp("assurance_at", { withTimezone: true }),
@@ -385,6 +388,15 @@ export const consentEvents = pgTable(
     uniqueIndex("uq_consent_events_vendor_ref").on(table.vendorRef),
   ]
 );
+
+/** In-app feedback. Deliberately has no user column: messages are anonymous. */
+export const feedback = pgTable("feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  category: text("category").notNull(),
+  message: text("message").notNull(),
+  locale: text("locale"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const streaks = pgTable("streaks", {
   userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),

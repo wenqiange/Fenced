@@ -40,17 +40,16 @@ export async function pushOnboardingProfile(
   email?: string | null
 ): Promise<boolean> {
   const o = getOnboardingState();
-  const ageBand = o.ageBand ?? "adult";
-  const assuranceMethod = o.assuranceMethod ?? "neutral-screen";
-  const jurisdiction = o.jurisdiction || "US";
+  // Until the age screen is answered nothing (name, email, band) leaves the device.
+  if (!o.ageBand || !o.assuranceMethod) return false;
 
   try {
     await client.user.ensureProfile.mutate({
       displayName: displayName ?? o.displayName ?? "You",
       email: email ?? undefined,
-      ageBand,
-      jurisdiction,
-      assuranceMethod,
+      ageBand: o.ageBand,
+      jurisdiction: o.jurisdiction || "US",
+      assuranceMethod: o.assuranceMethod,
       childrensCodeApplies: o.childrensCodeApplies ?? false,
       guardianEmail: o.guardianEmail,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -112,31 +111,47 @@ export async function pullOnboardingProfile(client: Client): Promise<boolean> {
 export async function ensureProfileAfterAuth(
   client: Client,
   displayName: string,
-  email: string | null
+  email: string | null,
+  opts?: { timeoutMs?: number }
 ): Promise<void> {
-  // 1. Pull existing profile from DB first to see if user has already completed onboarding
-  const pulled = await pullOnboardingProfile(client);
-  const local = getOnboardingState();
+  const work = (async () => {
+    // 1. Pull existing profile from DB first to see if user has already completed onboarding
+    const pulled = await pullOnboardingProfile(client);
+    const local = getOnboardingState();
 
-  if (pulled && (local.completed || local.intent)) {
-    if (!local.completed && local.intent) {
-      updateOnboardingState({ completed: true });
+    if (pulled && (local.completed || local.intent)) {
+      if (!local.completed && local.intent) {
+        updateOnboardingState({ completed: true });
+      }
+      return;
     }
-    return;
+
+    // 2. New account: push only once the age screen has been answered. Until then
+    // the app runs on-device and `syncAllowed` stays false.
+    if (!local.ageBand) return;
+
+    await pushOnboardingProfile(client, displayName, email);
+    await pullOnboardingProfile(client);
+  })();
+
+  if (!opts?.timeoutMs) {
+    return work;
   }
 
-  // 2. If new user or ageBand is missing, ensure safe defaults for authenticated Google account
-  if (!local.ageBand || !local.assuranceMethod) {
-    updateOnboardingState({
-      ageBand: local.ageBand ?? "adult",
-      assuranceMethod: local.assuranceMethod ?? "neutral-screen",
-      jurisdiction: local.jurisdiction || "US",
-    });
-  }
+  // Prevent unhandled rejections if the background work fails after the UI moves on.
+  void work.catch(() => {});
 
-  // 3. Push initial profile to establish user record on the server, then pull
-  await pushOnboardingProfile(client, displayName, email);
-  await pullOnboardingProfile(client);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      work,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, opts.timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function syncProfileIfSignedIn(

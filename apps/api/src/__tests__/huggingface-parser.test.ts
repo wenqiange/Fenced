@@ -1,10 +1,15 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { parseTaskWithHuggingFace } from "../ai-huggingface";
 import { getAiRuntime, __resetAiRuntimeCache } from "../ai-runtime";
 import { generateParsedTask, isAiEnabled } from "@fenced/ai";
 
-describe("Hugging Face local LLM task parser", () => {
+// The local model needs a Python with torch, which CI and the API host do not have.
+const hasTorch =
+  spawnSync(process.env.PYTHON_PATH ?? "python3", ["-c", "import torch, transformers"], { timeout: 60_000 }).status === 0;
+
+describe("Hugging Face local LLM task parser", { skip: !hasTorch && "torch not installed" }, () => {
   it("parses task with priority, tags and date using local Hugging Face model", async () => {
     const res = await parseTaskWithHuggingFace({
       rawText: "Preparar documentació del projecte demà a les 10h !urgent #feina 30m",
