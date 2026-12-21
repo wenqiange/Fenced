@@ -34,6 +34,13 @@ const TIME_12H_RE = /\b(?:(?:at|a\s+las?|a\s+les?|@)\s+)?(\d{1,2})(?::(\d{2}))?\
 const TIME_DAYPART_RE =
   /\ba\s+l[ae]s?\s+(\d{1,2})(?::([0-5]\d))?\s*h?\s+(?:de\s+la|del)\s+(mañana|madrugada|tarde|noche|matí|matinada|tarda|vespre|nit)(?![\p{L}\p{N}])/iu;
 const TIME_24H_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s+([01]?\d|2[0-3]):([0-5]\d)\b/i;
+const TIME_BARE_24H_RE = /(?<![\p{L}\p{N}:])([01]?\d|2[0-3]):([0-5]\d)(?![\p{L}\p{N}:])/gu;
+// Bare HH:MM is a clock time unless framed by book/ratio/duration nouns
+// (e.g. "read chapter 12:30 pages" or "aspect ratio 16:09").
+const NON_TIME_PREFIX_RE =
+  /\b(?:chapter|ch\.?|cap[íi]tulo|cap[íi]tol|section|secci[óo]n?|verse|vers[íi]culo|versicle|pages?|p[áa]ginas?|p[àa]gines?|ratio|scale|escala|part|parte|episode|episodio|episodi|ep\.?|vol\.?|v\.|pp?\.?)\s+$/iu;
+const NON_TIME_SUFFIX_RE =
+  /^\s+(?:pages?|p[áa]ginas?|p[àa]gines?|lines?|l[íi]neas?|l[íi]nies?|verses?|min(?:ute)?s?|minutos?|minuts?|sec(?:ond)?s?|segundos?|segons?|pts?|points?|puntos?|punts?)(?![\p{L}\p{N}])/iu;
 const TIME_HOUR_H_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s*(\d{1,2})\s*h\b/i;
 const TIME_BARE_HOUR_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s+(\d{1,2})\b(?!\s*[:.]\d)/i;
 
@@ -218,6 +225,20 @@ export function extractTime(input: string): ExtractedTime | null {
         meridiemAssumed: false,
       };
     }
+  }
+
+  const bare24Re = new RegExp(TIME_BARE_24H_RE.source, TIME_BARE_24H_RE.flags);
+  let mBare24: RegExpExecArray | null;
+  while ((mBare24 = bare24Re.exec(input)) !== null) {
+    const before = input.slice(0, mBare24.index);
+    const after = input.slice(mBare24.index + mBare24[0].length);
+    if (NON_TIME_PREFIX_RE.test(before) || NON_TIME_SUFFIX_RE.test(after)) continue;
+    return {
+      hours: parseInt(mBare24[1], 10),
+      minutes: parseInt(mBare24[2], 10),
+      match: mBare24[0],
+      meridiemAssumed: false,
+    };
   }
 
   const bare = TIME_BARE_HOUR_RE.exec(input);

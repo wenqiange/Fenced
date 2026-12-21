@@ -6,7 +6,25 @@ import type { Ambiguity, ParsedRecurrence, ParsedTask } from "./types";
 export type { DateLocale } from "./datetime";
 
 const TAG_RE = /#([\p{L}\p{N}_-]+)/gu;
-const PRIORITY_RE = /!(none|low|medium|high|urgent)\b/i;
+const PRIORITY_ALIASES: Record<string, Priority> = {
+  none: "none",
+  ninguna: "none",
+  cap: "none",
+  low: "low",
+  baja: "low",
+  baixa: "low",
+  medium: "medium",
+  media: "medium",
+  mitjana: "medium",
+  high: "high",
+  alta: "high",
+  urgent: "urgent",
+  urgente: "urgent",
+};
+const PRIORITY_RE = new RegExp(
+  `!(${Object.keys(PRIORITY_ALIASES).join("|")})(?![\\p{L}\\p{N}_])`,
+  "iu",
+);
 // Not `\b`, which is ASCII-only and would read "2 hábitos" as two hours.
 const ESTIMATE_RE = /\b(?:(\d+)\s*h\s*(\d+)\s*m|(\d+)\s*h|(\d+)\s*m)(?![\p{L}\p{N}_])/iu;
 
@@ -72,7 +90,7 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
   let priority: Priority = "none";
   const prioMatch = PRIORITY_RE.exec(remaining);
   if (prioMatch) {
-    priority = prioMatch[1].toLowerCase() as Priority;
+    priority = PRIORITY_ALIASES[prioMatch[1].toLowerCase()] ?? "none";
     remaining = remaining.replace(prioMatch[0], "");
   }
 

@@ -134,6 +134,79 @@ describe("@fenced/nlp - Spanish, Catalan and English times", () => {
     expectDue("volver a las 12 de la noche", "volver", "2-12 0:00");
     assert.deepEqual(parseTaskInput("correr a las 9 de la mañana", THURSDAY, "es").ambiguities, []);
   });
+
+  it("parses bare HH:MM times without a preposition while skipping book/ratio/duration contexts", () => {
+    expectDue("reunión 15:00", "reunión", "2-12 15:00");
+    expectDue("call Ana 09:30", "call Ana", "2-12 9:30");
+    expectDue("dentista demà 9:15", "dentista", "2-13 9:15");
+    assert.deepEqual(parseTaskInput("reunión 15:00", THURSDAY, "es").ambiguities, []);
+
+    for (const nonTime of ["read chapter 12:30 pages", "aspect ratio 16:09", "watch clip 04:30 min"]) {
+      const res = parseTaskInput(nonTime, THURSDAY, "en");
+      assert.equal(res.dueAt, null, nonTime);
+      assert.equal(res.title, nonTime, nonTime);
+    }
+  });
+});
+
+describe("@fenced/nlp - Localized priority flags & app example tasks", () => {
+  it("parses Spanish, Catalan, and English priority flags", () => {
+    const cases: Array<[string, string, string]> = [
+      ["revisar apuntes !alta", "revisar apuntes", "high"],
+      ["revisar apuntes !baja", "revisar apuntes", "low"],
+      ["revisar apunts !baixa", "revisar apunts", "low"],
+      ["revisar apuntes !media", "revisar apuntes", "medium"],
+      ["revisar apunts !mitjana", "revisar apunts", "medium"],
+      ["entregar informe !urgente", "entregar informe", "urgent"],
+      ["lliurar informe !urgent", "lliurar informe", "urgent"],
+      ["leer !ninguna", "leer", "none"],
+      ["llegir !cap", "llegir", "none"],
+      ["submit !high", "submit", "high"],
+      ["submit !low", "submit", "low"],
+    ];
+    for (const [input, title, priority] of cases) {
+      const res = parseTaskInput(input, THURSDAY, "es");
+      assert.deepEqual([res.title, res.priority], [title, priority], input);
+    }
+  });
+
+  it("parses every example task shown in the en, es, and ca UI catalogs", () => {
+    const esFull = parseTaskInput("redacción mañana 15:00 #uni !alta 45m", THURSDAY, "es");
+    assert.equal(esFull.title, "redacción");
+    assert.equal(due(esFull.dueAt), "2-13 15:00");
+    assert.deepEqual(esFull.tags, ["uni"]);
+    assert.equal(esFull.priority, "high");
+    assert.equal(esFull.estimateMinutes, 45);
+    assert.equal(esFull.isAmbiguous, false);
+
+    const caFull = parseTaskInput("redacció demà 15:00 #uni !alta 45m", THURSDAY, "ca");
+    assert.equal(caFull.title, "redacció");
+    assert.equal(due(caFull.dueAt), "2-13 15:00");
+    assert.deepEqual(caFull.tags, ["uni"]);
+    assert.equal(caFull.priority, "high");
+    assert.equal(caFull.estimateMinutes, 45);
+    assert.equal(caFull.isAmbiguous, false);
+
+    const esShort = parseTaskInput("redacción mañana 15:00 45m", THURSDAY, "es");
+    assert.equal(esShort.title, "redacción");
+    assert.equal(due(esShort.dueAt), "2-13 15:00");
+    assert.equal(esShort.estimateMinutes, 45);
+    assert.equal(esShort.isAmbiguous, false);
+
+    const caShort = parseTaskInput("redacció demà 15:00 45m", THURSDAY, "ca");
+    assert.equal(caShort.title, "redacció");
+    assert.equal(due(caShort.dueAt), "2-13 15:00");
+    assert.equal(caShort.estimateMinutes, 45);
+    assert.equal(caShort.isAmbiguous, false);
+
+    const enFull = parseTaskInput("essay tomorrow 3pm #uni !high 45m", THURSDAY, "en");
+    assert.equal(enFull.title, "essay");
+    assert.equal(due(enFull.dueAt), "2-13 15:00");
+    assert.deepEqual(enFull.tags, ["uni"]);
+    assert.equal(enFull.priority, "high");
+    assert.equal(enFull.estimateMinutes, 45);
+    assert.equal(enFull.isAmbiguous, false);
+  });
 });
 
 describe("@fenced/nlp - Spanish, Catalan and English recurrence", () => {
