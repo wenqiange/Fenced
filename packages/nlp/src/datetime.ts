@@ -33,15 +33,22 @@ const TIME_12H_RE = /\b(?:(?:at|a\s+las?|a\s+les?|@)\s+)?(\d{1,2})(?::(\d{2}))?\
 // The spoken am/pm: "a las 9 de la mañana", "a les 9:30 del vespre".
 const TIME_DAYPART_RE =
   /\ba\s+l[ae]s?\s+(\d{1,2})(?::([0-5]\d))?\s*h?\s+(?:de\s+la|del)\s+(mañana|madrugada|tarde|noche|matí|matinada|tarda|vespre|nit)(?![\p{L}\p{N}])/iu;
-const TIME_24H_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s+([01]?\d|2[0-3]):([0-5]\d)\b/i;
+const TIME_24H_RE = /\b(?:at|en|a\s+las?|a\s+les?|@)\s+([01]?\d|2[0-3]):([0-5]\d)\b/i;
+// "15:00-16:30" (hyphen, en dash or em dash, preposition optional) is one time
+// range: the start is the due time and the whole span leaves the title.
+const TIME_RANGE_24H_RE =
+  /\b(?:(?:at|en|a\s+las?|a\s+les?|@)\s+)?([01]?\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)(?![\p{L}\p{N}])/iu;
 const TIME_BARE_24H_RE = /(?<![\p{L}\p{N}:])([01]?\d|2[0-3]):([0-5]\d)(?![\p{L}\p{N}:])/gu;
 // Bare HH:MM is a clock time unless framed by book/ratio/duration nouns
-// (e.g. "read chapter 12:30 pages" or "aspect ratio 16:09").
+// (e.g. "read chapter 12:30 pages", "aspect ratio 16:09", "read Juan 3:16").
 const NON_TIME_PREFIX_RE =
-  /\b(?:chapter|ch\.?|cap[íi]tulo|cap[íi]tol|section|secci[óo]n?|verse|vers[íi]culo|versicle|pages?|p[áa]ginas?|p[àa]gines?|ratio|scale|escala|part|parte|episode|episodio|episodi|ep\.?|vol\.?|v\.|pp?\.?)\s+$/iu;
+  /\b(?:chapters?|ch\.?|cap[íi]tulos?|cap[íi]tols?|sections?|seccions?|secciones?|verses?|vers[íi]culos?|versicles?|pages?|p[áa]ginas?|p[àa]gines?|ratios?|scales?|escalas?|parts?|partes?|episodes?|episodios?|episodis?|ep\.?|vol\.?|v\.|pp?\.?|juan|joan|mateo|mateu|marcos|marc|lucas|lluc|salmo|salmos|salmes|g[ée]nesis|g[èe]nesi|[ée]xodo|exodo|[èé]xode)\s+$/iu;
 const NON_TIME_SUFFIX_RE =
   /^\s+(?:pages?|p[áa]ginas?|p[àa]gines?|lines?|l[íi]neas?|l[íi]nies?|verses?|min(?:ute)?s?|minutos?|minuts?|sec(?:ond)?s?|segundos?|segons?|pts?|points?|puntos?|punts?)(?![\p{L}\p{N}])/iu;
-const TIME_HOUR_H_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s*(\d{1,2})\s*h\b/i;
+const TIME_HOUR_H_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s*(\d{1,2})(?::([0-5]\d))?\s*h\b/i;
+// "reunión 15:00h": a bare hour with minutes and the trailing h is a clock time.
+// Without minutes ("estudiar 3h") it reads as a duration, so it stays out.
+const TIME_BARE_HOUR_H_RE = /\b(\d{1,2}):([0-5]\d)\s*h\b(?![\p{L}])/iu;
 const TIME_BARE_HOUR_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s+(\d{1,2})\b(?!\s*[:.]\d)/i;
 
 interface DateWords {
@@ -204,6 +211,16 @@ export function extractTime(input: string): ExtractedTime | null {
     return { hours, minutes: spoken[2] ? parseInt(spoken[2], 10) : 0, match: spoken[0], meridiemAssumed: false };
   }
 
+  const range = TIME_RANGE_24H_RE.exec(input);
+  if (range) {
+    return {
+      hours: parseInt(range[1], 10),
+      minutes: parseInt(range[2], 10),
+      match: range[0],
+      meridiemAssumed: false,
+    };
+  }
+
   const m24 = TIME_24H_RE.exec(input);
   if (m24) {
     return {
@@ -220,8 +237,21 @@ export function extractTime(input: string): ExtractedTime | null {
     if (raw <= 23) {
       return {
         hours: raw,
-        minutes: 0,
+        minutes: mh[2] ? parseInt(mh[2], 10) : 0,
         match: mh[0],
+        meridiemAssumed: false,
+      };
+    }
+  }
+
+  const bh = TIME_BARE_HOUR_H_RE.exec(input);
+  if (bh) {
+    const raw = parseInt(bh[1], 10);
+    if (raw <= 23) {
+      return {
+        hours: raw,
+        minutes: parseInt(bh[2], 10),
+        match: bh[0],
         meridiemAssumed: false,
       };
     }

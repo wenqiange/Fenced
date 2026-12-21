@@ -147,6 +147,33 @@ describe("@fenced/nlp - Spanish, Catalan and English times", () => {
       assert.equal(res.title, nonTime, nonTime);
     }
   });
+
+  it("parses time ranges, prepositions and trailing h, and skips scripture references", () => {
+    // "15:00-16:30" is one span: the start is the due time, the whole match leaves the title.
+    expectDue("clase 15:00-16:30", "clase", "2-12 15:00");
+    expectDue("estudi a les 17:30-19:00", "estudi", "2-12 17:30");
+    expectDue("study 9:00-10:30", "study", "2-12 9:00");
+    // A preposition can introduce the time: "en 22:30" after a distance.
+    expectDue("correr 10k en 22:30", "correr 10k", "2-12 22:30");
+    expectDue("córrer 5K a les 6:30", "córrer 5K", "2-12 6:30");
+    // The trailing h marks a clock time when minutes are present.
+    expectDue("reunión 15:00h", "reunión", "2-12 15:00");
+    expectDue("a las 15:00h empezar", "empezar", "2-12 15:00");
+    // Without minutes the bare h reads as a duration, not a clock time.
+    assert.equal(parseTaskInput("estudiar 3h", THURSDAY, "es").dueAt, null);
+
+    // Plural book nouns and scripture references are not clock times.
+    for (const nonTime of [
+      "read chapters 12:30",
+      "ver capítulos 12:30",
+      "leer Juan 3:16",
+      "read Salmos 23:16",
+    ]) {
+      const res = parseTaskInput(nonTime, THURSDAY, "es");
+      assert.equal(res.dueAt, null, nonTime);
+      assert.equal(res.title, nonTime, nonTime);
+    }
+  });
 });
 
 describe("@fenced/nlp - Localized priority flags & app example tasks", () => {
