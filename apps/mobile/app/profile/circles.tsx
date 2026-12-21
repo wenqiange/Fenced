@@ -324,7 +324,15 @@ export default function CirclesScreen() {
       </ScrollView>
 
       {/* Join Modal */}
-      <Modal visible={joinModalVisible} transparent animationType="fade">
+      <Modal
+        visible={joinModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          setJoinModalVisible(false);
+          setJoinError(false);
+        }}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>{tr("joinModal.title")}</Text>
@@ -344,7 +352,13 @@ export default function CirclesScreen() {
               autoFocus
             />
             {joinError && (
-              <Text style={{ color: t.error, fontWeight: "600", marginTop: 4 }}>{tr("invalidCodeBody")}</Text>
+              <Text
+                style={{ color: t.error, fontWeight: "600", marginTop: 4 }}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+              >
+                {tr("invalidCodeBody")}
+              </Text>
             )}
             <View style={styles.modalButtons}>
               <Pressable
@@ -369,7 +383,14 @@ export default function CirclesScreen() {
       </Modal>
 
       {/* Create Modal */}
-      <Modal visible={createModalVisible} transparent animationType="fade">
+      <Modal
+        visible={createModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          setCreateModalVisible(false);
+        }}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>{tr("createModal.title")}</Text>

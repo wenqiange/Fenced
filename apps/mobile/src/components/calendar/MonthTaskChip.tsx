@@ -17,8 +17,11 @@ const CHIP_TEXT_MAX = 14;
  * gate slider). The drop point is the pointer's absolute window position —
  * the same coordinate space measureInWindow reports — so the cell under the
  * finger is the cell that receives the task, wherever on the chip the drag
- * started. Gesture-only on purpose: the cell around it keeps the keyboard- and
- * screen-reader-accessible path, the chip adds the pointer-only affordance.
+ * started. The dim starts on pan activation (onStart), not touch-down, and
+ * onFinalize clears it no matter how the gesture ended, so a plain tap never
+ * leaves the chip dimmed. Gesture-only on purpose: the cell around it keeps
+ * the keyboard- and screen-reader-accessible path, the chip adds the
+ * pointer-only affordance.
  */
 export function MonthTaskChip({
   task,
@@ -26,12 +29,14 @@ export function MonthTaskChip({
   onOpen,
   onDragStart,
   onDrop,
+  onDragEnd,
 }: {
   task: LocalTask;
   dragging: boolean;
   onOpen: () => void;
   onDragStart: (taskId: string) => void;
   onDrop: (taskId: string, x: number, y: number) => void;
+  onDragEnd: () => void;
 }) {
   const t = useThemeColors();
   const s = useThemedStyles(chipStyles);
@@ -39,6 +44,10 @@ export function MonthTaskChip({
   const handleDragStart = useCallback(() => {
     onDragStart(task.id);
   }, [task.id, onDragStart]);
+
+  const handleDragEnd = useCallback(() => {
+    onDragEnd();
+  }, [onDragEnd]);
 
   const handleDrop = useCallback(
     (x: number, y: number) => {
@@ -57,12 +66,18 @@ export function MonthTaskChip({
     .activeOffsetY([-12, 12])
     // Mouse drags on web can leave the chip mid-gesture; keep tracking them.
     .shouldCancelWhenOutside(false)
-    .onBegin(() => {
+    // onStart fires once the pan activates past the 12px offsets, so a plain
+    // tap never dims the chip and the grid is only measured for real drags.
+    // onFinalize clears the drag state no matter how the gesture ended.
+    .onStart(() => {
       runOnJS(handleDragStart)();
     })
     .onEnd((e, success) => {
       if (!success) return;
       runOnJS(handleDrop)(e.absoluteX, e.absoluteY);
+    })
+    .onFinalize(() => {
+      runOnJS(handleDragEnd)();
     });
 
   const tap = Gesture.Tap().onEnd(() => {

@@ -55,7 +55,7 @@ export function ToastHost({ children }: { children: ReactNode }) {
     setItems((current) => [...current.slice(-(MAX_VISIBLE - 1)), { id, text, tone }]);
     setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), TOAST_MS);
     // aria-live covers web and Android; iOS needs an explicit announcement.
-    if (Platform.OS !== "web") void AccessibilityInfo.announceForAccessibility(text);
+    if (Platform.OS === "ios") void AccessibilityInfo.announceForAccessibility(text);
   }, []);
 
   const api = useMemo(() => ({ show }), [show]);

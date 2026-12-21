@@ -417,14 +417,21 @@ function TaskLine({
         style={s.check}
         pressScale={0.85}
       >
-        {!task.completed && (
-          <Ionicons
-            name={keystone ? "diamond-outline" : "ellipse-outline"}
-            size={22}
-            color={overdue ? t.breach : keystone ? t.accentAlt : t.borderStrong}
-          />
-        )}
-        <AnimatedCheck size={22} checked={task.completed} color={t.success} />
+        {/* Fixed-size box: the circle and the check overlay each other, so
+            the checkmark animates in on completion without stacking in the
+            flow and shifting the circle off-center. */}
+        <View style={{ width: 22, height: 22 }}>
+          {!task.completed && (
+            <Ionicons
+              name={keystone ? "diamond-outline" : "ellipse-outline"}
+              size={22}
+              color={overdue ? t.breach : keystone ? t.accentAlt : t.borderStrong}
+            />
+          )}
+          <View style={StyleSheet.absoluteFill}>
+            <AnimatedCheck size={22} checked={task.completed} color={t.success} />
+          </View>
+        </View>
       </AnimatedPressable>
       <AnimatedPressable onPress={() => router.push(`/task/${task.id}`)} style={{ flex: 1, minHeight: 44, justifyContent: "center" }} pressScale={1}>
         <Txt variant="body" numberOfLines={1} tone={task.completed ? "muted" : "default"} style={task.completed && { textDecorationLine: "line-through" }}>

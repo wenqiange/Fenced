@@ -135,6 +135,10 @@ export default function CalendarScreen() {
     });
   };
 
+  // The chip's gesture finalizer calls this so a cancelled drag or a plain
+  // tap never leaves the chip dimmed.
+  const endDrag = () => setDragTaskId(null);
+
   const dropTask = (taskId: string, px: number, py: number) => {
     setDragTaskId(null);
     const geom = gridGeom.current;
@@ -375,6 +379,7 @@ export default function CalendarScreen() {
                           onOpen={() => router.push(`/task/${x.id}`)}
                           onDragStart={startDrag}
                           onDrop={dropTask}
+                          onDragEnd={endDrag}
                         />
                       ))}
                     </View>
