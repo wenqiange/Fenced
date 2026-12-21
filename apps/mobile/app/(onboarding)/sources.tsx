@@ -3,11 +3,12 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import {
-  completeOnboarding,
   DISTRACTION_CATEGORIES,
   setCategories,
   type DistractionCategory,
 } from "../../src/lib/onboarding-state";
+import { resolveNextDeferredRoute } from "../../src/lib/onboarding-flow";
+import { ensureDefaultFence } from "../../src/lib/local-store";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
@@ -32,11 +33,11 @@ export default function SourcesScreen() {
 
   function continueNext() {
     setCategories(selected);
-    completeOnboarding();
+    ensureDefaultFence(selected);
     if (auth.isSignedIn) {
       void pushOnboardingProfile(api, auth.user?.displayName, auth.user?.email);
     }
-    router.push("/(onboarding)/explainer");
+    router.push(resolveNextDeferredRoute("sources"));
   }
 
   return (

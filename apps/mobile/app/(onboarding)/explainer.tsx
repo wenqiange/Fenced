@@ -3,16 +3,22 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { FencedBlocking } from "@fenced/blocking";
 import { FenceDemo } from "../../src/components/fence";
+import { useAuth } from "../../src/lib/auth";
+import { useApi } from "../../src/lib/api";
+import { resolveNextDeferredRoute } from "../../src/lib/onboarding-flow";
 import {
   getOnboardingState,
   setPracticeMode,
 } from "../../src/lib/onboarding-state";
+import { pushOnboardingProfile } from "../../src/lib/sync/profile";
 import { useTranslation } from "../../src/lib/i18n";
 import { useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function ExplainerScreen() {
   const { t: tr } = useTranslation("onboarding");
   const styles = useThemedStyles(createStyles);
+  const auth = useAuth();
+  const api = useApi();
   const caps = FencedBlocking.getCapabilities();
 
   async function grant() {
@@ -22,12 +28,18 @@ export default function ExplainerScreen() {
 
     const practice = status !== "approved" || caps.practiceOnly;
     setPracticeMode(practice);
-    router.push("/(onboarding)/first-session");
+    if (auth.isSignedIn) {
+      void pushOnboardingProfile(api, auth.user?.displayName, auth.user?.email);
+    }
+    router.push(resolveNextDeferredRoute("explainer"));
   }
 
   function skip() {
     setPracticeMode(true);
-    router.push("/(onboarding)/first-session");
+    if (auth.isSignedIn) {
+      void pushOnboardingProfile(api, auth.user?.displayName, auth.user?.email);
+    }
+    router.push(resolveNextDeferredRoute("explainer"));
   }
 
   return (

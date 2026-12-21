@@ -17,6 +17,7 @@
     "countryA11y": "Country: {{country}}. Change",
     "change": "Change",
     "privacy": "Privacy rules for younger people differ by country.",
+    "privacyNoticeLink": "Read the privacy notice",
     "picker": "Country or region",
     "search": "Search",
     "searchA11y": "Search countries",
@@ -82,13 +83,49 @@
     "grant": "Turn on fencing",
     "skip": "Skip for now — practice mode"
   },
+  "firstTask": {
+    "kicker": "Step 1 of 2",
+    "title": "What do you need to study today?",
+    "subtitle": "Type one task naturally — add a time, day, or duration if you want.",
+    "placeholder": "e.g. Biology ch. 4 tomorrow 5pm 25m",
+    "inputA11y": "What do you need to study today",
+    "parsedLabel": "Understood as",
+    "tryExample": "Or try one of these",
+    "skip": "Skip — start focusing right away",
+    "suggestions": {
+      "one": "Review biology notes 25m",
+      "two": "Math exercises tomorrow 45m",
+      "three": "Read history chapter 1 15m"
+    }
+  },
   "first": {
+    "kicker": "Step 2 of 2",
     "title": "Try 5 minutes right now",
+    "durationTitle": "How long do you want to focus?",
+    "durationBody": "Pick a block and start your first session right now. You can adjust privacy, permissions, and calendar right after.",
+    "durationA11y": "First session duration",
+    "optionMinutes": "{{minutes}} minutes",
+    "minutesUnit": "minutes",
+    "deferredHint": "Your first run starts immediately in practice mode — app shielding and calendar setup wait until you finish.",
     "practiceBody": "Practice run — apps aren't fenced yet. You'll still see the timer and the fence grow.",
     "body": "Your fenced apps are covered for 5 minutes. Watch the first panel go up.",
     "practice": "Practice mode",
     "slide": "Slide to start 5 minutes",
+    "slideMinutes": "Slide to start {{minutes}} minutes",
+    "continueSetup": "Continue setup",
     "notNow": "Not now"
+  },
+  "calendar": {
+    "kicker": "Final step",
+    "title": "Bring in your calendar",
+    "body": "Connect Google Calendar to see classes and events next to your focus blocks, and keep your week in sync.",
+    "minorBody": "For younger accounts, schedules stay right on this device. You can export an .ics calendar anytime from You.",
+    "pointClasses": "See classes, exams, and deadlines on the same timeline",
+    "pointBlocks": "Choose two-way sync, import only, or export only",
+    "pointControl": "Disconnect or revoke access whenever you want",
+    "connect": "Connect Google Calendar",
+    "skip": "Maybe later",
+    "finish": "Go to Today"
   },
   "demo": {
     "caption": "Each picket is a few minutes of focus.",

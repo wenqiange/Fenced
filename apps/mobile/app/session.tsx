@@ -25,7 +25,8 @@ import {
   setUnacknowledgedCompletedSession,
   type SessionHistoryEntry,
 } from "../src/lib/local-store";
-import { completeOnboarding } from "../src/lib/onboarding-state";
+import { resolvePostSessionRoute } from "../src/lib/onboarding-flow";
+import { getOnboardingState, markFirstSessionCompleted } from "../src/lib/onboarding-state";
 import {
   beginSession,
   finishSession,
@@ -164,7 +165,7 @@ function SessionBody() {
   });
 
   function finishOnboarding() {
-    completeOnboarding();
+    markFirstSessionCompleted();
     if (auth.isSignedIn) void pushOnboardingProfile(api, auth.user?.displayName, auth.user?.email);
   }
 
@@ -215,6 +216,10 @@ function SessionBody() {
 
   // ─── Summary / celebration ────────────────────────────────────────────────
   if (summary) {
+    const postRoute = resolvePostSessionRoute({
+      isOnboardingSession: params.onboarding === "1",
+      onboarding: getOnboardingState(),
+    });
     return (
       <SessionSummary
         entry={summary}
@@ -222,7 +227,8 @@ function SessionBody() {
         taskTitle={linkedTask?.title ?? null}
         onMarkDone={linkedTask && !linkedTask.completed ? () => markTaskDone(linkedTask.id) : null}
         onKeepGoing={continueWedge}
-        onDone={() => router.replace("/(tabs)")}
+        continueToSetup={postRoute === "/(onboarding)/age"}
+        onDone={() => router.replace(postRoute)}
       />
     );
   }
@@ -433,6 +439,7 @@ function SessionSummary({
   taskTitle,
   onMarkDone,
   onKeepGoing,
+  continueToSetup,
   onDone,
 }: {
   entry: SessionHistoryEntry;
@@ -440,10 +447,11 @@ function SessionSummary({
   taskTitle: string | null;
   onMarkDone: (() => void) | null;
   onKeepGoing?: (() => void) | null;
+  continueToSetup?: boolean;
   onDone: () => void;
 }) {
   const t = useThemeColors();
-  const { t: tr } = useTranslation(["session", "common"]);
+  const { t: tr } = useTranslation(["session", "common", "onboarding"]);
   const s = useThemedStyles(styles);
   const [marked, setMarked] = useState(false);
   const complete = entry.status === "completed";
@@ -523,7 +531,7 @@ function SessionSummary({
       </ScrollView>
       {/* Sticky CTA: "Done" stays visible even on short desktop viewports. */}
       <View style={s.summaryFooter}>
-        <Button label={tr("common:done")} onPress={onDone} />
+        <Button label={continueToSetup ? tr("onboarding:first.continueSetup") : tr("common:done")} onPress={onDone} />
       </View>
     </SafeAreaView>
   );

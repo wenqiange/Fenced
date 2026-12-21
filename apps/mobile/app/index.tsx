@@ -3,6 +3,7 @@ import { Redirect } from "expo-router";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { useOnboarding } from "../src/hooks/use-onboarding";
 import { useAuth } from "../src/lib/auth";
+import { resolveInitialRoute } from "../src/lib/onboarding-flow";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 
 export default function Index() {
@@ -25,15 +26,7 @@ export default function Index() {
     );
   }
 
-  if (!auth.isSignedIn) {
-    return <Redirect href="/(onboarding)/auth" />;
-  }
-
-  if (onboarding.completed || onboarding.intent) {
-    return <Redirect href="/(tabs)" />;
-  }
-
-  return <Redirect href="/(onboarding)" />;
+  return <Redirect href={resolveInitialRoute({ isSignedIn: auth.isSignedIn, onboarding })} />;
 }
 
 const createStyles = (t: ThemeColors) =>

@@ -17,6 +17,7 @@
     "countryA11y": "País: {{country}}. Cambiar",
     "change": "Cambiar",
     "privacy": "Las normas de privacidad para menores cambian según el país.",
+    "privacyNoticeLink": "Leer el aviso de privacidad",
     "picker": "País o región",
     "search": "Buscar",
     "searchA11y": "Buscar países",
@@ -82,13 +83,49 @@
     "grant": "Activar la valla",
     "skip": "Omitir por ahora: modo de práctica"
   },
+  "firstTask": {
+    "kicker": "Paso 1 de 2",
+    "title": "¿Qué tienes que estudiar hoy?",
+    "subtitle": "Escribe una tarea con tus palabras: puedes añadir día, hora o duración.",
+    "placeholder": "ej. Tema 4 de biología mañana a las 17h 25m",
+    "inputA11y": "Qué tienes que estudiar hoy",
+    "parsedLabel": "Interpretado como",
+    "tryExample": "O prueba uno de estos",
+    "skip": "Omitir: empezar a concentrarme ya",
+    "suggestions": {
+      "one": "Repasar apuntes de biología 25m",
+      "two": "Ejercicios de mates mañana 45m",
+      "three": "Leer tema 1 de historia 15m"
+    }
+  },
   "first": {
+    "kicker": "Paso 2 de 2",
     "title": "Prueba 5 minutos ahora mismo",
+    "durationTitle": "¿Cuánto tiempo quieres estudiar?",
+    "durationBody": "Elige un bloque y empieza tu primera sesión ahora mismo. La privacidad, los permisos y el calendario vendrán después.",
+    "durationA11y": "Duración de la primera sesión",
+    "optionMinutes": "{{minutes}} minutos",
+    "minutesUnit": "minutos",
+    "deferredHint": "Tu primera sesión empieza al momento en modo de práctica: el bloqueo de apps y el calendario esperan hasta que termines.",
     "practiceBody": "Es una práctica: las apps aún no se bloquean, pero verás el temporizador y cómo crece la valla.",
     "body": "Tus apps bloqueadas quedan tapadas durante 5 minutos. Mira cómo se levanta el primer tramo.",
     "practice": "Modo de práctica",
     "slide": "Desliza para empezar 5 minutos",
+    "slideMinutes": "Desliza para empezar {{minutes}} minutos",
+    "continueSetup": "Seguir con la configuración",
     "notNow": "Ahora no"
+  },
+  "calendar": {
+    "kicker": "Último paso",
+    "title": "Trae tu calendario",
+    "body": "Conecta Google Calendar para ver tus clases y eventos junto a tus bloques de estudio y mantener tu semana sincronizada.",
+    "minorBody": "En cuentas de menores, los horarios se quedan solo en este dispositivo. Puedes exportar un archivo .ics cuando quieras desde Tú.",
+    "pointClasses": "Ve clases, exámenes y entregas en la misma línea de tiempo",
+    "pointBlocks": "Elige sincronización bidireccional, solo importar o solo exportar",
+    "pointControl": "Desconecta o revoca el acceso cuando quieras",
+    "connect": "Conectar Google Calendar",
+    "skip": "Quizá más tarde",
+    "finish": "Ir a Hoy"
   },
   "demo": {
     "caption": "Cada estaca son unos minutos de concentración.",

@@ -23,8 +23,10 @@
     "repeats": "Es repeteix: en completar-la passa a la data següent."
   },
   "setup": {
-    "title": "Prova la teva primera sessió de 5 minuts",
-    "body": "Acaba la configuració i mira com s'aixeca el teu primer tram de tanca."
+    "title": "Prova la teva primera sessió d'estudi",
+    "body": "Tria una tasca i mira com s'aixeca el teu primer tram de tanca en menys d'un minut.",
+    "finishTitle": "Acaba de configurar Fenced",
+    "finishBody": "Ajusta la privacitat, els permisos de la tanca i la sincronització del calendari."
   },
   "start": {
     "title": "Començar una sessió",

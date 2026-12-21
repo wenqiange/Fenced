@@ -17,6 +17,7 @@
     "countryA11y": "País: {{country}}. Canviar",
     "change": "Canviar",
     "privacy": "Les normes de privacitat per a menors canvien segons el país.",
+    "privacyNoticeLink": "Llegir l'avís de privacitat",
     "picker": "País o regió",
     "search": "Cercar",
     "searchA11y": "Cercar països",
@@ -82,13 +83,49 @@
     "grant": "Activar la tanca",
     "skip": "Ometre per ara: mode de pràctica"
   },
+  "firstTask": {
+    "kicker": "Pas 1 de 2",
+    "title": "Què has d'estudiar avui?",
+    "subtitle": "Escriu una tasca amb les teves paraules: pots afegir-hi dia, hora o durada.",
+    "placeholder": "p. ex. Tema 4 de biologia demà a les 17h 25m",
+    "inputA11y": "Què has d'estudiar avui",
+    "parsedLabel": "Interpretat com a",
+    "tryExample": "O prova un d'aquests",
+    "skip": "Ometre: començar a concentrar-me ara",
+    "suggestions": {
+      "one": "Repassar apunts de biologia 25m",
+      "two": "Exercicis de mates demà 45m",
+      "three": "Llegir tema 1 d'història 15m"
+    }
+  },
   "first": {
+    "kicker": "Pas 2 de 2",
     "title": "Prova 5 minuts ara mateix",
+    "durationTitle": "Quanta estona vols estudiar?",
+    "durationBody": "Tria un bloc i comença la teva primera sessió ara mateix. La privacitat, els permisos i el calendari vindran després.",
+    "durationA11y": "Durada de la primera sessió",
+    "optionMinutes": "{{minutes}} minuts",
+    "minutesUnit": "minuts",
+    "deferredHint": "La primera sessió comença al moment en mode de pràctica: el bloqueig d'apps i el calendari esperen fins que acabis.",
     "practiceBody": "És una pràctica: les apps encara no es bloquegen, però veuràs el temporitzador i com creix la tanca.",
     "body": "Les teves apps bloquejades queden tapades durant 5 minuts. Mira com s'aixeca el primer tram.",
     "practice": "Mode de pràctica",
     "slide": "Llisca per començar 5 minuts",
+    "slideMinutes": "Llisca per començar {{minutes}} minuts",
+    "continueSetup": "Continuar la configuració",
     "notNow": "Ara no"
+  },
+  "calendar": {
+    "kicker": "Últim pas",
+    "title": "Porta el teu calendari",
+    "body": "Connecta Google Calendar per veure classes i esdeveniments al costat dels blocs d'estudi i mantenir la setmana sincronitzada.",
+    "minorBody": "En comptes de menors, els horaris es queden només en aquest dispositiu. Pots exportar un fitxer .ics quan vulguis des de Tu.",
+    "pointClasses": "Veu classes, exàmens i lliuraments a la mateixa línia temporal",
+    "pointBlocks": "Tria sincronització bidireccional, només importar o només exportar",
+    "pointControl": "Desconnecta o revoca l'accés quan vulguis",
+    "connect": "Connectar Google Calendar",
+    "skip": "Potser més tard",
+    "finish": "Anar a Avui"
   },
   "demo": {
     "caption": "Cada estaca són uns minuts de concentració.",

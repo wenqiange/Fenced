@@ -23,8 +23,10 @@
     "repeats": "Repeats — completing it advances the schedule."
   },
   "setup": {
-    "title": "Try your first 5-minute session",
-    "body": "Finish setup and watch your first panel go up."
+    "title": "Try your first focus session",
+    "body": "Pick one task and watch your first panel go up in under a minute.",
+    "finishTitle": "Finish setting up Fenced",
+    "finishBody": "Choose your privacy defaults, app shield permissions, and calendar sync."
   },
   "start": {
     "title": "Start a session",

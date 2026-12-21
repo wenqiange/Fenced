@@ -5,9 +5,13 @@ import { router } from "expo-router";
 import { getLocales } from "expo-localization";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { AnimatedPressable, BottomSheetModal, Button, Txt } from "../../src/components/ui";
+import { useAuth } from "../../src/lib/auth";
+import { useApi } from "../../src/lib/api";
 import { useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatLocaleTag } from "../../src/lib/i18n/format";
+import { resolveNextDeferredRoute } from "../../src/lib/onboarding-flow";
 import { applyAgeAssurance } from "../../src/lib/onboarding-state";
+import { pushOnboardingProfile } from "../../src/lib/sync/profile";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 const thisYear = new Date().getFullYear();
@@ -46,6 +50,8 @@ export default function AgeScreen() {
   const { t: tr } = useTranslation(["onboarding", "common"]);
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
+  const auth = useAuth();
+  const api = useApi();
   const [month, setMonth] = useState<number | null>(null);
   const [decade, setDecade] = useState<number | null>(null);
   const [year, setYear] = useState<number | null>(null);
@@ -68,7 +74,10 @@ export default function AgeScreen() {
     if (month == null || year == null) return;
     // Month/year are used here once and dropped; only the derived band is kept.
     const { ageBand } = applyAgeAssurance(month, year, country);
-    router.push(ageBand === "child" ? "/(onboarding)/guardian" : "/(onboarding)/auth");
+    if (auth.isSignedIn) {
+      void pushOnboardingProfile(api, auth.user?.displayName, auth.user?.email);
+    }
+    router.push(resolveNextDeferredRoute("age", ageBand));
   }
 
   return (
@@ -132,6 +141,16 @@ export default function AgeScreen() {
         <Txt variant="caption" tone="muted" style={{ marginTop: 6 }}>
           {tr("age.privacy")}
         </Txt>
+        <AnimatedPressable
+          onPress={() => router.push("/profile/privacy-notice")}
+          accessibilityRole="button"
+          accessibilityLabel={tr("age.privacyNoticeLink")}
+          style={{ marginTop: 10, alignSelf: "flex-start", paddingVertical: 4 }}
+        >
+          <Txt variant="caption" tone="accent" style={{ fontWeight: "600" }}>
+            {tr("age.privacyNoticeLink")}
+          </Txt>
+        </AnimatedPressable>
       </ScrollView>
 
       <View style={s.footer}>

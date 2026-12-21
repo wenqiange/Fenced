@@ -6,49 +6,17 @@ import {
   requiresParentalConsent,
 } from "@fenced/policy";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  DISTRACTION_CATEGORIES,
+  INTENT_DEFAULTS,
+  inferLegacyOnboardingFlags,
+  reconcileRemoteOnboardingPatch,
+  resolveDefaultSessionMinutes,
+  type DistractionCategory,
+  type Intent,
+} from "./onboarding-flow";
 
-export type Intent = "study" | "deep-work" | "phone-less";
-
-export type DistractionCategory =
-  | "social"
-  | "video"
-  | "games"
-  | "messaging"
-  | "news"
-  | "shopping";
-
-export const INTENT_DEFAULTS: Record<
-  Intent,
-  { sessionMinutes: number; label: string; description: string }
-> = {
-  study: {
-    sessionMinutes: 50,
-    label: "Study for exams",
-    description: "Longer blocks with social, video, and games fenced",
-  },
-  "deep-work": {
-    sessionMinutes: 90,
-    label: "Deep work",
-    description: "Extended focus with social, news, and messaging fenced",
-  },
-  "phone-less": {
-    sessionMinutes: 25,
-    label: "Use my phone less",
-    description: "Shorter sessions targeting social and video",
-  },
-};
-
-export const DISTRACTION_CATEGORIES: {
-  id: DistractionCategory;
-  label: string;
-}[] = [
-  { id: "social", label: "Social" },
-  { id: "video", label: "Video" },
-  { id: "games", label: "Games" },
-  { id: "messaging", label: "Messaging" },
-  { id: "news", label: "News" },
-  { id: "shopping", label: "Shopping" },
-];
+export { DISTRACTION_CATEGORIES, INTENT_DEFAULTS, type DistractionCategory, type Intent };
 
 export interface OnboardingState {
   ageBand: AgeBand | null;
@@ -61,6 +29,14 @@ export interface OnboardingState {
   categories: DistractionCategory[];
   practiceMode: boolean;
   completed: boolean;
+  /** True once the quick-start first session has finished (or been ended early). */
+  firstSessionCompleted: boolean;
+  /** True once the post-first-session setup (age, privacy, permissions, calendar) finishes. */
+  deferredSetupCompleted: boolean;
+  /** Task created during the quick-start "¿Qué tienes que estudiar hoy?" step. */
+  firstTaskId: string | null;
+  /** Duration chosen during the quick-start "¿Cuánto tiempo?" step. */
+  firstSessionMinutes: number | null;
   signedIn: boolean;
   displayName: string | null;
 }
@@ -78,6 +54,10 @@ const defaults: OnboardingState = {
   categories: [],
   practiceMode: false,
   completed: false,
+  firstSessionCompleted: false,
+  deferredSetupCompleted: false,
+  firstTaskId: null,
+  firstSessionMinutes: null,
   signedIn: false,
   displayName: null,
 };
@@ -119,7 +99,8 @@ export async function hydrateOnboarding(): Promise<OnboardingState> {
     if (raw) {
       // Drop birth data persisted by older builds: only the band is kept.
       const { birthMonth: _m, birthYear: _y, ...rest } = JSON.parse(raw);
-      state = { ...defaults, ...rest };
+      const flags = inferLegacyOnboardingFlags(rest);
+      state = { ...defaults, ...rest, ...flags };
       if (_m != null || _y != null) void persist();
     }
   } catch {
@@ -180,6 +161,43 @@ export function setPracticeMode(value: boolean) {
   notify();
 }
 
+export function setFirstTaskId(taskId: string | null) {
+  state = { ...state, firstTaskId: taskId };
+  void persist();
+  notify();
+}
+
+export function setFirstSessionMinutes(minutes: number | null) {
+  state = { ...state, firstSessionMinutes: minutes };
+  void persist();
+  notify();
+}
+
+/**
+ * Called when the quick-start first session completes or is ended early.
+ * Marks `completed` so sign-in/boot never traps the user back in welcome,
+ * while leaving `deferredSetupCompleted` open until the follow-up questions finish.
+ */
+export function markFirstSessionCompleted() {
+  state = {
+    ...state,
+    firstSessionCompleted: true,
+    completed: true,
+  };
+  void persist();
+  notify();
+}
+
+export function completeDeferredSetup() {
+  state = {
+    ...state,
+    completed: true,
+    deferredSetupCompleted: true,
+  };
+  void persist();
+  notify();
+}
+
 export function markSignedIn(displayName?: string) {
   state = {
     ...state,
@@ -203,12 +221,12 @@ export function completeOnboarding() {
 }
 
 export function getDefaultSessionMinutes(): number {
-  if (!state.intent) return 25;
-  return INTENT_DEFAULTS[state.intent].sessionMinutes;
+  return resolveDefaultSessionMinutes(state);
 }
 
 export function updateOnboardingState(patch: Partial<OnboardingState>) {
-  state = { ...state, ...patch };
+  const reconciled = reconcileRemoteOnboardingPatch(state, patch);
+  state = { ...state, ...reconciled };
   void persist();
   notify();
 }

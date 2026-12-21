@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { Button, FenceCard, Txt } from "../../src/components/ui";
 import { useTranslation } from "../../src/lib/i18n";
+import { resolveNextDeferredRoute } from "../../src/lib/onboarding-flow";
 import { setGuardianEmail } from "../../src/lib/onboarding-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
@@ -23,7 +24,7 @@ export default function GuardianStep() {
   const [email, setEmail] = useState("");
   const valid = EMAIL.test(email.trim());
 
-  const next = () => router.push("/(onboarding)/intent");
+  const next = () => router.push(resolveNextDeferredRoute("guardian", "child"));
 
   return (
     <SafeAreaView style={s.container}>

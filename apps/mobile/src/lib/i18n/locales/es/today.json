@@ -23,8 +23,10 @@
     "repeats": "Se repite: al completarla pasa a la siguiente fecha."
   },
   "setup": {
-    "title": "Prueba tu primera sesión de 5 minutos",
-    "body": "Termina la configuración y mira cómo se levanta tu primer tramo de valla."
+    "title": "Prueba tu primera sesión de estudio",
+    "body": "Elige una tarea y mira cómo se levanta tu primer tramo de valla en menos de un minuto.",
+    "finishTitle": "Termina de configurar Fenced",
+    "finishBody": "Ajusta tu privacidad, los permisos de la valla y la sincronización del calendario."
   },
   "start": {
     "title": "Empezar una sesión",

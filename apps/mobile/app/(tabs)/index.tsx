@@ -29,6 +29,7 @@ import {
   updateTask,
   type LocalTask,
 } from "../../src/lib/local-store";
+import { needsDeferredSetup, shouldAutoShowTutorial } from "../../src/lib/onboarding-flow";
 import { getDefaultSessionMinutes, INTENT_DEFAULTS } from "../../src/lib/onboarding-state";
 import { sessionLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
@@ -102,10 +103,10 @@ export default function TodayScreen() {
   const [tutorialVisible, setTutorialVisible] = useState(false);
 
   useEffect(() => {
-    if (!hasSeenTutorial && (onboarding.completed || onboarding.intent)) {
+    if (shouldAutoShowTutorial({ hasSeenTutorial, onboarding })) {
       setTutorialVisible(true);
     }
-  }, [hasSeenTutorial, onboarding.completed, onboarding.intent]);
+  }, [hasSeenTutorial, onboarding.deferredSetupCompleted]);
 
   const keystoneIds = plan?.date === today ? plan.keystoneTaskIds : [];
   const keystones = keystoneIds.map((id) => tasks.find((x) => x.id === id)).filter((x): x is LocalTask => !!x);
@@ -210,11 +211,20 @@ export default function TodayScreen() {
           </>
         )}
 
-        {!onboarding.completed && (
-          <FenceCard tone="tint" onPress={() => router.push("/(onboarding)")} style={{ marginBottom: 12 }}>
+        {!onboarding.firstSessionCompleted && !onboarding.deferredSetupCompleted && (
+          <FenceCard tone="tint" onPress={() => router.push("/(onboarding)/first-task")} style={{ marginBottom: 12 }}>
             <Txt variant="headline">{tr("setup.title")}</Txt>
             <Txt variant="callout" tone="muted">
               {tr("setup.body")}
+            </Txt>
+          </FenceCard>
+        )}
+
+        {needsDeferredSetup(onboarding) && (
+          <FenceCard tone="tint" onPress={() => router.push("/(onboarding)/age")} style={{ marginBottom: 12 }}>
+            <Txt variant="headline">{tr("setup.finishTitle")}</Txt>
+            <Txt variant="callout" tone="muted">
+              {tr("setup.finishBody")}
             </Txt>
           </FenceCard>
         )}
