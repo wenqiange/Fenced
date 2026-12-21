@@ -14,6 +14,7 @@ import { router } from "expo-router";
 import { radii } from "@fenced/ui";
 import { AnimatedPressable, Button, EmptyState, FenceCard, IconButton, Txt, useToast } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
+import { useBilling } from "../../src/hooks/use-billing";
 import { getRoomsEmptyState } from "../../src/lib/empty-states";
 import { useTranslation } from "../../src/lib/i18n";
 import {
@@ -24,6 +25,7 @@ import {
 import { partitionRooms } from "../../src/lib/rooms";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 import { useApi } from "../../src/lib/api";
+import { useAuth } from "../../src/lib/auth";
 import { hapticSelection } from "../../src/lib/haptics";
 
 export default function CirclesScreen() {
@@ -35,17 +37,21 @@ export default function CirclesScreen() {
   const { realRooms, demoRooms } = partitionRooms(circles);
   const roomsEmpty = getRoomsEmptyState(circles);
   const toast = useToast();
+  const { needsPro } = useBilling();
+  const { isSignedIn } = useAuth();
 
   const [joinModalVisible, setJoinModalVisible] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
   const [inviteCodeInput, setInviteCodeInput] = useState("");
   const [joinError, setJoinError] = useState(false);
+  const [createError, setCreateError] = useState(false);
   const [newRoomName, setNewRoomName] = useState("");
   const [newRoomDesc, setNewRoomDesc] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   // Sync circles from server on mount
   useEffect(() => {
+    if (!isSignedIn) return;
     async function loadCircles() {
       try {
         const remoteCircles = await api.circle.list.query();
@@ -68,7 +74,7 @@ export default function CirclesScreen() {
       }
     }
     void loadCircles();
-  }, [api]);
+  }, [api, isSignedIn]);
 
   const handleJoinCircle = async () => {
     const code = inviteCodeInput.trim().toUpperCase();
@@ -106,10 +112,21 @@ export default function CirclesScreen() {
     }
   };
 
+  const openCreate = () => {
+    hapticSelection();
+    if (needsPro) {
+      router.push("/profile/pro");
+      return;
+    }
+    setCreateError(false);
+    setCreateModalVisible(true);
+  };
+
   const handleCreateCircle = async () => {
     const name = newRoomName.trim();
     if (!name) return;
     setSubmitting(true);
+    setCreateError(false);
     try {
       const circle = await api.circle.create.mutate({
         name,
@@ -130,23 +147,8 @@ export default function CirclesScreen() {
       setNewRoomDesc("");
       router.push(`/circle/${circle.id}`);
     } catch {
-      // Offline fallback
-      const localId = `circle-local-${Date.now()}`;
-      const code = `TIMBER-${Math.floor(1000 + Math.random() * 9000)}`;
-      addLocalCircle({
-        id: localId,
-        name,
-        description: newRoomDesc.trim() || null,
-        inviteCode: code,
-        circleFocusMinutes: 0,
-        activeCount: 0,
-        totalMembers: 1,
-        focusingSubjects: [],
-      });
-      setCreateModalVisible(false);
-      setNewRoomName("");
-      setNewRoomDesc("");
-      router.push(`/circle/${localId}`);
+      // A room only this device knows would hand out an invite code nobody can use.
+      setCreateError(true);
     } finally {
       setSubmitting(false);
     }
@@ -261,10 +263,7 @@ export default function CirclesScreen() {
             body={roomsEmpty === "demo-only" ? tr("empty.demoOnlyBody") : tr("empty.noRoomsBody")}
             ctaLabel={tr("empty.createCta")}
             ctaIcon="add-circle-outline"
-            onCtaPress={() => {
-              hapticSelection();
-              setCreateModalVisible(true);
-            }}
+            onCtaPress={openCreate}
           />
         ) : (
           <>
@@ -285,10 +284,7 @@ export default function CirclesScreen() {
             <View style={styles.actionRow}>
               <Pressable
                 style={[styles.actionBtn, { backgroundColor: t.primary }]}
-                onPress={() => {
-                  hapticSelection();
-                  setCreateModalVisible(true);
-                }}
+                onPress={openCreate}
               >
                 <Ionicons name="add-circle-outline" size={20} color={t.onPrimary} />
                 <Text style={[styles.actionBtnText, { color: t.onPrimary }]}>{tr("createRoom")}</Text>
@@ -412,6 +408,15 @@ export default function CirclesScreen() {
               placeholder={tr("createModal.descPlaceholder")}
               placeholderTextColor={t.textMuted}
             />
+            {createError && (
+              <Text
+                style={{ color: t.error, fontWeight: "600", marginTop: 8 }}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+              >
+                {tr("createModal.error")}
+              </Text>
+            )}
             <View style={styles.modalButtons}>
               <Pressable
                 style={styles.modalCancel}
@@ -420,8 +425,8 @@ export default function CirclesScreen() {
                 <Text style={{ color: t.textMuted, fontWeight: "600" }}>{tr("common:cancel")}</Text>
               </Pressable>
               <Pressable
-                style={[styles.modalSubmit, (!newRoomName.trim() || submitting) && { opacity: 0.5 }]}
-                disabled={!newRoomName.trim() || submitting}
+                style={[styles.modalSubmit, (newRoomName.trim().length < 2 || submitting) && { opacity: 0.5 }]}
+                disabled={newRoomName.trim().length < 2 || submitting}
                 onPress={handleCreateCircle}
               >
                 <Text style={{ color: t.onPrimary, fontWeight: "700" }}>{tr("createModal.submit")}</Text>

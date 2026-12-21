@@ -205,5 +205,38 @@
       "certTitle": "Certificat de concentració local",
       "certBody": "Exporta un resum personal de les teves hores d'estudi, la ratxa i el teu nivell de progrés amb un codi local de verificació, generat al teu dispositiu com a constància de l'esforç."
     }
+  },
+  "auth": {
+    "titleSignIn": "Inicia sessió per continuar",
+    "titleSignUp": "Crea el teu compte",
+    "titleForgot": "Recupera la contrasenya",
+    "titleReset": "Tria una contrasenya nova",
+    "subtitle": "Inicia sessió per sincronitzar tasques, calendari i sessions de concentració.",
+    "forgotSubtitle": "T'enviarem un enllaç per correu per triar-ne una de nova.",
+    "email": "Correu electrònic",
+    "password": "Contrasenya",
+    "newPassword": "Contrasenya nova (mínim 8 caràcters)",
+    "signIn": "Iniciar sessió",
+    "signUp": "Crear compte",
+    "sendLink": "Enviar enllaç",
+    "savePassword": "Desar contrasenya",
+    "google": "Continuar amb Google",
+    "toSignUp": "No tens compte? Registra't",
+    "toSignIn": "Ja tens compte? Inicia sessió",
+    "forgot": "Has oblidat la contrasenya?",
+    "practice": "Continuar en mode de pràctica (sense connexió)",
+    "confirmEmail": "Revisa el correu per confirmar el compte i després inicia sessió.",
+    "linkSent": "Si aquest compte existeix, l'enllaç va de camí. Mira també a la brossa.",
+    "passwordSaved": "Contrasenya desada. Ja pots iniciar sessió.",
+    "signingIn": "Iniciant sessió…",
+    "backToSignIn": "Tornar a iniciar sessió",
+    "errors": {
+      "credentials": "El correu o la contrasenya no són correctes.",
+      "exists": "Ja hi ha un compte amb aquest correu. Inicia sessió.",
+      "shortPassword": "Fes servir almenys 8 caràcters a la contrasenya.",
+      "invalidEmail": "Aquest correu no sembla correcte.",
+      "expiredLink": "Aquest enllaç ha caducat o ja s'ha fet servir. Demana'n un de nou.",
+      "generic": "No s'ha pogut iniciar sessió. Torna-ho a provar."
+    }
   }
 }

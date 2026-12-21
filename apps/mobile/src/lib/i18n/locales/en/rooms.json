@@ -28,7 +28,8 @@
     "subtitle": "Create a silent, focused room for your study group or class.",
     "namePlaceholder": "Room Name (e.g. Biology Finals)",
     "descPlaceholder": "Description or subject (optional)",
-    "submit": "Create"
+    "submit": "Create",
+    "error": "The room couldn't be created. Sign in and check your connection."
   },
   "empty": {
     "title": "No study rooms joined yet",

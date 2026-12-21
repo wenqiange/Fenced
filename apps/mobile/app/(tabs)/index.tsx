@@ -32,6 +32,7 @@ import {
 } from "../../src/lib/local-store";
 import { needsDeferredSetup, shouldAutoShowTutorial } from "../../src/lib/onboarding-flow";
 import { getDefaultSessionMinutes, INTENT_DEFAULTS } from "../../src/lib/onboarding-state";
+import { useAuth } from "../../src/lib/auth";
 import { fencedHourDisplayLabel, sessionLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
 import { isFloatingRecurring, isOverdue, overdueTasks, rescheduleWithNudge, todayMoveIsOfferable } from "../../src/lib/tasks";
@@ -55,6 +56,7 @@ export default function TodayScreen() {
   const { t: tr } = useTranslation(["today", "metrics"]);
   const s = useThemedStyles(createStyles);
   const { onboarding } = useOnboarding();
+  const { isSignedIn } = useAuth();
   const tasks = useAppSelector((st) => st.tasks);
   const events = useAppSelector((st) => st.calendarEvents);
   const lastPreset = useAppSelector((st) => st.lastPreset);
@@ -232,7 +234,8 @@ export default function TodayScreen() {
           </FenceCard>
         )}
 
-        {needsDeferredSetup(onboarding) && (
+        {/* Without an age band nothing syncs, so an account always gets the prompt. */}
+        {(needsDeferredSetup(onboarding) || (isSignedIn && !onboarding.ageBand)) && (
           <FenceCard tone="tint" onPress={() => router.push("/(onboarding)/age")} style={{ marginBottom: 12 }}>
             <Txt variant="headline">{tr("setup.finishTitle")}</Txt>
             <Txt variant="callout" tone="muted">

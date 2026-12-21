@@ -35,6 +35,8 @@ interface AuthContextValue {
     email: string,
     password: string
   ) => Promise<{ needsEmailConfirm: boolean }>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   exchangeSessionVerifier: (verifier: string) => Promise<AuthUser | null>;
   signOut: () => Promise<void>;
@@ -64,6 +66,8 @@ const TOKEN_FALLBACK_TTL_MS = 10 * 60_000;
 const USER_CACHE_KEY = "fenced.auth.user";
 // Neon Auth only accepts https callbacks and origins it trusts, so native uses the deployed API.
 const NATIVE_ORIGIN = "https://fenced-api.onrender.com";
+/** Reset links open here when the request came from a phone app. */
+const WEB_ORIGIN = "https://fenced-web.onrender.com";
 
 // React Native sends no Origin; Neon Auth 403s cookie-bearing requests without one.
 function authFetch(url: string, init: RequestInit = {}) {
@@ -160,6 +164,25 @@ async function extractErrorMessage(
   } catch {
     return fallback;
   }
+}
+
+/** `code` is Better Auth's machine-readable reason; screens translate it. */
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    readonly code: string | null,
+  ) {
+    super(message);
+  }
+}
+
+async function authError(res: Response, fallback: string): Promise<AuthError> {
+  const code = await res
+    .clone()
+    .json()
+    .then((body: { code?: unknown } | null) => (typeof body?.code === "string" ? body.code : null))
+    .catch(() => null);
+  return new AuthError(await extractErrorMessage(res, fallback), code);
 }
 
 function stripWebVerifierParam() {
@@ -360,9 +383,7 @@ function NeonAuthProvider({ children }: { children: ReactNode }) {
           body: JSON.stringify({ email, password }),
         });
         if (!res.ok) {
-          throw new Error(
-            await extractErrorMessage(res, "Invalid email or password")
-          );
+          throw await authError(res, "Invalid email or password");
         }
         const data = (await res.json()) as { user?: NeonUserPayload } | null;
         if (data?.user) {
@@ -378,9 +399,7 @@ function NeonAuthProvider({ children }: { children: ReactNode }) {
           body: JSON.stringify({ email, password, name }),
         });
         if (!res.ok) {
-          throw new Error(
-            await extractErrorMessage(res, "Could not create account")
-          );
+          throw await authError(res, "Could not create account");
         }
         const data = (await res.json()) as {
           token?: string | null;
@@ -391,6 +410,23 @@ function NeonAuthProvider({ children }: { children: ReactNode }) {
           return { needsEmailConfirm: false };
         }
         return { needsEmailConfirm: true };
+      },
+      requestPasswordReset: async (email) => {
+        const res = await authFetch(`${baseUrl}/request-password-reset`, {
+          method: "POST",
+          body: JSON.stringify({
+            email,
+            redirectTo: `${Platform.OS === "web" ? window.location.origin : WEB_ORIGIN}/auth`,
+          }),
+        });
+        if (!res.ok) throw await authError(res, "Could not send the reset link");
+      },
+      resetPassword: async (token, newPassword) => {
+        const res = await authFetch(`${baseUrl}/reset-password`, {
+          method: "POST",
+          body: JSON.stringify({ token, newPassword }),
+        });
+        if (!res.ok) throw await authError(res, "Could not save the password");
       },
       signInWithGoogle: async () => {
         if (Platform.OS === "web") {
@@ -516,6 +552,8 @@ function DevAuthProvider({ children }: { children: ReactNode }) {
       },
       signInWithPassword: async () => {},
       signUpWithPassword: async () => ({ needsEmailConfirm: false }),
+      requestPasswordReset: async () => {},
+      resetPassword: async () => {},
       signInWithGoogle: async () => {},
       exchangeSessionVerifier: async () => null,
       signOut: async () => {

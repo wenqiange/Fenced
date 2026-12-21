@@ -10,20 +10,49 @@ import {
   ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { useAuth, isNeonAuthConfigured } from "../../src/lib/auth";
+import { AuthError, useAuth, isNeonAuthConfigured } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { resolveApiBaseUrl } from "../../src/lib/api-url";
-import {
-  ensureProfileAfterAuth,
-  pullOnboardingProfile,
-  pushOnboardingProfile,
-} from "../../src/lib/sync/profile";
+import { ensureProfileAfterAuth } from "../../src/lib/sync/profile";
+import { useTranslation } from "../../src/lib/i18n";
 import { completeOnboarding, getOnboardingState } from "../../src/lib/onboarding-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
-type Mode = "sign-in" | "sign-up";
+type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
+
+const TITLE_KEYS = {
+  "sign-in": "auth.titleSignIn",
+  "sign-up": "auth.titleSignUp",
+  forgot: "auth.titleForgot",
+  reset: "auth.titleReset",
+} as const;
+
+const SUBMIT_KEYS = {
+  "sign-in": "auth.signIn",
+  "sign-up": "auth.signUp",
+  forgot: "auth.sendLink",
+  reset: "auth.savePassword",
+} as const;
+
+function errorKey(err: unknown) {
+  switch (err instanceof AuthError ? err.code : null) {
+    case "INVALID_EMAIL_OR_PASSWORD":
+      return "auth.errors.credentials";
+    case "USER_ALREADY_EXISTS":
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
+      return "auth.errors.exists";
+    case "PASSWORD_TOO_SHORT":
+      return "auth.errors.shortPassword";
+    case "INVALID_EMAIL":
+      return "auth.errors.invalidEmail";
+    case "INVALID_TOKEN":
+      return "auth.errors.expiredLink";
+    default:
+      return "auth.errors.generic";
+  }
+}
 
 function DevAuthScreen() {
   const t = useThemeColors();
@@ -55,7 +84,7 @@ function DevAuthScreen() {
           Neon Auth isn&apos;t configured — continue with local dev sign-in for now.
         </Text>
 
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={styles.primary}
           onPress={() => void continueDev("Dev user")}
           disabled={busy}
@@ -81,10 +110,13 @@ function NeonAuthScreen() {
   const auth = useAuth();
   const api = useApi();
 
-  const [mode, setMode] = useState<Mode>("sign-in");
+  const { t: tr } = useTranslation(["onboarding", "common"]);
+  // Reset emails come back here with ?token=, or ?error= once expired.
+  const { token, error: linkError } = useLocalSearchParams<{ token?: string; error?: string }>();
+  const [mode, setMode] = useState<Mode>(token ? "reset" : linkError ? "forgot" : "sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(linkError ? tr("auth.errors.expiredLink") : null);
   const [notice, setNotice] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -99,7 +131,7 @@ function NeonAuthScreen() {
   }, []);
 
   useEffect(() => {
-    if (!auth.isLoaded || !auth.isSignedIn || finishedRef.current) return;
+    if (!auth.isLoaded || !auth.isSignedIn || finishedRef.current || mode === "reset") return;
     finishedRef.current = true;
     void (async () => {
       try {
@@ -119,13 +151,13 @@ function NeonAuthScreen() {
         } else {
           router.push("/(onboarding)/intent");
         }
-      } catch (err: any) {
+      } catch {
         finishedRef.current = false;
-        setError(err?.message || "Failed to finalize authentication");
+        setError(tr("auth.errors.generic"));
         setFinishing(false);
       }
     })();
-  }, [auth.isLoaded, auth.isSignedIn, auth.user, api]);
+  }, [auth.isLoaded, auth.isSignedIn, auth.user, api, tr, mode]);
 
   async function run(action: () => Promise<void>) {
     setError(null);
@@ -133,8 +165,9 @@ function NeonAuthScreen() {
     setSubmitting(true);
     try {
       await action();
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred");
+    } catch (err) {
+      console.warn("[auth]", err);
+      setError(tr(errorKey(err)));
     } finally {
       setSubmitting(false);
     }
@@ -144,9 +177,17 @@ function NeonAuthScreen() {
     run(async () => {
       if (mode === "sign-in") {
         await auth.signInWithPassword(email.trim(), password);
+      } else if (mode === "forgot") {
+        await auth.requestPasswordReset(email.trim());
+        setNotice(tr("auth.linkSent"));
+      } else if (mode === "reset") {
+        await auth.resetPassword(token ?? "", password);
+        setPassword("");
+        setMode("sign-in");
+        setNotice(tr("auth.passwordSaved"));
       } else {
         const { needsEmailConfirm } = await auth.signUpWithPassword(email.trim(), password);
-        if (needsEmailConfirm) setNotice("Check your email to confirm your account, then sign in.");
+        if (needsEmailConfirm) setNotice(tr("auth.confirmEmail"));
       }
     });
 
@@ -171,64 +212,80 @@ function NeonAuthScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {router.canGoBack() && (
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={{ paddingVertical: 8, marginBottom: 12, alignSelf: "flex-start" }}
               onPress={() => router.back()}
             >
-              <Text style={{ color: t.accent, fontSize: 16, fontWeight: "600" }}>← Back</Text>
+              <Text style={{ color: t.accent, fontSize: 16, fontWeight: "600" }}>← {tr("common:back")}</Text>
             </Pressable>
           )}
 
           <Text style={styles.brand}>Fenced</Text>
           <Text style={styles.title}>
-            {mode === "sign-in" ? "Sign in to continue" : "Create your account"}
+            {tr(TITLE_KEYS[mode])}
           </Text>
           <Text style={styles.subtitle}>
-            Sign in to sync tasks, calendar, and focus sessions.
+            {tr(mode === "forgot" ? "auth.forgotSubtitle" : "auth.subtitle")}
           </Text>
 
-          <TextInput
+          {mode !== "reset" && <TextInput
             style={styles.input}
             value={email}
             onChangeText={setEmail}
-            placeholder="Email"
+            placeholder={tr("auth.email")}
+            accessibilityLabel={tr("auth.email")}
             placeholderTextColor={t.textMuted}
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
-          />
-          <TextInput
+          />}
+          {mode !== "forgot" && <TextInput
             style={styles.input}
             value={password}
             onChangeText={setPassword}
-            placeholder="Password"
+            placeholder={tr(mode === "reset" ? "auth.newPassword" : "auth.password")}
+            accessibilityLabel={tr(mode === "reset" ? "auth.newPassword" : "auth.password")}
             placeholderTextColor={t.textMuted}
             secureTextEntry
             autoComplete={mode === "sign-in" ? "password" : "new-password"}
-          />
-          <Pressable
+            onSubmitEditing={() => void handleSubmit()}
+          />}
+          <Pressable accessibilityRole="button"
             style={[styles.primary, busy && styles.disabled]}
             onPress={() => void handleSubmit()}
-            disabled={busy || !email.trim() || !password}
+            disabled={busy || (mode !== "reset" && !email.trim()) || (mode !== "forgot" && !password)}
           >
             {busy ? (
               <ActivityIndicator color={t.onPrimary} />
             ) : (
               <Text style={styles.primaryText}>
-                {mode === "sign-in" ? "Sign in" : "Create account"}
+                {tr(SUBMIT_KEYS[mode])}
               </Text>
             )}
           </Pressable>
 
-          <Pressable
+          {mode === "sign-in" && (
+            <Pressable accessibilityRole="button"
+              style={styles.linkBtn}
+              onPress={() => {
+                setMode("forgot");
+                setError(null);
+                setNotice(null);
+              }}
+            >
+              <Text style={styles.linkText}>{tr("auth.forgot")}</Text>
+            </Pressable>
+          )}
+
+          <Pressable accessibilityRole="button"
             style={[styles.secondary, busy && styles.disabled]}
             onPress={() => void run(auth.signInWithGoogle)}
             disabled={busy}
           >
-            <Text style={styles.linkText}>Continue with Google</Text>
+            <Text style={styles.linkText}>{tr("auth.google")}</Text>
           </Pressable>
 
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={styles.linkBtn}
             onPress={() => {
               setMode(mode === "sign-in" ? "sign-up" : "sign-in");
@@ -237,13 +294,11 @@ function NeonAuthScreen() {
             }}
           >
             <Text style={styles.linkText}>
-              {mode === "sign-in"
-                ? "Need an account? Sign up"
-                : "Already have an account? Sign in"}
+              {tr(mode === "sign-in" ? "auth.toSignUp" : "auth.toSignIn")}
             </Text>
           </Pressable>
 
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={{ marginTop: 16, paddingVertical: 10, alignItems: "center" }}
             onPress={() => {
               const state = getOnboardingState();
@@ -255,12 +310,12 @@ function NeonAuthScreen() {
             }}
           >
             <Text style={{ color: t.textMuted, fontSize: 14 }}>
-              Continue in practice mode (Offline)
+              {tr("auth.practice")}
             </Text>
           </Pressable>
 
-          {notice ? <Text style={styles.subtitle}>{notice}</Text> : null}
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {notice ? <Text style={styles.subtitle} accessibilityLiveRegion="polite">{notice}</Text> : null}
+          {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

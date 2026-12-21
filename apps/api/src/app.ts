@@ -155,16 +155,18 @@ app.get("/health", async (c) => {
 });
 
 function verifyCronAuth(authHeader: string | undefined): { ok: true } | { ok: false; status: 401 | 503; error: string } {
+  // The scheduler keeps the token; this server only needs its SHA-256.
   const secret = process.env.CRON_SECRET;
-  if (!secret) {
+  const digest = (text: string) => crypto.createHash("sha256").update(text).digest("hex");
+  const expected = process.env.CRON_SECRET_SHA256 || (secret && digest(secret));
+  if (!expected) {
     return { ok: false, status: 503, error: "CRON_SECRET is not configured on this server" };
   }
-  const expected = `Bearer ${secret}`;
   if (!authHeader) {
     return { ok: false, status: 401, error: "Missing Authorization header" };
   }
   const expectedBuf = Buffer.from(expected);
-  const actualBuf = Buffer.from(authHeader);
+  const actualBuf = Buffer.from(digest(authHeader.replace(/^Bearer /, "")));
   if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf)) {
     return { ok: false, status: 401, error: "Unauthorized" };
   }

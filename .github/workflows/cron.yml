@@ -1,0 +1,31 @@
+name: Scheduled jobs
+
+# Calls the API's maintenance endpoints. Every job tolerates late or skipped
+# runs, which GitHub schedules do not rule out.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduled-jobs
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        job: [streak-rollover, retention-enforcement, calendar-sync]
+    steps:
+      # The free API instance sleeps, so the first request can take about a minute.
+      - run: >
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 15 --max-time 120
+          -X POST -H "Authorization: Bearer $CRON_SECRET"
+          "https://fenced-api.onrender.com/api/cron/${{ matrix.job }}"
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

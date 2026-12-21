@@ -278,7 +278,8 @@
     "feedbackPlaceholder": "Cuéntanos qué funciona bien o qué te gustaría mejorar...",
     "submitCta": "Enviar comentarios",
     "receivedTitle": "Comentarios recibidos",
-    "receivedBody": "¡Gracias por ayudarnos a mejorar Fenced!"
+    "receivedBody": "¡Gracias por ayudarnos a mejorar Fenced!",
+    "sendError": "No se ha podido enviar. Tu texto sigue aquí: prueba de nuevo en un momento."
   },
   "privacy": {
     "header": "Privacidad y control de datos",
@@ -414,10 +415,10 @@
   },
   "pro": {
     "title": "Plan Pro de Fenced",
-    "menuDetail": "Precio estudiante · 7 días gratis",
+    "menuDetail": "Exámenes ilimitados y salas propias",
     "trialBadge": "7 días gratis · sin tarjeta",
-    "headline": "Herramientas avanzadas a precio estudiante",
-    "subtitle": "El núcleo de foco es gratis siempre. Pasa a Pro para planificación ilimitada.",
+    "headline": "Más exámenes, tus propias salas",
+    "subtitle": "Concentrarte es gratis siempre. Pro es para planificar varios exámenes a la vez y estudiar con tu grupo.",
     "plansTitle": "Elige tu plan",
     "annualTitle": "Pro anual",
     "annualPrice": "24,99 €/año",
@@ -429,15 +430,22 @@
     "founderPrice": "29 € único",
     "founderSub": "Acceso de por vida para los primeros usuarios",
     "includedTitle": "Incluido en Pro",
-    "benefitExam": "Modo Examen ilimitado con repasos espaciados",
-    "benefitRules": "Bloqueos programados ilimitados y modo estricto",
-    "benefitRooms": "Salas privadas y sesiones sincronizadas",
-    "benefitInsights": "Estadísticas completas, CSV y Coach semanal IA (18+)",
-    "benefitThemes": "Materiales de valla, sonidos y cosméticos extra",
-    "referralTitle": "Invita a un amigo y gana 1 mes gratis",
-    "referralBody": "Comparte tu sala privada: cuando se una un amigo, ambos recibís 1 mes de Pro.",
+    "benefitExam": "Planes de Modo Examen ilimitados (gratis incluye uno a la vez)",
+    "benefitRooms": "Crea tus propias salas de estudio privadas",
     "cta": "Empezar prueba de 7 días",
-    "trialStartedToast": "Preferencia Pro guardada: el pago se activa al publicar en tiendas",
-    "freeCoreNote": "Tareas, sesiones de foco, rachas y salas públicas son siempre gratis."
+    "freeCoreNote": "Tareas, calendario, sesiones de foco, rachas, estadísticas y unirte a salas son siempre gratis.",
+    "benefitSupport": "Mantienes Fenced independiente y sin anuncios",
+    "buyCta": "Continuar al pago",
+    "founderNote": "Un solo pago, sin renovación. El pago lo gestiona Stripe.",
+    "renewNote": "Se renueva automáticamente hasta que canceles, y puedes hacerlo aquí cuando quieras. El pago lo gestiona Stripe.",
+    "allFreeTitle": "Ahora mismo todo es gratis",
+    "allFreeBody": "En tu cuenta no hay nada que comprar. Puedes usar todas las funciones sin pagar y sin tarjeta.",
+    "activeBadge": "Pro activo",
+    "activeTitle": "Tienes Fenced Pro. ¡Gracias!",
+    "manageCta": "Gestionar o cancelar",
+    "confirming": "Confirmando tu compra…",
+    "statusError": "No hemos podido cargar tu plan. Revisa tu conexión.",
+    "retry": "Reintentar",
+    "checkoutError": "No se ha podido abrir el pago. No se te ha cobrado nada."
   }
 }

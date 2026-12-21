@@ -92,7 +92,7 @@ export default function ProfileDetailsScreen() {
             </View>
             <View style={[styles.row, styles.rowBorder]}>
               <Text style={styles.label}>{tr("details.ageBand")}</Text>
-              <Text style={styles.val}>{tr(`ageBandNames.${onboarding.ageBand ?? "adult"}`)}</Text>
+              <Text style={styles.val}>{onboarding.ageBand ? tr(`ageBandNames.${onboarding.ageBand}`) : "—"}</Text>
             </View>
             <View style={[styles.row, styles.rowBorder]}>
               <Text style={styles.label}>{tr("details.setupStatus")}</Text>

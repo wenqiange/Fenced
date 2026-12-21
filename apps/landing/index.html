@@ -6,18 +6,20 @@
     <title>Fenced — Bloquea distracciones, planifica tus exámenes y estudia acompañado</title>
     <meta
       name="description"
-      content="Bloquea distracciones, planifica tus exámenes con repasos espaciados y estudia acompañado en salas silenciosas. Sin culpa. En ES, CA y EN."
+      content="Tareas, calendario, sesiones de foco y Modo Examen con repasos espaciados, en una sola web. Gratis, sin anuncios y sin culpa."
     />
     <meta name="theme-color" content="#1F3D30" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Fenced — Calma tangible para estudiar mejor" />
+    <meta property="og:title" content="Fenced — Bloquea distracciones, planifica tus exámenes y estudia acompañado" />
     <meta
       property="og:description"
-      content="Bloquea distracciones, planifica tus exámenes y estudia acompañado. Sin culpa."
+      content="Tareas, calendario, sesiones de foco y Modo Examen con repasos espaciados, en una sola web. Gratis, sin anuncios y sin culpa."
     />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image" content="https://fenced.onrender.com/og-image.png" />
+    <meta property="og:url" content="https://fenced.onrender.com/" />
+    <link rel="icon" type="image/png" href="/icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="canonical" href="https://fenced.app/" />
+    <link rel="canonical" href="https://fenced.onrender.com/" />
     <style>
       :root {
         --bg: #141715;
@@ -149,7 +151,7 @@
     <div class="wrap">
       <header>
         <div class="brand">Fenced</div>
-        <div class="lang-switch" role="group" aria-label="Language">
+        <div class="lang-switch" role="group" data-i18n-label="langLabel" aria-label="Idioma">
           <button class="lang-btn active" data-lang="es">ES</button>
           <button class="lang-btn" data-lang="ca">CA</button>
           <button class="lang-btn" data-lang="en">EN</button>
@@ -158,17 +160,15 @@
 
       <main>
         <section class="hero">
-          <span class="pill" data-i18n="pill">Calma tangible · Sin culpa · Privacidad local</span>
-          <h1 data-i18n="headline">Bloquea distracciones, planifica tus exámenes y estudia acompañado.</h1>
-          <p class="lede" data-i18n="sub">
-            Sin culpa ni penalizaciones. Une bloqueo de apps, Modo Examen con repasos espaciados y salas silenciosas de estudio a precio estudiante.
-          </p>
+          <span class="pill" data-i18n="pill">Gratis · Sin anuncios · Sin culpa</span>
+          <h1 data-i18n="headline">Planifica tus exámenes y estudia sin distracciones.</h1>
+          <p class="lede" data-i18n="sub">Pon la fecha del examen y los temas: Fenced reparte el estudio y los repasos en tu calendario. Tú solo empieza la sesión.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/app" data-i18n="cta">Empieza gratis</a>
+            <a class="btn btn-primary" href="https://fenced-web.onrender.com" data-i18n="cta">Empieza gratis</a>
             <a class="btn btn-secondary" href="#pricing" data-i18n="ctaPricing">Ver precios</a>
           </div>
 
-          <svg class="fence-svg" viewBox="0 0 360 110" role="img" aria-label="Fenced wooden fence illustration">
+          <svg class="fence-svg" viewBox="0 0 360 110" aria-hidden="true">
             <rect x="16" y="42" width="328" height="8" rx="3" fill="#8A5A22" />
             <rect x="16" y="76" width="328" height="8" rx="3" fill="#8A5A22" />
             <g>
@@ -181,153 +181,193 @@
           </svg>
         </section>
 
-        <section class="grid-3" aria-label="Benefits">
+        <section class="grid-3">
           <article class="card">
-            <h2 data-i18n="b1Title">Bloqueo honesto en móvil y navegador</h2>
-            <p data-i18n="b1Body">Bloquea apps en iOS/Android y webs con la extensión MV3 de Chrome/Edge sin enviar jamás tus apps bloqueadas a ningún servidor.</p>
+            <h2 data-i18n="b1Title">Modo Examen</h2>
+            <p data-i18n="b1Body">Indica la fecha y los temas. Fenced crea los bloques de estudio hacia atrás, con repasos espaciados, en tu calendario.</p>
           </article>
           <article class="card">
-            <h2 data-i18n="b2Title">Modo Examen automático</h2>
-            <p data-i18n="b2Body">Indica tu fecha de examen y los temas: Fenced genera bloques de estudio hacia atrás con repasos espaciados en tu calendario.</p>
+            <h2 data-i18n="b2Title">Sesiones sin castigos</h2>
+            <p data-i18n="b2Body">Empieza un bloque y deja que tu valla crezca. Si sales antes, tu avance se queda: tienes un día de descanso a la semana para la racha.</p>
           </article>
           <article class="card">
             <h2 data-i18n="b3Title">Estudia acompañado, sin chat</h2>
-            <p data-i18n="b3Body">Salas silenciosas de estudio con código privado para tu clase y comodín semanal de racha para proteger tu ritmo sin culpa.</p>
+            <p data-i18n="b3Body">Salas silenciosas con código para tu clase o tu grupo. Ves quién está estudiando, y nada más.</p>
           </article>
         </section>
 
-        <h2 id="pricing" class="section-title" data-i18n="pricingTitle">Precio honesto para estudiantes</h2>
+        <section class="card" style="max-width: 720px; margin: 0 auto;">
+          <h2 data-i18n="statusTitle">Qué funciona hoy</h2>
+          <p data-i18n="statusBody">Fenced funciona en el navegador del ordenador y del móvil. Las apps de iOS y Android, que son las que bloquearán otras apps, y la extensión de Chrome para bloquear webs aún no están publicadas.</p>
+        </section>
+
+        <h2 id="pricing" class="section-title" data-i18n="pricingTitle">Precio de estudiante</h2>
+        <p class="lede" style="text-align: center;" data-i18n="pricingNote">Los planes de pago aún no están a la venta. De momento todo es gratis.</p>
         <section class="grid-3">
           <article class="card">
             <h3>Free</h3>
             <div class="price">0 €</div>
-            <p data-i18n="freeDesc">Tareas ilimitadas, sesiones de foco ilimitadas, racha con comodín semanal, salas públicas e insights básicos. Gratis siempre.</p>
+            <p data-i18n="freeDesc">Tareas, calendario, sesiones de foco, rachas y estadísticas sin límite, un examen a la vez y unirte a salas. Gratis siempre.</p>
           </article>
           <article class="card" style="border-color: var(--pine-bright);">
             <h3>Fenced Pro</h3>
-            <div class="price">3,99 € / mes</div>
-            <p data-i18n="proDesc">O 24,99 €/año · 7 días gratis sin tarjeta. Modo Examen ilimitado, reglas programadas, salas privadas, exportación CSV y Coach IA (18+).</p>
+            <div class="price" data-i18n="proPrice">3,99 € / mes</div>
+            <p data-i18n="proDesc">O 24,99 € al año. Exámenes ilimitados a la vez y tus propias salas privadas. 7 días de prueba sin tarjeta.</p>
           </article>
           <article class="card">
             <h3>Early-Bird Founder</h3>
             <div class="price">29 €</div>
-            <p data-i18n="founderDesc">Pago único de por vida para los primeros 500 usuarios. Apoya un proyecto independiente y sin anuncios.</p>
+            <p data-i18n="founderDesc">Un solo pago, Pro para siempre. Para las primeras 500 personas.</p>
           </article>
         </section>
 
         <h2 class="section-title" data-i18n="faqTitle">Preguntas frecuentes</h2>
         <section style="max-width: 720px; margin: 0 auto;">
           <details>
-            <summary data-i18n="faq1Q">¿Vendéis datos o mostramos anuncios?</summary>
-            <p data-i18n="faq1A">Nunca. Cero SDKs de publicidad y privacidad estricta para menores (COPPA, RGPD Art. 8 y UK Children's Code).</p>
+            <summary data-i18n="faq1Q">¿Vendéis datos o mostráis anuncios?</summary>
+            <p data-i18n="faq1A">No. No hay anuncios ni rastreadores publicitarios. En cuentas de menores, la IA y las analíticas están desactivadas.</p>
           </details>
           <details>
             <summary data-i18n="faq2Q">¿Qué pasa si un día no puedo estudiar?</summary>
-            <p data-i18n="faq2A">Nada se rompe con culpa: tienes un comodín semanal (día de descanso) y cada minuto enfocado cuenta en tu progreso.</p>
+            <p data-i18n="faq2A">Nada grave: tienes un día de descanso a la semana que protege la racha, y los minutos que ya has hecho no se pierden.</p>
           </details>
           <details>
-            <summary data-i18n="faq3Q">¿Funciona sin conexión?</summary>
-            <p data-i18n="faq3A">Sí. Tus sesiones, tareas, audio de foco y bloqueo funcionan localmente y se sincronizan al volver a conectarte.</p>
+            <summary data-i18n="faq3Q">¿Necesito una cuenta?</summary>
+            <p data-i18n="faq3A">No. Puedes usar Fenced sin cuenta y todo se queda en tu dispositivo. Con cuenta, tus tareas y sesiones se sincronizan entre dispositivos.</p>
           </details>
         </section>
       </main>
 
       <footer>
-        <p>© 2026 Fenced · Privacy-first focus for students & deep workers.</p>
+        <p>© 2026 Fenced · <a href="https://fenced-web.onrender.com/profile/privacy-notice" style="text-decoration: underline;" data-i18n="privacy">Privacidad</a></p>
       </footer>
     </div>
 
     <script>
       const COPY = {
-        es: {
-          pill: "Calma tangible · Sin culpa · Privacidad local",
-          headline: "Bloquea distracciones, planifica tus exámenes y estudia acompañado.",
-          sub: "Sin culpa ni penalizaciones. Une bloqueo de apps, Modo Examen con repasos espaciados y salas silenciosas de estudio a precio estudiante.",
-          cta: "Empieza gratis",
-          ctaPricing: "Ver precios",
-          b1Title: "Bloqueo honesto en móvil y navegador",
-          b1Body: "Bloquea apps en iOS/Android y webs con la extensión MV3 de Chrome/Edge sin enviar jamás tus apps bloqueadas a ningún servidor.",
-          b2Title: "Modo Examen automático",
-          b2Body: "Indica tu fecha de examen y los temas: Fenced genera bloques de estudio hacia atrás con repasos espaciados en tu calendario.",
-          b3Title: "Estudia acompañado, sin chat",
-          b3Body: "Salas silenciosas de estudio con código privado para tu clase y comodín semanal de racha para proteger tu ritmo sin culpa.",
-          pricingTitle: "Precio honesto para estudiantes",
-          freeDesc: "Tareas ilimitadas, sesiones de foco ilimitadas, racha con comodín semanal, salas públicas e insights básicos. Gratis siempre.",
-          proDesc: "O 24,99 €/año · 7 días gratis sin tarjeta. Modo Examen ilimitado, reglas programadas, salas privadas, exportación CSV y Coach IA (18+).",
-          founderDesc: "Pago único de por vida para los primeros 500 usuarios. Apoya un proyecto independiente y sin anuncios.",
-          faqTitle: "Preguntas frecuentes",
-          faq1Q: "¿Vendéis datos o mostramos anuncios?",
-          faq1A: "Nunca. Cero SDKs de publicidad y privacidad estricta para menores (COPPA, RGPD Art. 8 y UK Children's Code).",
-          faq2Q: "¿Qué pasa si un día no puedo estudiar?",
-          faq2A: "Nada se rompe con culpa: tienes un comodín semanal (día de descanso) y cada minuto enfocado cuenta en tu progreso.",
-          faq3Q: "¿Funciona sin conexión?",
-          faq3A: "Sí. Tus sesiones, tareas, audio de foco y bloqueo funcionan localmente y se sincronizan al volver a conectarte."
+        "es": {
+          "title": "Fenced — Bloquea distracciones, planifica tus exámenes y estudia acompañado",
+          "desc": "Tareas, calendario, sesiones de foco y Modo Examen con repasos espaciados, en una sola web. Gratis, sin anuncios y sin culpa.",
+          "pill": "Gratis · Sin anuncios · Sin culpa",
+          "headline": "Planifica tus exámenes y estudia sin distracciones.",
+          "sub": "Pon la fecha del examen y los temas: Fenced reparte el estudio y los repasos en tu calendario. Tú solo empieza la sesión.",
+          "cta": "Empieza gratis",
+          "ctaPricing": "Ver precios",
+          "b1Title": "Modo Examen",
+          "b1Body": "Indica la fecha y los temas. Fenced crea los bloques de estudio hacia atrás, con repasos espaciados, en tu calendario.",
+          "b2Title": "Sesiones sin castigos",
+          "b2Body": "Empieza un bloque y deja que tu valla crezca. Si sales antes, tu avance se queda: tienes un día de descanso a la semana para la racha.",
+          "b3Title": "Estudia acompañado, sin chat",
+          "b3Body": "Salas silenciosas con código para tu clase o tu grupo. Ves quién está estudiando, y nada más.",
+          "statusTitle": "Qué funciona hoy",
+          "statusBody": "Fenced funciona en el navegador del ordenador y del móvil. Las apps de iOS y Android, que son las que bloquearán otras apps, y la extensión de Chrome para bloquear webs aún no están publicadas.",
+          "pricingTitle": "Precio de estudiante",
+          "pricingNote": "Los planes de pago aún no están a la venta. De momento todo es gratis.",
+          "freeDesc": "Tareas, calendario, sesiones de foco, rachas y estadísticas sin límite, un examen a la vez y unirte a salas. Gratis siempre.",
+          "proPrice": "3,99 € / mes",
+          "proDesc": "O 24,99 € al año. Exámenes ilimitados a la vez y tus propias salas privadas. 7 días de prueba sin tarjeta.",
+          "founderDesc": "Un solo pago, Pro para siempre. Para las primeras 500 personas.",
+          "faqTitle": "Preguntas frecuentes",
+          "faq1Q": "¿Vendéis datos o mostráis anuncios?",
+          "faq1A": "No. No hay anuncios ni rastreadores publicitarios. En cuentas de menores, la IA y las analíticas están desactivadas.",
+          "faq2Q": "¿Qué pasa si un día no puedo estudiar?",
+          "faq2A": "Nada grave: tienes un día de descanso a la semana que protege la racha, y los minutos que ya has hecho no se pierden.",
+          "faq3Q": "¿Necesito una cuenta?",
+          "faq3A": "No. Puedes usar Fenced sin cuenta y todo se queda en tu dispositivo. Con cuenta, tus tareas y sesiones se sincronizan entre dispositivos.",
+          "privacy": "Privacidad",
+          "langLabel": "Idioma"
         },
-        ca: {
-          pill: "Calma tangible · Sense culpa · Privacitat local",
-          headline: "Bloqueja distraccions, planifica els exàmens i estudia acompanyat.",
-          sub: "Sense culpa ni penalitzacions. Uneix bloqueig d'apps, Mode Examen amb repassos espaiats i sales silencioses d'estudi a preu estudiant.",
-          cta: "Comença gratis",
-          ctaPricing: "Veure preus",
-          b1Title: "Bloqueig honest al mòbil i al navegador",
-          b1Body: "Bloqueja apps a iOS/Android i webs amb l'extensió MV3 de Chrome/Edge sense enviar mai les teves apps bloquejades a cap servidor.",
-          b2Title: "Mode Examen automàtic",
-          b2Body: "Indica la data de l'examen i els temes: Fenced genera blocs d'estudi enrere amb repassos espaiats al teu calendari.",
-          b3Title: "Estudia acompanyat, sense xat",
-          b3Body: "Sales silencioses d'estudi amb codi privat per a la teva classe i comodí setmanal de ratxa per protegir el ritme sense culpa.",
-          pricingTitle: "Preu honest per a estudiants",
-          freeDesc: "Tasques il·limitades, sessions de concentració il·limitades, ratxa amb comodí setmanal, sales públiques i estadístiques bàsiques. Gratis sempre.",
-          proDesc: "O 24,99 €/any · 7 dies gratis sense targeta. Mode Examen il·limitat, regles programades, sales privades, exportació CSV i Coach IA (18+).",
-          founderDesc: "Pagament únic per a tota la vida per als primers 500 usuaris. Dona suport a un projecte independent i sense anuncis.",
-          faqTitle: "Preguntes freqüents",
-          faq1Q: "Veneu dades o mostreu anuncis?",
-          faq1A: "Mai. Zero SDKs de publicitat i privacitat estricta per a menors (COPPA, RGPD Art. 8 i UK Children's Code).",
-          faq2Q: "Què passa si un dia no puc estudiar?",
-          faq2A: "Res es trenca amb culpa: tens un comodí setmanal (dia de descans) i cada minut concentrat compta al teu progrés.",
-          faq3Q: "Funciona sense connexió?",
-          faq3A: "Sí. Les teves sessions, tasques, àudio de concentració i bloqueig funcionen localment i se sincronitzen quan tornes a connectar-te."
+        "ca": {
+          "title": "Fenced — Bloqueja distraccions, planifica els exàmens i estudia acompanyat",
+          "desc": "Tasques, calendari, sessions de concentració i Mode Examen amb repassos espaiats, en una sola web. Gratis, sense anuncis i sense culpa.",
+          "pill": "Gratis · Sense anuncis · Sense culpa",
+          "headline": "Planifica els exàmens i estudia sense distraccions.",
+          "sub": "Posa la data de l'examen i els temes: Fenced reparteix l'estudi i els repassos al teu calendari. Tu només comença la sessió.",
+          "cta": "Comença gratis",
+          "ctaPricing": "Veure preus",
+          "b1Title": "Mode Examen",
+          "b1Body": "Indica la data i els temes. Fenced crea els blocs d'estudi cap enrere, amb repassos espaiats, al teu calendari.",
+          "b2Title": "Sessions sense càstigs",
+          "b2Body": "Comença un bloc i deixa que la teva tanca creixi. Si surts abans, el teu avenç es queda: tens un dia de descans a la setmana per a la ratxa.",
+          "b3Title": "Estudia acompanyat, sense xat",
+          "b3Body": "Sales silencioses amb codi per a la teva classe o el teu grup. Veus qui està estudiant, i res més.",
+          "statusTitle": "Què funciona avui",
+          "statusBody": "Fenced funciona al navegador de l'ordinador i del mòbil. Les apps d'iOS i Android, que són les que bloquejaran altres apps, i l'extensió de Chrome per bloquejar webs encara no estan publicades.",
+          "pricingTitle": "Preu d'estudiant",
+          "pricingNote": "Els plans de pagament encara no estan a la venda. De moment tot és gratis.",
+          "freeDesc": "Tasques, calendari, sessions de concentració, ratxes i estadístiques sense límit, un examen alhora i unir-te a sales. Gratis sempre.",
+          "proPrice": "3,99 € / mes",
+          "proDesc": "O 24,99 € l'any. Exàmens il·limitats alhora i les teves pròpies sales privades. 7 dies de prova sense targeta.",
+          "founderDesc": "Un sol pagament, Pro per sempre. Per a les primeres 500 persones.",
+          "faqTitle": "Preguntes freqüents",
+          "faq1Q": "Veneu dades o mostreu anuncis?",
+          "faq1A": "No. No hi ha anuncis ni rastrejadors publicitaris. En comptes de menors, la IA i les analítiques estan desactivades.",
+          "faq2Q": "Què passa si un dia no puc estudiar?",
+          "faq2A": "Res greu: tens un dia de descans a la setmana que protegeix la ratxa, i els minuts que ja has fet no es perden.",
+          "faq3Q": "Necessito un compte?",
+          "faq3A": "No. Pots fer servir Fenced sense compte i tot es queda al teu dispositiu. Amb compte, les tasques i sessions se sincronitzen entre dispositius.",
+          "privacy": "Privacitat",
+          "langLabel": "Idioma"
         },
-        en: {
-          pill: "Tangible calm · No guilt · Local-first privacy",
-          headline: "Block distractions, plan your exams, and study together.",
-          sub: "No guilt, no harsh penalties. Combines app blocking, Exam Mode with spaced repetition, and silent study rooms at a student price.",
-          cta: "Start free",
-          ctaPricing: "See pricing",
-          b1Title: "Honest blocking on mobile & desktop",
-          b1Body: "Block distracting apps on iOS/Android and websites with our MV3 Chrome/Edge extension — your blocked app list never leaves your device.",
-          b2Title: "Automatic Exam Mode",
-          b2Body: "Enter your exam date and topics — Fenced schedules backward study blocks and spaced-repetition reviews right onto your calendar.",
-          b3Title: "Study together, zero DM noise",
-          b3Body: "Silent study rooms with private class invite codes and a weekly rest-day streak freeze that protects your rhythm without shame.",
-          pricingTitle: "Honest student pricing",
-          freeDesc: "Unlimited tasks, unlimited focus sessions, streak with weekly rest-day freeze, public rooms, and core insights. Free forever.",
-          proDesc: "Or €24.99/yr · 7-day free trial, no card required. Unlimited Exam Mode, scheduled blocks, private rooms, CSV export & AI Coach (18+).",
-          founderDesc: "One-time lifetime access for the first 500 supporters. Back an independent, zero-ad focus tool.",
-          faqTitle: "Frequently asked questions",
-          faq1Q: "Do you sell data or run ads?",
-          faq1A: "Never. Zero ad SDKs and strict youth privacy compliance (COPPA, GDPR Art. 8, UK Children's Code).",
-          faq2Q: "What happens if I miss a day?",
-          faq2A: "No guilt-tripping: you get a weekly rest-day bridge and every focused minute stays in your progress.",
-          faq3Q: "Does it work offline?",
-          faq3A: "Yes. Sessions, tasks, focus audio, and blocking all work locally and sync automatically when you're back online."
+        "en": {
+          "title": "Fenced — Block distractions, plan your exams and study together",
+          "desc": "Tasks, calendar, focus sessions and an Exam Mode with spaced reviews, in one web app. Free, no ads, no guilt.",
+          "pill": "Free · No ads · No guilt",
+          "headline": "Plan your exams and study without distractions.",
+          "sub": "Add the exam date and topics: Fenced spreads study blocks and reviews across your calendar. You just start the session.",
+          "cta": "Start free",
+          "ctaPricing": "See pricing",
+          "b1Title": "Exam Mode",
+          "b1Body": "Enter the date and topics. Fenced works backwards and puts study blocks and spaced reviews on your calendar.",
+          "b2Title": "Sessions without punishment",
+          "b2Body": "Start a block and watch your fence grow. Leave early and your progress stays, and one rest day a week protects your streak.",
+          "b3Title": "Study together, no chat",
+          "b3Body": "Silent rooms with a code for your class or group. You see who is studying, and nothing else.",
+          "statusTitle": "What works today",
+          "statusBody": "Fenced runs in your browser, on a computer or a phone. The iOS and Android apps, which are the ones that will block other apps, and the Chrome extension for blocking websites are not published yet.",
+          "pricingTitle": "Student pricing",
+          "pricingNote": "Paid plans are not on sale yet. For now everything is free.",
+          "freeDesc": "Unlimited tasks, calendar, focus sessions, streaks and stats, one exam at a time, and joining rooms. Free forever.",
+          "proPrice": "€3.99 / month",
+          "proDesc": "Or €24.99 a year. Unlimited exams at once and your own private rooms. 7-day trial, no card needed.",
+          "founderDesc": "One payment, Pro forever. For the first 500 people.",
+          "faqTitle": "Frequently asked questions",
+          "faq1Q": "Do you sell data or show ads?",
+          "faq1A": "No. There are no ads and no advertising trackers. On accounts for minors, AI and analytics are switched off.",
+          "faq2Q": "What happens if I miss a day?",
+          "faq2A": "Nothing serious: one rest day a week protects your streak, and the minutes you already did are never lost.",
+          "faq3Q": "Do I need an account?",
+          "faq3A": "No. You can use Fenced without one and everything stays on your device. With an account, tasks and sessions sync across devices.",
+          "privacy": "Privacy",
+          "langLabel": "Language"
         }
       };
 
       function setLang(lang) {
-        const dict = COPY[lang] || COPY.es;
+        const dict = COPY[lang];
+        document.title = dict.title;
         document.documentElement.lang = lang;
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.getAttribute("data-i18n");
           if (dict[key]) el.textContent = dict[key];
         });
+        document.querySelectorAll("[data-i18n-label]").forEach((el) => {
+          el.setAttribute("aria-label", dict[el.dataset.i18nLabel]);
+        });
         document.querySelectorAll(".lang-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.lang === lang);
+          btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
         });
       }
 
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.addEventListener("click", () => setLang(btn.dataset.lang));
       });
+
+      const wanted = [new URLSearchParams(location.search).get("lang"), ...navigator.languages]
+        .map((code) => (code || "").slice(0, 2).toLowerCase())
+        .find((code) => COPY[code]);
+      setLang(wanted || "en");
     </script>
   </body>
 </html>

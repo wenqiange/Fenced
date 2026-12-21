@@ -205,5 +205,38 @@
       "certTitle": "On-device Focus Certificate",
       "certBody": "Export a portable personal summary of your focus hours, streak, and progress level with a local verification code — generated on your device as a record of effort."
     }
+  },
+  "auth": {
+    "titleSignIn": "Sign in to continue",
+    "titleSignUp": "Create your account",
+    "titleForgot": "Reset your password",
+    "titleReset": "Choose a new password",
+    "subtitle": "Sign in to sync tasks, calendar, and focus sessions.",
+    "forgotSubtitle": "We'll email you a link to choose a new one.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password (8 characters or more)",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "sendLink": "Send link",
+    "savePassword": "Save password",
+    "google": "Continue with Google",
+    "toSignUp": "Need an account? Sign up",
+    "toSignIn": "Already have an account? Sign in",
+    "forgot": "Forgot your password?",
+    "practice": "Continue in practice mode (offline)",
+    "confirmEmail": "Check your email to confirm your account, then sign in.",
+    "linkSent": "If that account exists, the link is on its way. Check your spam folder too.",
+    "passwordSaved": "Password saved. You can sign in now.",
+    "signingIn": "Signing you in…",
+    "backToSignIn": "Back to sign in",
+    "errors": {
+      "credentials": "That email or password isn't right.",
+      "exists": "An account with that email already exists. Sign in instead.",
+      "shortPassword": "Use at least 8 characters for the password.",
+      "invalidEmail": "That email address doesn't look right.",
+      "expiredLink": "This link has expired or was already used. Ask for a new one.",
+      "generic": "Sign-in could not be completed. Please try again."
+    }
   }
 }

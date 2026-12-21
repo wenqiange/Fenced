@@ -60,7 +60,7 @@ export default function PrivacyScreen() {
                 <Text style={styles.rowTitle}>{tr("privacy.ageBandTitle")}</Text>
                 <Text style={styles.rowSub}>
                   {tr("privacy.ageBandSub", {
-                    band: tr(`ageBandNames.${onboarding.ageBand ?? "adult"}`).toUpperCase(),
+                    band: onboarding.ageBand ? tr(`ageBandNames.${onboarding.ageBand}`).toUpperCase() : "—",
                     gate: onboarding.assuranceMethod ?? tr("privacy.neutral"),
                   })}
                 </Text>

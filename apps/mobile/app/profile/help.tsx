@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, ScrollView, Pressable, TextInput } from "react-
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useTranslation } from "../../src/lib/i18n";
+import { activeLanguage, useTranslation } from "../../src/lib/i18n";
+import { resolveApiBaseUrl } from "../../src/lib/api-url";
 import { TUTORIAL_ROUTE } from "../../src/lib/tutorial-state";
 import { useToast } from "../../src/components/ui";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -16,14 +17,24 @@ export default function HelpScreen() {
   const [submitting, setSubmitting] = useState(false);
   const toast = useToast();
 
-  const submitFeedback = () => {
-    if (!feedback.trim()) return;
+  const submitFeedback = async () => {
+    if (feedback.trim().length < 3) return;
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      const res = await fetch(`${resolveApiBaseUrl().replace(/\/+$/, "")}/api/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: feedback.trim(), category: "general", locale: activeLanguage() }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
       setFeedback("");
       toast.show(tr("help.receivedBody"), "success");
-    }, 500);
+    } catch {
+      // The text stays in the box so nothing the person wrote is lost.
+      toast.show(tr("help.sendError"), "error");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -94,12 +105,13 @@ export default function HelpScreen() {
               placeholder={tr("help.feedbackPlaceholder")}
               placeholderTextColor={t.textMuted}
               multiline
+              maxLength={2000}
               numberOfLines={4}
             />
             <Pressable
-              style={[styles.sendBtn, (!feedback.trim() || submitting) && { opacity: 0.5 }]}
-              onPress={submitFeedback}
-              disabled={!feedback.trim() || submitting}
+              style={[styles.sendBtn, (feedback.trim().length < 3 || submitting) && { opacity: 0.5 }]}
+              onPress={() => void submitFeedback()}
+              disabled={feedback.trim().length < 3 || submitting}
             >
               <Text style={styles.sendText}>{tr("help.submitCta")}</Text>
             </Pressable>

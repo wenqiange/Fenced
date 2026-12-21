@@ -1,4 +1,4 @@
-// Regenerates the native icon assets from the brand shield. Run from apps/mobile:
+// Regenerates the native, web and extension icon assets from the brand shield. Run from apps/mobile:
 //   npm run icons
 //
 // - icon.png:          app icon (expo.icon) — opaque pine canvas, full shield.
@@ -33,4 +33,19 @@ writeFileSync(join(ASSETS, "adaptive-icon.png"), adaptive);
 writeFileSync(join(ASSETS, "splash-icon.png"), splash);
 writeFileSync(join(ASSETS, "favicon.png"), favicon);
 
-console.log("icons generated: icon, adaptive-icon, splash-icon, favicon");
+// Web app icons: `expo export` copies public/ as is. Platforms crop maskable
+// icons to their own shape, so those shrink into the central safe zone.
+const PUBLIC = fileURLToPath(new URL("../public", import.meta.url));
+const opaque = (size, scale = 1) => encodePNG(size, toRGB(renderIcon(size, { background: PINE, scale })), 3);
+writeFileSync(join(PUBLIC, "apple-touch-icon.png"), opaque(180));
+for (const size of [192, 512]) {
+  writeFileSync(join(PUBLIC, `icon-${size}.png`), opaque(size));
+  writeFileSync(join(PUBLIC, `icon-${size}-maskable.png`), opaque(size, fitScale(0.4)));
+}
+
+const EXTENSION = fileURLToPath(new URL("../../extension/icons", import.meta.url));
+for (const size of [16, 48, 128]) writeFileSync(join(EXTENSION, `icon-${size}.png`), opaque(size));
+
+writeFileSync(fileURLToPath(new URL("../../landing/icon.png", import.meta.url)), opaque(192));
+
+console.log("icons generated");

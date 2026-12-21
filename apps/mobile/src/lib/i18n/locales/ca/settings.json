@@ -278,7 +278,8 @@
     "feedbackPlaceholder": "Explica'ns què funciona bé o què t'agradaria millorar...",
     "submitCta": "Enviar comentaris",
     "receivedTitle": "Comentaris rebuts",
-    "receivedBody": "Gràcies per ajudar-nos a millorar Fenced!"
+    "receivedBody": "Gràcies per ajudar-nos a millorar Fenced!",
+    "sendError": "No s'ha pogut enviar. El teu text continua aquí: torna-ho a provar d'aquí a un moment."
   },
   "privacy": {
     "header": "Privacitat i control de dades",
@@ -414,10 +415,10 @@
   },
   "pro": {
     "title": "Pla Pro de Fenced",
-    "menuDetail": "Preu estudiant · 7 dies gratis",
+    "menuDetail": "Exàmens il·limitats i sales pròpies",
     "trialBadge": "7 dies gratis · sense targeta",
-    "headline": "Eines avançades a preu estudiant",
-    "subtitle": "El nucli de concentració és gratuït sempre. Passa a Pro per a planificació il·limitada.",
+    "headline": "Més exàmens, les teves pròpies sales",
+    "subtitle": "Concentrar-te és gratis sempre. Pro és per planificar diversos exàmens alhora i estudiar amb el teu grup.",
     "plansTitle": "Tria el teu pla",
     "annualTitle": "Pro anual",
     "annualPrice": "24,99 €/any",
@@ -429,15 +430,22 @@
     "founderPrice": "29 € únic",
     "founderSub": "Accés de per vida per als primers usuaris",
     "includedTitle": "Inclòs a Pro",
-    "benefitExam": "Mode Examen il·limitat amb repassos espaiats",
-    "benefitRules": "Bloqueigs programats il·limitats i mode estricte",
-    "benefitRooms": "Sales privades i sessions sincronitzades",
-    "benefitInsights": "Estadístiques completes, CSV i Coach setmanal IA (18+)",
-    "benefitThemes": "Materials de tanca, sons i cosmètics extra",
-    "referralTitle": "Convida un amic i guanya 1 mes gratis",
-    "referralBody": "Comparteix la teva sala privada: quan s'hi uneixi un amic, tots dos rebeu 1 mes de Pro.",
+    "benefitExam": "Plans de Mode Examen il·limitats (gratis n'inclou un alhora)",
+    "benefitRooms": "Crea les teves pròpies sales d'estudi privades",
     "cta": "Començar prova de 7 dies",
-    "trialStartedToast": "Preferència Pro desada: el pagament s'activa en publicar a botigues",
-    "freeCoreNote": "Tasques, sessions de concentració, ratxes i sales públiques són sempre gratuïtes."
+    "freeCoreNote": "Tasques, calendari, sessions de concentració, ratxes, estadístiques i unir-te a sales són sempre gratis.",
+    "benefitSupport": "Mantens Fenced independent i sense anuncis",
+    "buyCta": "Continuar al pagament",
+    "founderNote": "Un sol pagament, sense renovació. El pagament el gestiona Stripe.",
+    "renewNote": "Es renova automàticament fins que cancel·lis, i ho pots fer aquí quan vulguis. El pagament el gestiona Stripe.",
+    "allFreeTitle": "Ara mateix tot és gratis",
+    "allFreeBody": "Al teu compte no hi ha res per comprar. Pots fer servir totes les funcions sense pagar i sense targeta.",
+    "activeBadge": "Pro actiu",
+    "activeTitle": "Tens Fenced Pro. Gràcies!",
+    "manageCta": "Gestionar o cancel·lar",
+    "confirming": "Confirmant la teva compra…",
+    "statusError": "No hem pogut carregar el teu pla. Revisa la connexió.",
+    "retry": "Torna-ho a provar",
+    "checkoutError": "No s'ha pogut obrir el pagament. No se t'ha cobrat res."
   }
 }

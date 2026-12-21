@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { radii } from "@fenced/ui";
 import { Badge, Button, FenceCard, IconButton, SectionHeader, Txt, useToast } from "../src/components/ui";
 import { useAppSelector } from "../src/hooks/use-app-state";
+import { useBilling } from "../src/hooks/use-billing";
 import { buildExamStudyPlan, parseExamTopics } from "../src/lib/exam-mode";
 import { useTranslation } from "../src/lib/i18n";
 import { addCalendarEvents, addExam, addTask, deleteExam } from "../src/lib/local-store";
@@ -26,6 +27,7 @@ export default function ExamModeScreen() {
   const { t: tr } = useTranslation(["settings", "common"]);
   const toast = useToast();
   const exams = useAppSelector((st) => st.exams);
+  const { needsPro } = useBilling();
 
   const [subject, setSubject] = useState("");
   const [examDate, setExamDate] = useState(defaultExamDate);
@@ -42,6 +44,11 @@ export default function ExamModeScreen() {
 
   function createExamPlan() {
     if (!preview || preview.blocks.length === 0) return;
+    // Free covers one upcoming exam; past ones do not count against it.
+    if (needsPro && exams.some((e) => new Date(`${e.examDate}T23:59:59`) >= new Date())) {
+      router.push("/profile/pro");
+      return;
+    }
     addExam({
       subject: preview.subject,
       examDate: preview.examDate,

@@ -7,7 +7,7 @@ import { seedDefaultFencedHour } from "../local-store";
 import { useOnboarding } from "../../hooks/use-onboarding";
 import { useStoreReady } from "../../hooks/use-app-state";
 import { configureSync, flushOutbox, fullSync } from "./engine";
-import { syncProfileIfSignedIn } from "./profile";
+import { pullOnboardingProfile, syncProfileIfSignedIn } from "./profile";
 
 /**
  * COPPA / GDPR-K gate. A child account without verified guardian consent
@@ -33,6 +33,13 @@ export function SyncBootstrap() {
     if (!isOnboardingHydrated() || !storeReady || !onboarding.completed) return;
     seedDefaultFencedHour(onboarding.intent, onboarding.categories);
   }, [storeReady, onboarding.completed, onboarding.intent, onboarding.categories]);
+
+  // A live session with no local answers (cleared storage, a new browser) gets
+  // them back from the account; this only reads, so it is fine before `allowed`.
+  const restore = storeReady && isOnboardingHydrated() && auth.isSignedIn && !onboarding.ageBand;
+  useEffect(() => {
+    if (restore) void pullOnboardingProfile(api);
+  }, [restore, api]);
 
   const allowed = storeReady && isOnboardingHydrated() && syncAllowed(auth.isSignedIn);
 

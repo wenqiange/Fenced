@@ -179,7 +179,13 @@ export const userRouter = router({
         ...profileFields,
         assuranceAt: new Date(),
       })
+      .onConflictDoNothing({ target: users.authId })
       .returning();
+    // The app can call this twice at once on first launch; the other call won.
+    if (!created) {
+      const [row] = await ctx.db.select().from(users).where(eq(users.authId, ctx.authId)).limit(1);
+      return row;
+    }
 
     if (input.guardianEmail) {
       await ctx.db.insert(consentEvents).values({

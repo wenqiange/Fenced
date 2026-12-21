@@ -27,8 +27,16 @@ services:
         value: https://fenced-web.onrender.com,http://localhost:8081,http://localhost:19006,http://localhost:3000,http://localhost:5173
       - key: AI_ENABLED
         value: "false"
-      - key: CRON_SECRET
-        generateValue: true
+      # SHA-256 (hex) of the token stored as the CRON_SECRET GitHub Actions secret.
+      - key: CRON_SECRET_SHA256
+        sync: false
+      # Both or neither: see .env.example.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: WEB_APP_URL
+        value: https://fenced-web.onrender.com
       - key: CALENDAR_TOKEN_KEY
         generateValue: true
       - key: APP_OAUTH_RETURN_URL
@@ -54,50 +62,11 @@ services:
         source: /*
         destination: /index.html
 
-  - type: cron
-    name: fenced-cron-streak-rollover
-    region: frankfurt
-    plan: starter
-    runtime: node
-    schedule: "0 * * * *"
-    startCommand: curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" $API_PUBLIC_URL/api/cron/streak-rollover
-    envVars:
-      - key: API_PUBLIC_URL
-        value: https://fenced-api.onrender.com
-      - key: CRON_SECRET
-        fromService:
-          type: web
-          name: fenced-api
-          envVarKey: CRON_SECRET
-
-  - type: cron
-    name: fenced-cron-retention
-    region: frankfurt
-    plan: starter
-    runtime: node
-    schedule: "0 3 * * *"
-    startCommand: curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" $API_PUBLIC_URL/api/cron/retention-enforcement
-    envVars:
-      - key: API_PUBLIC_URL
-        value: https://fenced-api.onrender.com
-      - key: CRON_SECRET
-        fromService:
-          type: web
-          name: fenced-api
-          envVarKey: CRON_SECRET
-
-  - type: cron
-    name: fenced-cron-calendar-sync
-    region: frankfurt
-    plan: starter
-    runtime: node
-    schedule: "*/15 * * * *"
-    startCommand: curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" $API_PUBLIC_URL/api/cron/calendar-sync
-    envVars:
-      - key: API_PUBLIC_URL
-        value: https://fenced-api.onrender.com
-      - key: CRON_SECRET
-        fromService:
-          type: web
-          name: fenced-api
-          envVarKey: CRON_SECRET
+  # Landing page. Scheduled jobs run from .github/workflows/cron.yml.
+  - type: web
+    name: fenced
+    runtime: static
+    branch: master
+    rootDir: apps/landing
+    buildCommand: "true"
+    staticPublishPath: .

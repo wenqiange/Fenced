@@ -10,13 +10,15 @@ const DEFAULT_DOMAINS = [
 const ALARM_END = "fenced-session-end";
 const MAX_RULES = 100;
 
+/** Bare hostname, or "" when the text is not one: a bad rule rejects the whole set. */
 function normalizeDomain(raw) {
-  return String(raw || "")
+  const host = String(raw || "")
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/^www\./, "")
-    .split("/")[0];
+    .split(/[/?#:]/)[0];
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? host : "";
 }
 
 async function getState() {
@@ -83,6 +85,14 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_END) {
     void stopSession();
   }
+});
+
+// Blocking rules outlive a browser restart but alarms may not, so an ended
+// session is cleared and a running one gets its alarm back.
+chrome.runtime.onStartup.addListener(() => {
+  void getState().then((state) => {
+    if (state.active) return chrome.alarms.create(ALARM_END, { when: state.endsAt });
+  });
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

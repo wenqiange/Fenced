@@ -36,15 +36,8 @@
     <div class="card">
       <h1>Fenced</h1>
       <p id="msg">This site is paused during your focus session. One quiet block at a time.</p>
-      <button onclick="history.back()">Return to focus</button>
+      <button id="back">Go back</button>
     </div>
-    <script>
-      const params = new URLSearchParams(location.search);
-      const domain = params.get("domain");
-      if (domain) {
-        document.getElementById("msg").textContent =
-          `${domain} is paused during your focus session. One quiet block at a time.`;
-      }
-    </script>
+    <script src="blocked.js"></script>
   </body>
 </html>

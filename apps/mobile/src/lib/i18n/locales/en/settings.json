@@ -278,7 +278,8 @@
     "feedbackPlaceholder": "Tell us what's working well or what features you'd like...",
     "submitCta": "Submit Feedback",
     "receivedTitle": "Feedback Received",
-    "receivedBody": "Thank you for helping us improve Fenced!"
+    "receivedBody": "Thank you for helping us improve Fenced!",
+    "sendError": "Couldn't send it. Your text is still here: try again in a moment."
   },
   "privacy": {
     "header": "Privacy & Data Control",
@@ -414,10 +415,10 @@
   },
   "pro": {
     "title": "Fenced Pro",
-    "menuDetail": "Student-priced Pro · 7-day free trial",
+    "menuDetail": "Unlimited exams and your own rooms",
     "trialBadge": "7-day free trial · no card required",
-    "headline": "Deep focus tools at a student price",
-    "subtitle": "The core focus loop stays free forever. Upgrade for unlimited planning depth.",
+    "headline": "More exams, your own rooms",
+    "subtitle": "Focusing is free forever. Pro is for planning several exams at once and studying with your group.",
     "plansTitle": "Choose your plan",
     "annualTitle": "Annual Pro",
     "annualPrice": "24,99 €/yr",
@@ -429,15 +430,22 @@
     "founderPrice": "29 € once",
     "founderSub": "Lifetime access for early supporters",
     "includedTitle": "Included in Pro",
-    "benefitExam": "Unlimited Exam Mode plans with spaced repetition",
-    "benefitRules": "Unlimited scheduled blocks & strict mode rules",
-    "benefitRooms": "Private study rooms & synchronized pomodoros",
-    "benefitInsights": "Full insights, CSV export & AI Weekly Coach (18+)",
-    "benefitThemes": "Extra fence materials, ambient sounds & cosmetics",
-    "referralTitle": "Invite a friend, get 1 month free",
-    "referralBody": "Share a private study room invite — when a friend joins, you both receive 1 month of Pro.",
+    "benefitExam": "Unlimited Exam Mode plans (free includes one at a time)",
+    "benefitRooms": "Create your own private study rooms",
     "cta": "Start 7-day free trial",
-    "trialStartedToast": "Pro trial preference saved — checkout activates on store launch",
-    "freeCoreNote": "Core tasks, focus sessions, streaks, and public rooms are always free."
+    "freeCoreNote": "Tasks, calendar, focus sessions, streaks, stats and joining rooms are always free.",
+    "benefitSupport": "You keep Fenced independent and free of ads",
+    "buyCta": "Continue to payment",
+    "founderNote": "One payment, no renewal. Payment is handled by Stripe.",
+    "renewNote": "Renews automatically until you cancel, which you can do here at any time. Payment is handled by Stripe.",
+    "allFreeTitle": "Everything is free right now",
+    "allFreeBody": "There is nothing to buy on your account. You can use every feature at no cost, with no card.",
+    "activeBadge": "Pro active",
+    "activeTitle": "You have Fenced Pro. Thank you!",
+    "manageCta": "Manage or cancel",
+    "confirming": "Confirming your purchase…",
+    "statusError": "We couldn't load your plan. Check your connection.",
+    "retry": "Try again",
+    "checkoutError": "Payment couldn't be opened. Nothing was charged."
   }
 }

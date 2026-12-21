@@ -28,7 +28,8 @@
     "subtitle": "Crea una sala silenciosa para tu grupo de estudio o clase.",
     "namePlaceholder": "Nombre de la sala (ej. Finales de Biología)",
     "descPlaceholder": "Descripción o asignatura (opcional)",
-    "submit": "Crear"
+    "submit": "Crear",
+    "error": "No se ha podido crear la sala. Inicia sesión y revisa tu conexión."
   },
   "empty": {
     "title": "Aún no estás en ninguna sala de estudio",

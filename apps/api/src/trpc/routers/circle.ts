@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { eq, and, sql, inArray } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
@@ -9,8 +10,8 @@ import { canPurchase } from "../../integrations/stripe";
 function randomInviteCode(): string {
   const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   let suffix = "";
-  for (let i = 0; i < 4; i++) {
-    suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+  for (let i = 0; i < 6; i++) {
+    suffix += chars.charAt(randomInt(chars.length));
   }
   return `TIMBER-${suffix}`;
 }
@@ -240,7 +241,7 @@ export const circleRouter = router({
           ? new Date(now.getTime() + input.durationMinutes * 60_000)
           : null;
 
-      await ctx.db
+      const updated = await ctx.db
         .update(circleMembers)
         .set({
           isFocusing: input.isFocusing,
@@ -253,7 +254,9 @@ export const circleRouter = router({
             eq(circleMembers.circleId, input.circleId),
             eq(circleMembers.userId, ctx.userId)
           )
-        );
+        )
+        .returning({ id: circleMembers.id });
+      if (updated.length === 0) throw new TRPCError({ code: "NOT_FOUND", message: "Study room not found" });
 
       if (!input.isFocusing && input.durationMinutes) {
         await ctx.db

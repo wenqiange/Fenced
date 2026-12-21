@@ -28,7 +28,8 @@
     "subtitle": "Crea una sala silenciosa per al teu grup d'estudi o classe.",
     "namePlaceholder": "Nom de la sala (p. ex. Finals de Biologia)",
     "descPlaceholder": "Descripció o assignatura (opcional)",
-    "submit": "Crear"
+    "submit": "Crear",
+    "error": "No s'ha pogut crear la sala. Inicia sessió i revisa la connexió."
   },
   "empty": {
     "title": "Encara no ets a cap sala d'estudi",

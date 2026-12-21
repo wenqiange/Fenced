@@ -205,5 +205,38 @@
       "certTitle": "Certificado de concentración local",
       "certBody": "Exporta un resumen personal de tus horas de estudio, tu racha y tu nivel de progreso con un código local de verificación, generado en tu dispositivo como constancia de tu esfuerzo."
     }
+  },
+  "auth": {
+    "titleSignIn": "Inicia sesión para continuar",
+    "titleSignUp": "Crea tu cuenta",
+    "titleForgot": "Recupera tu contraseña",
+    "titleReset": "Elige una contraseña nueva",
+    "subtitle": "Inicia sesión para sincronizar tareas, calendario y sesiones de foco.",
+    "forgotSubtitle": "Te enviaremos un enlace por correo para elegir una nueva.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "newPassword": "Contraseña nueva (mínimo 8 caracteres)",
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "sendLink": "Enviar enlace",
+    "savePassword": "Guardar contraseña",
+    "google": "Continuar con Google",
+    "toSignUp": "¿No tienes cuenta? Regístrate",
+    "toSignIn": "¿Ya tienes cuenta? Inicia sesión",
+    "forgot": "¿Has olvidado la contraseña?",
+    "practice": "Continuar en modo de práctica (sin conexión)",
+    "confirmEmail": "Revisa tu correo para confirmar la cuenta y luego inicia sesión.",
+    "linkSent": "Si esa cuenta existe, el enlace va de camino. Mira también en spam.",
+    "passwordSaved": "Contraseña guardada. Ya puedes iniciar sesión.",
+    "signingIn": "Iniciando sesión…",
+    "backToSignIn": "Volver a iniciar sesión",
+    "errors": {
+      "credentials": "El correo o la contraseña no son correctos.",
+      "exists": "Ya existe una cuenta con ese correo. Inicia sesión.",
+      "shortPassword": "Usa al menos 8 caracteres en la contraseña.",
+      "invalidEmail": "Ese correo no parece correcto.",
+      "expiredLink": "Este enlace ha caducado o ya se ha usado. Pide uno nuevo.",
+      "generic": "No se ha podido iniciar sesión. Inténtalo de nuevo."
+    }
   }
 }
