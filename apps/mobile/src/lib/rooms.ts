@@ -4,6 +4,23 @@ import type { LocalCircle } from "./local-store";
 export const GLOBAL_LIBRARY_ROOM_ID = "fenced-global-library";
 
 /**
+ * Splits study rooms into real rooms the user created or joined versus seeded
+ * demo/sample rooms so UI never counts demo rooms as real activity.
+ */
+export function partitionRooms<T extends Pick<LocalCircle, "demo">>(circles: readonly T[]): {
+  realRooms: T[];
+  demoRooms: T[];
+} {
+  const realRooms: T[] = [];
+  const demoRooms: T[] = [];
+  for (const circle of circles) {
+    if (circle.demo) demoRooms.push(circle);
+    else realRooms.push(circle);
+  }
+  return { realRooms, demoRooms };
+}
+
+/**
  * Rooms saved before demo labelling existed keep their old invented numbers
  * ("14 studying now · 840 members"). On load, refresh the seeded room:
  * derive counts and subjects from its member list and flag it as a demo, so
