@@ -29,7 +29,7 @@ import {
 } from "../../src/lib/local-store";
 import { getDefaultSessionMinutes, INTENT_DEFAULTS } from "../../src/lib/onboarding-state";
 import { dateKey } from "../../src/lib/stats";
-import { isOverdue, overdueTasks, rescheduleOffset } from "../../src/lib/tasks";
+import { isFloatingRecurring, isOverdue, overdueTasks, rescheduleOffset } from "../../src/lib/tasks";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 function greeting(h: number): string {
@@ -105,13 +105,23 @@ export default function TodayScreen() {
 
   const keystoneIds = plan?.date === today ? plan.keystoneTaskIds : [];
   const keystones = keystoneIds.map((id) => tasks.find((x) => x.id === id)).filter((x): x is LocalTask => !!x);
-  const nextUp = pickNextUpTask(tasks.filter((x) => !keystoneIds.includes(x.id)));
+  // Overdue tasks already get their own block below — "Next up" must not
+  // duplicate them.
+  const nextUp = pickNextUpTask(tasks.filter((x) => !keystoneIds.includes(x.id) && !isOverdue(x)));
   const overdue = useMemo(() => overdueTasks(tasks), [tasks, today]);
 
   const moveOverdue = (id: string, offset: number) => {
     const taskItem = tasks.find((x) => x.id === id);
     if (!taskItem) return;
-    updateTask(id, { dueAt: rescheduleOffset(taskItem, offset) });
+    let iso = rescheduleOffset(taskItem, offset);
+    // "Do today" after the original time would land in the past, where
+    // Deadline Gravity then rejects it — fall back to the planning hour.
+    if (offset === 0 && new Date(iso).getTime() <= Date.now()) {
+      const d = new Date();
+      d.setHours(17, 0, 0, 0);
+      iso = d.toISOString();
+    }
+    updateTask(id, { dueAt: iso });
   };
   const fencedToday = useMemo(() => getFencedHoursForToday(), [fencedHours]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -426,6 +436,9 @@ function OverdueLine({
 }) {
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
+  // Floating recurring tasks re-anchor their series at dueAt, so moving the
+  // date would shift every future occurrence. Only "Done" is offered.
+  const movable = !isFloatingRecurring(task);
   return (
     <Animated.View layout={LinearTransition} style={[s.line, { flexDirection: "column", alignItems: "stretch", paddingVertical: 8 }, last && { borderBottomWidth: 0 }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -438,16 +451,24 @@ function OverdueLine({
         </Txt>
       </View>
       <View style={{ flexDirection: "row", gap: 8, paddingLeft: 26, marginTop: 6 }}>
-        <AnimatedPressable onPress={onToday} accessibilityLabel={`Move "${task.title}" to today`} pressScale={0.97} style={s.overdueBtn}>
-          <Txt variant="caption" tone="accent">
-            Do today
+        {movable ? (
+          <>
+            <AnimatedPressable onPress={onToday} accessibilityLabel={`Move "${task.title}" to today`} pressScale={0.97} style={s.overdueBtn}>
+              <Txt variant="caption" tone="accent">
+                Do today
+              </Txt>
+            </AnimatedPressable>
+            <AnimatedPressable onPress={onTomorrow} accessibilityLabel={`Move "${task.title}" to tomorrow`} pressScale={0.97} style={s.overdueBtn}>
+              <Txt variant="caption" tone="accent">
+                Tomorrow
+              </Txt>
+            </AnimatedPressable>
+          </>
+        ) : (
+          <Txt variant="micro" tone="muted" style={{ flex: 1 }}>
+            Repeats — completing it advances the schedule.
           </Txt>
-        </AnimatedPressable>
-        <AnimatedPressable onPress={onTomorrow} accessibilityLabel={`Move "${task.title}" to tomorrow`} pressScale={0.97} style={s.overdueBtn}>
-          <Txt variant="caption" tone="accent">
-            Tomorrow
-          </Txt>
-        </AnimatedPressable>
+        )}
         <AnimatedPressable onPress={onDone} accessibilityRole="checkbox" accessibilityLabel={`Mark "${task.title}" done`} pressScale={0.85} style={s.check}>
           <Ionicons name="checkmark-circle-outline" size={22} color={t.borderStrong} />
         </AnimatedPressable>
