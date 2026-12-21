@@ -1,0 +1,70 @@
+import type { ActiveSession, SessionPlan } from "./session-engine";
+
+export const TUTORIAL_TOTAL_STEPS = 4;
+export const TUTORIAL_MINI_SESSION_PRESET_ID = "tutorial-mini";
+export const TUTORIAL_MINI_SESSION_LABEL = "Tutorial mini-session";
+export const TUTORIAL_MINI_SESSION_MINUTES = 1;
+export const TUTORIAL_MINI_SESSION_PICKETS = 6;
+export const TUTORIAL_ROUTE = "/tutorial" as const;
+
+export type TutorialSessionMode = "idle" | "running" | "completed" | "other-active";
+
+/**
+ * Builds the real `SessionPlan` launched from Tutorial Step 1.
+ * Uses the real session engine, shield lifecycle, and wall-clock runtime with a
+ * 1-minute duration in practice mode so the user feels actual pickets drop.
+ */
+export function buildTutorialMiniSessionPlan(): SessionPlan {
+  return {
+    presetId: TUTORIAL_MINI_SESSION_PRESET_ID,
+    presetLabel: TUTORIAL_MINI_SESSION_LABEL,
+    durationMinutes: TUTORIAL_MINI_SESSION_MINUTES,
+    cycles: 1,
+    breakMinutes: 0,
+    strictDelayMinutes: 0,
+    practice: true,
+  };
+}
+
+export function isTutorialMiniSession(
+  session: Pick<ActiveSession, "presetId"> | null | undefined,
+): boolean {
+  return session?.presetId === TUTORIAL_MINI_SESSION_PRESET_ID;
+}
+
+export function canLaunchTutorialMiniSession(
+  activeSession: Pick<ActiveSession, "presetId"> | null | undefined,
+): boolean {
+  return !activeSession;
+}
+
+/**
+ * Resolves what Step 1's live session card should display without ever
+ * overwriting an unrelated focus session the user already started.
+ */
+export function resolveTutorialSessionMode(args: {
+  activeSession: Pick<ActiveSession, "presetId"> | null | undefined;
+  completedResult: { status: "completed" | "abandoned" } | null | undefined;
+}): TutorialSessionMode {
+  if (args.activeSession) {
+    return isTutorialMiniSession(args.activeSession) ? "running" : "other-active";
+  }
+  if (args.completedResult) return "completed";
+  return "idle";
+}
+
+export function nextTutorialStep(step: number): number {
+  return Math.min(TUTORIAL_TOTAL_STEPS - 1, Math.max(0, step + 1));
+}
+
+export function prevTutorialStep(step: number): number {
+  return Math.max(0, Math.min(TUTORIAL_TOTAL_STEPS - 1, step - 1));
+}
+
+/**
+ * When the tutorial is reopened (including relaunches from You / Help), reset
+ * to step 0 so the user always starts from the interactive 1-minute session.
+ */
+export function shouldResetTutorialOnOpen(wasVisible: boolean, isVisible: boolean): boolean {
+  return !wasVisible && isVisible;
+}

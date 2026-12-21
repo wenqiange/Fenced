@@ -6,6 +6,7 @@ const KEYS = {
   Focus: "session:label.focus",
   "First panel": "session:label.firstPanel",
   "Focus block": "session:label.focusBlock",
+  "Tutorial mini-session": "session:label.tutorialMini",
   "Study for exams": "onboarding:intent.options.study.label",
   "Deep work": "onboarding:intent.options.deep-work.label",
   "Use my phone less": "onboarding:intent.options.phone-less.label",

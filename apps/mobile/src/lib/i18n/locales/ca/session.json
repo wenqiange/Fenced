@@ -51,7 +51,8 @@
   "label": {
     "focus": "Concentració",
     "firstPanel": "Primer tram",
-    "focusBlock": "Bloc de concentració"
+    "focusBlock": "Bloc de concentració",
+    "tutorialMini": "Minisessió d'1 minut"
   },
   "summary": {
     "complete": "Tram completat",

@@ -19,7 +19,7 @@ export function ActiveSessionBanner() {
   const insets = useSafeAreaInsets();
   const session = useAppSelector((s) => s.activeSession);
   const path = usePathname();
-  const hidden = !session || path === "/session" || path.startsWith("/(onboarding)");
+  const hidden = !session || path === "/session" || path === "/tutorial" || path.startsWith("/(onboarding)");
   const now = useNow(1000, !hidden);
   if (hidden || !session) return null;
 

@@ -51,7 +51,8 @@
   "label": {
     "focus": "Focus",
     "firstPanel": "First panel",
-    "focusBlock": "Focus block"
+    "focusBlock": "Focus block",
+    "tutorialMini": "1-minute mini-session"
   },
   "summary": {
     "complete": "Panel complete",
