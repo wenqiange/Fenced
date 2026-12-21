@@ -1,3 +1,5 @@
+// First, so the language is set before any screen module renders.
+import "../src/lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Stack } from "expo-router";
 export { ErrorBoundary } from "expo-router";

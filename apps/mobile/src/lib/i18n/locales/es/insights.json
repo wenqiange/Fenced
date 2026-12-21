@@ -1,0 +1,39 @@
+{
+  "title": "Estadísticas",
+  "stats": {
+    "focused": "Concentración esta semana",
+    "streak": "Racha",
+    "finished": "Terminadas (30d)",
+    "reclaimed": "Tiempo recuperado"
+  },
+  "estimate": "El tiempo recuperado calcula {{minutes}} minutos ahorrados en volver a concentrarte por cada intento bloqueado. Es una estimación, no una medición.",
+  "fenceLine": "Racha · 30 días",
+  "energy": {
+    "title": "Curva de energía biológica",
+    "lark": "Alondra matutina",
+    "owl": "Búho nocturno",
+    "balanced": "Cronotipo equilibrado",
+    "peak": "Pico ~{{hour}}",
+    "peakBody": "Tu mejor momento de concentración ronda las {{hour}}. Reserva esa franja para las tareas de más carga: más concentración con menos fricción.",
+    "noPeak": "Todavía no destaca ninguna hora como tu pico personal. Hacen falta al menos dos sesiones completadas en la misma hora, y como mínimo tantas completadas como interrumpidas.",
+    "empty": "Completa {{n}} sesiones para descubrir tu hora pico. Hasta entonces, esto es la referencia genérica, no tus datos."
+  },
+  "reach": {
+    "title": "Mapa de impulsos · 7×24",
+    "intro": "Cada día de la semana, cada hora. Sin culpa: solo un mapa de cuándo te concentras y cuándo intentas abrir una app bloqueada.",
+    "cellA11y": "{{day}} {{hour}}: minutos de concentración, {{minutes}}; intentos bloqueados, {{hits}}",
+    "mostActive": "Tu casilla más activa: {{day}}, hacia las {{hour}}.",
+    "tooEarly": "Aún es pronto para hablar de un patrón: el mapa se irá llenando a medida que te concentres."
+  },
+  "notice": {
+    "ios": "No podemos ver qué haces en tus apps. Apple no nos lo dice. Los intentos bloqueados se cuentan en este teléfono.",
+    "other": "Los nombres de las apps de los intentos bloqueados se guardan solo en este teléfono."
+  },
+  "recent": {
+    "title": "Sesiones recientes",
+    "empty": "Aún no hay sesiones. Tu primer tramo aparecerá aquí.",
+    "leftEarly": "salida anticipada",
+    "hits_one": "{{count}} intento",
+    "hits_other": "{{count}} intentos"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "gravityTitle": "{{title}} (Focus block {{index}}/{{total}})",
+  "gravityNotes": "Planned via Deadline Gravity (pull: {{pull}}%)",
+  "keystoneNotes": "Morning fence: keystone block"
+}

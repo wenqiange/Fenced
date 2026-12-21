@@ -3,6 +3,7 @@ import { nextOccurrence } from "@fenced/nlp";
 import type { FenceStyleId, ThemePreference } from "@fenced/ui";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
+import type { LanguagePreference } from "./i18n/language";
 import { localId } from "./ids";
 import type { DistractionCategory, Intent } from "./onboarding-state";
 import { INTENT_DEFAULTS } from "./onboarding-state";
@@ -108,6 +109,8 @@ export type FocusSoundId = "white-noise" | "rain" | "hearth" | "waves" | "silenc
 
 export interface UserSettings {
   theme: ThemePreference;
+  /** "auto" follows the device. */
+  language: LanguagePreference;
   focusSound: FocusSoundId;
   soundVolume: number;
   soundEffects: boolean;
@@ -223,6 +226,7 @@ const PERSIST_DEBOUNCE_MS = 250;
 
 const defaultSettings: UserSettings = {
   theme: "system",
+  language: "auto",
   focusSound: "rain",
   soundVolume: 0.6,
   soundEffects: true,

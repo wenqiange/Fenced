@@ -1,0 +1,89 @@
+{
+  "greeting": {
+    "lateNight": "De madrugada",
+    "morning": "Buenos días",
+    "afternoon": "Buenas tardes",
+    "evening": "Buenas noches"
+  },
+  "load": {
+    "title": "Carga de concentración de hoy",
+    "recommended": "Valla recomendada:",
+    "blocks": "bloques de {{focus}}m (escudo de {{shield}}m)",
+    "note": "La carga del día suma todas las tareas abiertas para hoy o atrasadas. La puntuación de cada tarea está en su propia ficha.",
+    "burnout": "Protección contra el agotamiento: hoy hay mucha carga. Descansar también es parte del trabajo; lo que no es urgente puede esperar."
+  },
+  "overdue": {
+    "title": "Atrasadas ({{n}})",
+    "badge": "Atrasada",
+    "due": "para el {{date}}",
+    "doToday": "Hacer hoy",
+    "moveToday": "Mover «{{title}}» a hoy",
+    "moveTomorrow": "Mover «{{title}}» a mañana",
+    "markDone": "Marcar «{{title}}» como hecha",
+    "repeats": "Se repite: al completarla pasa a la siguiente fecha."
+  },
+  "setup": {
+    "title": "Prueba tu primera sesión de 5 minutos",
+    "body": "Termina la configuración y mira cómo se levanta tu primer tramo de valla."
+  },
+  "start": {
+    "title": "Empezar una sesión",
+    "a11y": "Empezar una sesión. {{preset}}, {{minutes}} minutos"
+  },
+  "keystones": "Tareas clave",
+  "nextUp": "A continuación",
+  "fencedHours": {
+    "title": "Horas valladas de hoy",
+    "manage": "Gestionar"
+  },
+  "agenda": {
+    "title": "Agenda de hoy",
+    "calendar": "Calendario",
+    "empty": "No hay nada apuntado para hoy. Añade una tarea con fecha o planifica el día aquí arriba.",
+    "focusBlock": "bloque de concentración"
+  },
+  "week": {
+    "title": "Esta semana",
+    "open": "Abrir estadísticas",
+    "across_one": "de concentración en {{count}} sesión",
+    "across_other": "de concentración en {{count}} sesiones",
+    "insights": "Estadísticas"
+  },
+  "task": {
+    "complete": "Completar {{title}}",
+    "startFocus": "Empezar una sesión de concentración: {{title}}"
+  },
+  "ritual": {
+    "morningA11y": "Planifica y prepara el día",
+    "morningTitle": "Planifica y prepara el día",
+    "morningBody": "Reubica lo pendiente, elige 3 tareas clave y reserva el tiempo. Un minuto, más o menos.",
+    "eveningTitle": "Cierre del día",
+    "eveningBody": "Mira lo que has construido, mueve lo que queda y cierra el día.",
+    "carryOver": "Pendiente de antes",
+    "arm": "Preparar el día",
+    "cleanSlate": "Nada atrasado. Empiezas de cero.",
+    "repeatingNote": "Este tipo de tarea repetida avanza cuando la completas, no al mover su fecha.",
+    "slippedNoDate": "Estas se han quedado atrás, pero no hay fecha que elegir. {{note}}",
+    "slipped": "Estas se han quedado atrás. Dale un día a cada una: sin culpa, solo una decisión.",
+    "someday": "Algún día",
+    "moveA11y": "Mover «{{title}}»: {{when}}",
+    "pickThree": "Elige hasta tres. Si solo haces estas, hoy habrá sido un buen día.",
+    "noOpenTasks": "Aún no hay tareas abiertas: añade alguna en Tareas o sigue adelante.",
+    "proposed": "Bloques de concentración propuestos",
+    "noKeystones": "No has elegido tareas clave, así que no hay nada que reservar.",
+    "noGap": "Hoy no queda ningún hueco suficiente. Tus tareas clave siguen fijadas para hoy.",
+    "hourA11y": "{{label}}, de {{start}} a {{end}}",
+    "applyArm": "Aplicar bloques y preparar el día",
+    "panels_one": "Tramo levantado",
+    "panels_other": "Tramos levantados",
+    "focused": "Concentración",
+    "tasksDone": "Tareas hechas",
+    "stillOpen": "Aún abiertas",
+    "moveAll": "Mover todas a mañana",
+    "staysPut_one": "{{count}} tarea repetida se queda donde está.",
+    "staysPut_other": "{{count}} tareas repetidas se quedan donde están.",
+    "held": "La valla ha aguantado hoy. Déjalo aquí.",
+    "quietDay": "Un día tranquilo también cuenta. El tramo de mañana te espera.",
+    "unlatch": "Cerrar el día"
+  }
+}

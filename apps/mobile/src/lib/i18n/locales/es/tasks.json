@@ -1,0 +1,77 @@
+{
+  "header": "Tarea",
+  "gone": "Esta tarea ya no existe",
+  "goBack": "Volver",
+  "delete": "Eliminar tarea",
+  "deleteTitle": "¿Eliminar esta tarea?",
+  "deleteBody": "Se elimina de todos tus dispositivos.",
+  "reopen": "Reabrir tarea",
+  "complete": "Completar tarea",
+  "title": "Título",
+  "titleA11y": "Título de la tarea",
+  "plan": {
+    "title": "Plan de valla para esta tarea",
+    "score": "{{score}}/100 · esta tarea",
+    "summary": "Valla: {{fence}} · sesión de {{focus}}m (escudo de {{shield}}m)",
+    "note": "Esto puntúa solo esta tarea. La pantalla Hoy puntúa todas las tareas del día juntas."
+  },
+  "priority": {
+    "title": "Prioridad",
+    "none": "Ninguna",
+    "low": "Baja",
+    "medium": "Media",
+    "high": "Alta",
+    "urgent": "Urgente"
+  },
+  "due": {
+    "title": "Fecha",
+    "none": "Sin fecha",
+    "nextMonday": "El próximo lunes",
+    "clear": "Quitar",
+    "dayEarlier": "Un día antes",
+    "dayLater": "Un día después",
+    "repeatWarning": "Tarea repetida: si cambias la fecha, se mueven todas las repeticiones futuras.",
+    "repeats": "Se repite {{rule}}",
+    "stopRepeating": "Dejar de repetir"
+  },
+  "gravity": {
+    "plan": "Planificar con Gravedad de entrega",
+    "planning": "Planificando hacia atrás desde tu fecha límite…",
+    "needs": "Esta tarea necesita una fecha y una estimación para planificarse con Gravedad de entrega.",
+    "past": "La fecha límite ya ha pasado: cambia primero la fecha.",
+    "noGaps": "No hay huecos libres en el calendario antes de la fecha límite. Libera algo de tiempo primero.",
+    "failed": "No se ha podido planificar: revisa tu calendario e inténtalo de nuevo.",
+    "created_one": "{{count}} bloque de concentración creado · {{from}} – {{to}}",
+    "created_other": "{{count}} bloques de concentración creados · {{from}} – {{to}}",
+    "partial": "{{scheduled}} de {{estimate}} min planificados",
+    "view": "Ver en el calendario"
+  },
+  "estimate": {
+    "title": "Estimación",
+    "custom": "otra",
+    "customA11y": "Estimación personalizada en minutos"
+  },
+  "checklist": {
+    "title": "Pasos",
+    "remove": "Quitar {{title}}",
+    "add": "+ Añadir un paso",
+    "addA11y": "Añadir un paso a la lista"
+  },
+  "tags": {
+    "title": "Etiquetas",
+    "removeHint": "Quita la etiqueta",
+    "add": "#añadir",
+    "addA11y": "Añadir una etiqueta"
+  },
+  "project": {
+    "title": "Proyecto",
+    "none": "Ninguno",
+    "new": "+ Nuevo proyecto",
+    "newA11y": "Crear un proyecto"
+  },
+  "waits": {
+    "title": "Depende de",
+    "note": "La planificación automática retiene esta tarea hasta que estas estén hechas."
+  },
+  "fenceTime": "Reservar tiempo para esta tarea"
+}

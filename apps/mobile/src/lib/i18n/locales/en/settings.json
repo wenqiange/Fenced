@@ -1,0 +1,7 @@
+{
+  "language": {
+    "title": "Language",
+    "auto": "Auto",
+    "autoDetail": "Follows your device: {{language}}"
+  }
+}

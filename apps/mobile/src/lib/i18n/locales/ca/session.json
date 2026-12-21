@@ -1,0 +1,73 @@
+{
+  "title": "Protegeix la teva concentració",
+  "planSingle": "{{minutes}} min · acaba a les {{time}}",
+  "planWaves": "{{cycles}} × {{minutes}} min, descansos de {{breakMinutes}} min · acaba a les {{time}}",
+  "room": "Sala d'estudi en silenci",
+  "target": "Objectiu de la sessió",
+  "noTask": "Cap tasca concreta",
+  "apps": "Apps bloquejades",
+  "rhythm": {
+    "title": "Ritme",
+    "a11y": "Ritme de la sessió",
+    "single": "Un sol bloc",
+    "waves": "Onades profundes",
+    "breaks": "Descansos"
+  },
+  "wedge": {
+    "chip": "Falca de 3m",
+    "note": "La falca: només 3 minuts per trencar la inèrcia. Quan s'acabi el temps, tu decideixes si continues."
+  },
+  "matched": "Ajustat a l'estimació de {{minutes}}m d'aquesta tasca.",
+  "strict": {
+    "title": "Mode estricte",
+    "delay": "{{minutes}} minuts d'espera per sortir abans",
+    "anytime": "Surt quan vulguis",
+    "delayNote": "En sortir comença l'espera. Un cop iniciada, no es pot escurçar.",
+    "anytimeNote": "Afegeix una espera perquè sortir sigui una decisió conscient."
+  },
+  "resume": "Ja hi ha una sessió en marxa: torna-hi",
+  "resumeA11y": "Tornar a la sessió en marxa",
+  "fence": {
+    "choose": "Tria què vols bloquejar",
+    "nothing": "encara no has triat res",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "category": {
+      "social": "Xarxes socials",
+      "video": "Vídeos curts",
+      "games": "Jocs",
+      "messaging": "Missatgeria",
+      "news": "Notícies",
+      "shopping": "Compres",
+      "browsers": "Navegadors"
+    }
+  },
+  "gate": {
+    "slide": "Llisca per passar el forrellat",
+    "latched": "Forrellat passat",
+    "hint": "Comença la sessió i aixeca la tanca",
+    "start": "Començar la sessió"
+  },
+  "label": {
+    "focus": "Concentració",
+    "firstPanel": "Primer tram",
+    "focusBlock": "Bloc de concentració"
+  },
+  "summary": {
+    "complete": "Tram completat",
+    "leftEarly": "Has sortit abans d'hora",
+    "completeBody": "{{minutes}} min de concentració, darrere la tanca.",
+    "leftBody": "{{focused}} de {{planned}} minuts. El tram es queda com està.",
+    "focused": "Concentració",
+    "hits_one": "Intent bloquejat",
+    "hits_other": "Intents bloquejats",
+    "reclaimed": "Recuperat",
+    "reached_one": "Has intentat obrir una app bloquejada {{count}} vegada. La tanca ha aguantat.",
+    "reached_other": "Has intentat obrir una app bloquejada {{count}} vegades. La tanca ha aguantat.",
+    "estimate": "El recuperat és una estimació: uns {{minutes}} min que t'estalvies de tornar-te a concentrar per cada intent bloquejat. No és temps de concentració extra.",
+    "inertiaTitle": "Inèrcia trencada! 🪵",
+    "inertiaBody": "Has superat el més difícil: començar. Aprofites l'impuls per a un bloc profund de 25 minuts?",
+    "keepMomentum": "Continuar · bloc de 25 min",
+    "markDone": "Marcar «{{title}}» com a feta"
+  }
+}

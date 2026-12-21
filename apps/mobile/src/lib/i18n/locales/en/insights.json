@@ -1,0 +1,39 @@
+{
+  "title": "Insights",
+  "stats": {
+    "focused": "Focused this week",
+    "streak": "Fence line",
+    "finished": "Finished (30d)",
+    "reclaimed": "Time reclaimed"
+  },
+  "estimate": "Time reclaimed estimates {{minutes}} minutes of refocusing saved per blocked reach. It is an estimate, not a measurement.",
+  "fenceLine": "Fence line · 30 days",
+  "energy": {
+    "title": "Biological Energy Curve",
+    "lark": "Morning Lark",
+    "owl": "Night Owl",
+    "balanced": "Balanced Chronotype",
+    "peak": "Peak ~{{hour}}",
+    "peakBody": "Your personal focus efficiency peaks around {{hour}}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.",
+    "noPeak": "No hour stands out as your personal peak yet. It takes at least two completed sessions in the same hour, and at least as many completed as cut short.",
+    "empty": "Complete {{n}} sessions to discover your peak hour. Until then this is the generic baseline, not your data."
+  },
+  "reach": {
+    "title": "Reach Map · 7×24",
+    "intro": "Every day of the week, every hour. No shame, just a map of when you focus and when you reach for a fenced app.",
+    "cellA11y": "{{day}} {{hour}}: {{minutes}} focus minutes, {{hits}} shield hits",
+    "mostActive": "Your most active cell: {{day}} around {{hour}}.",
+    "tooEarly": "Too early to call a pattern — the map keeps filling as you focus."
+  },
+  "notice": {
+    "ios": "We can't see what you do in your apps. Apple doesn't tell us. Shield hits are counted on this phone.",
+    "other": "App names for shield hits are stored on this phone only."
+  },
+  "recent": {
+    "title": "Recent sessions",
+    "empty": "No sessions yet. Your first panel shows up here.",
+    "leftEarly": "left early",
+    "hits_one": "{{count}} hit",
+    "hits_other": "{{count}} hits"
+  }
+}

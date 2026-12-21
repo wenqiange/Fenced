@@ -1,0 +1,102 @@
+{
+  "hook": {
+    "title": "Aixeca una tanca\nal voltant de la teva concentració",
+    "subtitle": "Bloqueja les apps que et distreuen, organitza les tasques i pren el control del calendari, tot en un sol lloc.",
+    "cta": "Començar"
+  },
+  "age": {
+    "kicker": "Ja gairebé està",
+    "title": "Per configurar Fenced com et correspon",
+    "body": "El mes i l'any en què vas néixer. Ho fem servir una sola vegada per triar els ajustos adequats i després ho oblidem: mai no es desa ni s'envia.",
+    "month": "Mes",
+    "monthA11y": "Mes de naixement",
+    "year": "Any",
+    "decadeA11y": "Dècada de naixement",
+    "yearA11y": "Any de naixement",
+    "where": "On vius",
+    "countryA11y": "País: {{country}}. Canviar",
+    "change": "Canviar",
+    "privacy": "Les normes de privacitat per a menors canvien segons el país.",
+    "picker": "País o regió",
+    "search": "Cercar",
+    "searchA11y": "Cercar països",
+    "selected": "Seleccionat"
+  },
+  "guardian": {
+    "kicker": "La teva tanca, el teu telèfon",
+    "title": "Tot funciona aquí mateix, en aquest telèfon",
+    "body": "Les sessions, les tasques i la teva ratxa es queden en aquest dispositiu. Per fer còpies de seguretat i sincronitzar amb altres dispositius, abans hi ha de donar permís el teu pare, mare o tutor legal.",
+    "mode": "Mode al dispositiu",
+    "noAccount": "No cal cap compte",
+    "nothingSent": "No s'envia res als nostres servidors",
+    "aiOff": "Les funcions d'IA i les analítiques continuen desactivades",
+    "email": "Correu del teu pare, mare o tutor (opcional)",
+    "emailA11y": "Correu del teu pare, mare o tutor, opcional",
+    "emailNote": "Es desa només en aquest telèfon. Pots enviar la sol·licitud més endavant des de «You › Guardian»: és l'únic que s'enviaria, i només quan tu vulguis.",
+    "save": "Desar i continuar en aquest telèfon",
+    "continue": "Continuar en aquest telèfon"
+  },
+  "intent": {
+    "kicker": "Configuració",
+    "title": "Què vols aconseguir?",
+    "subtitle": "Això defineix la durada i la tanca de les teves sessions per defecte. Ho podràs canviar més endavant.",
+    "minutes": "{{minutes}} min per defecte",
+    "options": {
+      "study": {
+        "label": "Estudiar per a exàmens",
+        "description": "Blocs més llargs amb xarxes socials, vídeos i jocs bloquejats"
+      },
+      "deep-work": {
+        "label": "Treball profund",
+        "description": "Concentració prolongada amb xarxes socials, notícies i missatgeria bloquejades"
+      },
+      "phone-less": {
+        "label": "Fer servir menys el mòbil",
+        "description": "Sessions més curtes centrades en xarxes socials i vídeos"
+      }
+    }
+  },
+  "sources": {
+    "kicker": "Distraccions per categoria",
+    "title": "On se te'n va el temps?",
+    "subtitle": "Tria categories, no apps concretes. Al pas següent veuràs el selector ja filtrat.",
+    "category": {
+      "social": "Xarxes socials",
+      "video": "Vídeos",
+      "games": "Jocs",
+      "messaging": "Missatgeria",
+      "news": "Notícies",
+      "shopping": "Compres"
+    }
+  },
+  "explainer": {
+    "kicker": "Com funciona la tanca",
+    "title": "Un permís. I després aixequem la tanca.",
+    "ios": "Fenced fa servir Temps d'ús d'Apple per tapar les apps que et distreuen mentre et concentres. No podem veure què hi fas: Apple no ens ho diu.",
+    "android": "Android necessita que activis l'accés a dades d'ús perquè Fenced sàpiga quan s'obre una app bloquejada. T'hi portem: busca Fenced a la llista i activa l'interruptor.",
+    "demoCaption": "Mentre et concentres, les estaques es van aixecant una a una.",
+    "next": "A continuació veuràs una pantalla del sistema",
+    "nextIos": "Autorització de Temps d'ús",
+    "nextAndroid": "Configuració d'accés a dades d'ús",
+    "sandbox": "Escut de prova: aquesta versió no bloqueja cap app. Pots veure i simular l'escut dins de Fenced.",
+    "grant": "Activar la tanca",
+    "skip": "Ometre per ara: mode de pràctica"
+  },
+  "first": {
+    "title": "Prova 5 minuts ara mateix",
+    "practiceBody": "És una pràctica: les apps encara no es bloquegen, però veuràs el temporitzador i com creix la tanca.",
+    "body": "Les teves apps bloquejades queden tapades durant 5 minuts. Mira com s'aixeca el primer tram.",
+    "practice": "Mode de pràctica",
+    "slide": "Llisca per començar 5 minuts",
+    "notNow": "Ara no"
+  },
+  "demo": {
+    "caption": "Cada estaca són uns minuts de concentració.",
+    "done": "Sessió acabada, tram completat. Dia a dia, els trams formen la teva ratxa.",
+    "again": "Tornar-lo a aixecar",
+    "building": "Aixecant…",
+    "watch": "Veure com s'aixeca un tram",
+    "a11yDone": "Tram de tanca de demostració, completat",
+    "a11yProgress": "Tram de tanca de demostració, {{filled}} de {{total}} estaques"
+  }
+}

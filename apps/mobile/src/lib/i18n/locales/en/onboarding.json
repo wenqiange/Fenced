@@ -1,0 +1,102 @@
+{
+  "hook": {
+    "title": "Build a fence\naround your focus",
+    "subtitle": "Block distracting apps, manage your tasks, and own your calendar — all in one place.",
+    "cta": "Get started"
+  },
+  "age": {
+    "kicker": "Almost ready",
+    "title": "So we can set Fenced up correctly for you",
+    "body": "The month and year you were born. We use it once to choose the right defaults, then forget it — it's never stored or sent.",
+    "month": "Month",
+    "monthA11y": "Birth month",
+    "year": "Year",
+    "decadeA11y": "Birth decade",
+    "yearA11y": "Birth year",
+    "where": "Where you live",
+    "countryA11y": "Country: {{country}}. Change",
+    "change": "Change",
+    "privacy": "Privacy rules for younger people differ by country.",
+    "picker": "Country or region",
+    "search": "Search",
+    "searchA11y": "Search countries",
+    "selected": "Selected"
+  },
+  "guardian": {
+    "kicker": "Your fence, your phone",
+    "title": "Everything works right here on this phone",
+    "body": "Sessions, tasks and your fence line all stay on this device. Backing up and syncing to other devices needs a parent or guardian to say yes first.",
+    "mode": "On-device mode",
+    "noAccount": "No account needed",
+    "nothingSent": "Nothing is sent to our servers",
+    "aiOff": "AI features and analytics stay off",
+    "email": "Parent or guardian email (optional)",
+    "emailA11y": "Parent or guardian email, optional",
+    "emailNote": "Saved on this phone only. You can send the request later from You › Guardian — it's the only thing that would ever be sent, and only when you choose to.",
+    "save": "Save and continue on this phone",
+    "continue": "Continue on this phone"
+  },
+  "intent": {
+    "kicker": "Setup",
+    "title": "What are you trying to do?",
+    "subtitle": "This sets your default session length and fence — you can change it later.",
+    "minutes": "{{minutes}} min default",
+    "options": {
+      "study": {
+        "label": "Study for exams",
+        "description": "Longer blocks with social, video, and games fenced"
+      },
+      "deep-work": {
+        "label": "Deep work",
+        "description": "Extended focus with social, news, and messaging fenced"
+      },
+      "phone-less": {
+        "label": "Use my phone less",
+        "description": "Shorter sessions targeting social and video"
+      }
+    }
+  },
+  "sources": {
+    "kicker": "Distractions by",
+    "title": "Where does the time go?",
+    "subtitle": "Pick categories, not individual apps. We'll pre-filter the picker next.",
+    "category": {
+      "social": "Social",
+      "video": "Video",
+      "games": "Games",
+      "messaging": "Messaging",
+      "news": "News",
+      "shopping": "Shopping"
+    }
+  },
+  "explainer": {
+    "kicker": "How fencing works",
+    "title": "One permission. Then we build the fence.",
+    "ios": "Fenced uses Apple's Screen Time to cover distracting apps while you focus. We can't see what you do in them — Apple doesn't tell us.",
+    "android": "Android needs you to switch on Usage Access so Fenced can tell when a fenced app opens. We'll take you there — find Fenced in the list and flip the switch.",
+    "demoCaption": "While you focus, pickets go up one by one.",
+    "next": "You'll see a system screen next",
+    "nextIos": "Screen Time authorization",
+    "nextAndroid": "Usage access settings",
+    "sandbox": "Shield Sandbox: no apps are blocked on this build. You can preview and simulate the shield inside Fenced.",
+    "grant": "Turn on fencing",
+    "skip": "Skip for now — practice mode"
+  },
+  "first": {
+    "title": "Try 5 minutes right now",
+    "practiceBody": "Practice run — apps aren't fenced yet. You'll still see the timer and the fence grow.",
+    "body": "Your fenced apps are covered for 5 minutes. Watch the first panel go up.",
+    "practice": "Practice mode",
+    "slide": "Slide to start 5 minutes",
+    "notNow": "Not now"
+  },
+  "demo": {
+    "caption": "Each picket is a few minutes of focus.",
+    "done": "Session done — panel complete. Days of these become your fence line.",
+    "again": "Build it again",
+    "building": "Building…",
+    "watch": "Watch a panel build",
+    "a11yDone": "Demo fence panel, complete",
+    "a11yProgress": "Demo fence panel, {{filled}} of {{total}} pickets"
+  }
+}

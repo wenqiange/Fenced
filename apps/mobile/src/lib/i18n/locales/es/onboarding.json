@@ -1,0 +1,102 @@
+{
+  "hook": {
+    "title": "Levanta una valla\nalrededor de tu concentración",
+    "subtitle": "Bloquea las apps que te distraen, organiza tus tareas y toma el control de tu calendario, todo en un solo lugar.",
+    "cta": "Empezar"
+  },
+  "age": {
+    "kicker": "Ya casi está",
+    "title": "Para configurar Fenced como te corresponde",
+    "body": "El mes y el año en que naciste. Lo usamos una sola vez para elegir los ajustes adecuados y luego lo olvidamos: nunca se guarda ni se envía.",
+    "month": "Mes",
+    "monthA11y": "Mes de nacimiento",
+    "year": "Año",
+    "decadeA11y": "Década de nacimiento",
+    "yearA11y": "Año de nacimiento",
+    "where": "Dónde vives",
+    "countryA11y": "País: {{country}}. Cambiar",
+    "change": "Cambiar",
+    "privacy": "Las normas de privacidad para menores cambian según el país.",
+    "picker": "País o región",
+    "search": "Buscar",
+    "searchA11y": "Buscar países",
+    "selected": "Seleccionado"
+  },
+  "guardian": {
+    "kicker": "Tu valla, tu teléfono",
+    "title": "Todo funciona aquí mismo, en este teléfono",
+    "body": "Las sesiones, las tareas y tu racha se quedan en este dispositivo. Para hacer copias de seguridad y sincronizar con otros dispositivos, antes tiene que dar permiso tu padre, madre o tutor legal.",
+    "mode": "Modo en el dispositivo",
+    "noAccount": "No hace falta cuenta",
+    "nothingSent": "No se envía nada a nuestros servidores",
+    "aiOff": "Las funciones de IA y las analíticas siguen desactivadas",
+    "email": "Correo de tu padre, madre o tutor (opcional)",
+    "emailA11y": "Correo de tu padre, madre o tutor, opcional",
+    "emailNote": "Se guarda solo en este teléfono. Puedes enviar la solicitud más adelante desde «You › Guardian»: es lo único que se enviaría, y solo cuando tú quieras.",
+    "save": "Guardar y continuar en este teléfono",
+    "continue": "Continuar en este teléfono"
+  },
+  "intent": {
+    "kicker": "Configuración",
+    "title": "¿Qué quieres conseguir?",
+    "subtitle": "Esto define la duración y la valla de tus sesiones por defecto. Podrás cambiarlo más adelante.",
+    "minutes": "{{minutes}} min por defecto",
+    "options": {
+      "study": {
+        "label": "Estudiar para exámenes",
+        "description": "Bloques más largos con redes sociales, vídeos y juegos bloqueados"
+      },
+      "deep-work": {
+        "label": "Trabajo profundo",
+        "description": "Concentración prolongada con redes sociales, noticias y mensajería bloqueadas"
+      },
+      "phone-less": {
+        "label": "Usar menos el móvil",
+        "description": "Sesiones más cortas centradas en redes sociales y vídeos"
+      }
+    }
+  },
+  "sources": {
+    "kicker": "Distracciones por categoría",
+    "title": "¿En qué se te va el tiempo?",
+    "subtitle": "Elige categorías, no apps concretas. En el siguiente paso verás el selector ya filtrado.",
+    "category": {
+      "social": "Redes sociales",
+      "video": "Vídeos",
+      "games": "Juegos",
+      "messaging": "Mensajería",
+      "news": "Noticias",
+      "shopping": "Compras"
+    }
+  },
+  "explainer": {
+    "kicker": "Cómo funciona la valla",
+    "title": "Un permiso. Y después levantamos la valla.",
+    "ios": "Fenced usa Tiempo de uso de Apple para tapar las apps que te distraen mientras te concentras. No podemos ver qué haces en ellas: Apple no nos lo dice.",
+    "android": "Android necesita que actives el acceso a datos de uso para que Fenced sepa cuándo se abre una app bloqueada. Te llevamos hasta allí: busca Fenced en la lista y activa el interruptor.",
+    "demoCaption": "Mientras te concentras, las estacas se van levantando una a una.",
+    "next": "A continuación verás una pantalla del sistema",
+    "nextIos": "Autorización de Tiempo de uso",
+    "nextAndroid": "Ajustes de acceso a datos de uso",
+    "sandbox": "Escudo de prueba: esta versión no bloquea ninguna app. Puedes ver y simular el escudo dentro de Fenced.",
+    "grant": "Activar la valla",
+    "skip": "Omitir por ahora: modo de práctica"
+  },
+  "first": {
+    "title": "Prueba 5 minutos ahora mismo",
+    "practiceBody": "Es una práctica: las apps aún no se bloquean, pero verás el temporizador y cómo crece la valla.",
+    "body": "Tus apps bloqueadas quedan tapadas durante 5 minutos. Mira cómo se levanta el primer tramo.",
+    "practice": "Modo de práctica",
+    "slide": "Desliza para empezar 5 minutos",
+    "notNow": "Ahora no"
+  },
+  "demo": {
+    "caption": "Cada estaca son unos minutos de concentración.",
+    "done": "Sesión terminada, tramo completado. Día a día, los tramos forman tu racha.",
+    "again": "Levantarlo otra vez",
+    "building": "Levantando…",
+    "watch": "Ver cómo se levanta un tramo",
+    "a11yDone": "Tramo de valla de demostración, completado",
+    "a11yProgress": "Tramo de valla de demostración, {{filled}} de {{total}} estacas"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Estadístiques",
+  "stats": {
+    "focused": "Concentració aquesta setmana",
+    "streak": "Ratxa",
+    "finished": "Acabades (30d)",
+    "reclaimed": "Temps recuperat"
+  },
+  "estimate": "El temps recuperat calcula {{minutes}} minuts estalviats de tornar-te a concentrar per cada intent bloquejat. És una estimació, no una mesura.",
+  "fenceLine": "Ratxa · 30 dies",
+  "energy": {
+    "title": "Corba d'energia biològica",
+    "lark": "Alosa matinera",
+    "owl": "Mussol nocturn",
+    "balanced": "Cronotip equilibrat",
+    "peak": "Pic ~{{hour}}",
+    "peakBody": "El teu millor moment de concentració volta les {{hour}}. Reserva aquesta franja per a les tasques de més càrrega: més concentració amb menys fricció.",
+    "noPeak": "Encara no destaca cap hora com el teu pic personal. Calen almenys dues sessions completades a la mateixa hora, i com a mínim tantes de completades com d'interrompudes.",
+    "empty": "Completa {{n}} sessions per descobrir la teva hora pic. Fins llavors, això és la referència genèrica, no les teves dades."
+  },
+  "reach": {
+    "title": "Mapa d'impulsos · 7×24",
+    "intro": "Cada dia de la setmana, cada hora. Sense culpa: només un mapa de quan et concentres i quan intentes obrir una app bloquejada.",
+    "cellA11y": "{{day}} {{hour}}: minuts de concentració, {{minutes}}; intents bloquejats, {{hits}}",
+    "mostActive": "La teva casella més activa: {{day}}, cap a les {{hour}}.",
+    "tooEarly": "Encara és aviat per parlar d'un patró: el mapa s'anirà omplint a mesura que et concentris."
+  },
+  "notice": {
+    "ios": "No podem veure què fas a les teves apps. Apple no ens ho diu. Els intents bloquejats es compten en aquest telèfon.",
+    "other": "Els noms de les apps dels intents bloquejats es desen només en aquest telèfon."
+  },
+  "recent": {
+    "title": "Sessions recents",
+    "empty": "Encara no hi ha sessions. El teu primer tram apareixerà aquí.",
+    "leftEarly": "sortida anticipada",
+    "hits_one": "{{count}} intent",
+    "hits_other": "{{count}} intents"
+  }
+}

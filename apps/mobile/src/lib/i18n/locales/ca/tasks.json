@@ -1,0 +1,77 @@
+{
+  "header": "Tasca",
+  "gone": "Aquesta tasca ja no existeix",
+  "goBack": "Tornar",
+  "delete": "Eliminar la tasca",
+  "deleteTitle": "Vols eliminar aquesta tasca?",
+  "deleteBody": "S'elimina de tots els teus dispositius.",
+  "reopen": "Reobrir la tasca",
+  "complete": "Completar la tasca",
+  "title": "Títol",
+  "titleA11y": "Títol de la tasca",
+  "plan": {
+    "title": "Pla de tanca per a aquesta tasca",
+    "score": "{{score}}/100 · aquesta tasca",
+    "summary": "Tanca: {{fence}} · sessió de {{focus}}m (escut de {{shield}}m)",
+    "note": "Això puntua només aquesta tasca. La pantalla Avui puntua totes les tasques del dia juntes."
+  },
+  "priority": {
+    "title": "Prioritat",
+    "none": "Cap",
+    "low": "Baixa",
+    "medium": "Mitjana",
+    "high": "Alta",
+    "urgent": "Urgent"
+  },
+  "due": {
+    "title": "Data",
+    "none": "Sense data",
+    "nextMonday": "Dilluns vinent",
+    "clear": "Treure",
+    "dayEarlier": "Un dia abans",
+    "dayLater": "Un dia després",
+    "repeatWarning": "Tasca repetida: si canvies la data, es mouen totes les repeticions futures.",
+    "repeats": "Es repeteix {{rule}}",
+    "stopRepeating": "Deixar de repetir"
+  },
+  "gravity": {
+    "plan": "Planificar amb Gravetat d'entrega",
+    "planning": "Planificant enrere des de la data límit…",
+    "needs": "Aquesta tasca necessita una data i una estimació per planificar-se amb Gravetat d'entrega.",
+    "past": "La data límit ja ha passat: canvia primer la data.",
+    "noGaps": "No hi ha forats lliures al calendari abans de la data límit. Allibera una mica de temps primer.",
+    "failed": "No s'ha pogut planificar: revisa el calendari i torna-ho a provar.",
+    "created_one": "{{count}} bloc de concentració creat · {{from}} – {{to}}",
+    "created_other": "{{count}} blocs de concentració creats · {{from}} – {{to}}",
+    "partial": "{{scheduled}} de {{estimate}} min planificats",
+    "view": "Veure al calendari"
+  },
+  "estimate": {
+    "title": "Estimació",
+    "custom": "una altra",
+    "customA11y": "Estimació personalitzada en minuts"
+  },
+  "checklist": {
+    "title": "Passos",
+    "remove": "Treure {{title}}",
+    "add": "+ Afegir un pas",
+    "addA11y": "Afegir un pas a la llista"
+  },
+  "tags": {
+    "title": "Etiquetes",
+    "removeHint": "Treu l'etiqueta",
+    "add": "#afegir",
+    "addA11y": "Afegir una etiqueta"
+  },
+  "project": {
+    "title": "Projecte",
+    "none": "Cap",
+    "new": "+ Projecte nou",
+    "newA11y": "Crear un projecte"
+  },
+  "waits": {
+    "title": "Depèn de",
+    "note": "La planificació automàtica reté aquesta tasca fins que aquestes estiguin fetes."
+  },
+  "fenceTime": "Reservar temps per a aquesta tasca"
+}

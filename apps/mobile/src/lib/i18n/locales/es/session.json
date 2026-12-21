@@ -1,0 +1,73 @@
+{
+  "title": "Protege tu concentración",
+  "planSingle": "{{minutes}} min · termina a las {{time}}",
+  "planWaves": "{{cycles}} × {{minutes}} min, descansos de {{breakMinutes}} min · termina a las {{time}}",
+  "room": "Sala de estudio en silencio",
+  "target": "Objetivo de la sesión",
+  "noTask": "Sin tarea concreta",
+  "apps": "Apps bloqueadas",
+  "rhythm": {
+    "title": "Ritmo",
+    "a11y": "Ritmo de la sesión",
+    "single": "Un solo bloque",
+    "waves": "Oleadas profundas",
+    "breaks": "Descansos"
+  },
+  "wedge": {
+    "chip": "Cuña de 3m",
+    "note": "La cuña: solo 3 minutos para romper la inercia. Cuando se acabe el tiempo, tú decides si sigues."
+  },
+  "matched": "Ajustado a la estimación de {{minutes}}m de esta tarea.",
+  "strict": {
+    "title": "Modo estricto",
+    "delay": "{{minutes}} minutos de espera para salir antes",
+    "anytime": "Sal cuando quieras",
+    "delayNote": "Al salir empieza la espera. Una vez iniciada, no se puede acortar.",
+    "anytimeNote": "Añade una espera para que salir sea una decisión consciente."
+  },
+  "resume": "Ya hay una sesión en marcha: vuelve a ella",
+  "resumeA11y": "Volver a la sesión en marcha",
+  "fence": {
+    "choose": "Elige qué bloquear",
+    "nothing": "aún no has elegido nada",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "category": {
+      "social": "Redes sociales",
+      "video": "Vídeos cortos",
+      "games": "Juegos",
+      "messaging": "Mensajería",
+      "news": "Noticias",
+      "shopping": "Compras",
+      "browsers": "Navegadores"
+    }
+  },
+  "gate": {
+    "slide": "Desliza para echar el cerrojo",
+    "latched": "Cerrojo echado",
+    "hint": "Empieza la sesión y levanta la valla",
+    "start": "Empezar la sesión"
+  },
+  "label": {
+    "focus": "Concentración",
+    "firstPanel": "Primer tramo",
+    "focusBlock": "Bloque de concentración"
+  },
+  "summary": {
+    "complete": "Tramo completado",
+    "leftEarly": "Has salido antes de tiempo",
+    "completeBody": "{{minutes}} min de concentración, tras la valla.",
+    "leftBody": "{{focused}} de {{planned}} minutos. El tramo se queda como está.",
+    "focused": "Concentración",
+    "hits_one": "Intento bloqueado",
+    "hits_other": "Intentos bloqueados",
+    "reclaimed": "Recuperado",
+    "reached_one": "Has intentado abrir una app bloqueada {{count}} vez. La valla ha aguantado.",
+    "reached_other": "Has intentado abrir una app bloqueada {{count}} veces. La valla ha aguantado.",
+    "estimate": "Lo recuperado es una estimación: unos {{minutes}} min que te ahorras en volver a concentrarte por cada intento bloqueado. No es tiempo de concentración extra.",
+    "inertiaTitle": "¡Inercia rota! 🪵",
+    "inertiaBody": "Has superado lo más difícil: empezar. ¿Aprovechas el impulso para un bloque profundo de 25 minutos?",
+    "keepMomentum": "Seguir · bloque de 25 min",
+    "markDone": "Marcar «{{title}}» como hecha"
+  }
+}

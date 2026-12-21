@@ -1,0 +1,73 @@
+{
+  "title": "Fence your focus",
+  "planSingle": "{{minutes}} min · ends {{time}}",
+  "planWaves": "{{cycles}} × {{minutes}} min, {{breakMinutes}} min breaks · ends {{time}}",
+  "room": "Silent Study Room",
+  "target": "Focus target",
+  "noTask": "No specific task",
+  "apps": "Fenced apps",
+  "rhythm": {
+    "title": "Rhythm",
+    "a11y": "Session rhythm",
+    "single": "Single block",
+    "waves": "Deep-work waves",
+    "breaks": "Breaks"
+  },
+  "wedge": {
+    "chip": "3m Wedge",
+    "note": "The Picket Wedge: Just 3 minutes to break task inertia. When time is up, you choose whether to continue."
+  },
+  "matched": "Matched to this task's {{minutes}}m estimate.",
+  "strict": {
+    "title": "Strict mode",
+    "delay": "{{minutes}}-minute delay to leave early",
+    "anytime": "Leave any time",
+    "delayNote": "Leaving starts your delay. It can't be shortened once it starts.",
+    "anytimeNote": "Add a delay that makes leaving deliberate."
+  },
+  "resume": "A session is already running — return to it",
+  "resumeA11y": "Return to the running session",
+  "fence": {
+    "choose": "Choose what to fence",
+    "nothing": "nothing selected yet",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "category": {
+      "social": "Social",
+      "video": "Short-form Video",
+      "games": "Games",
+      "messaging": "Messaging",
+      "news": "News",
+      "shopping": "Shopping",
+      "browsers": "Browsers"
+    }
+  },
+  "gate": {
+    "slide": "Slide to latch the gate",
+    "latched": "Gate latched",
+    "hint": "Starts the session and puts the fence up",
+    "start": "Start the session"
+  },
+  "label": {
+    "focus": "Focus",
+    "firstPanel": "First panel",
+    "focusBlock": "Focus block"
+  },
+  "summary": {
+    "complete": "Panel complete",
+    "leftEarly": "You left early",
+    "completeBody": "{{minutes}} minutes of focus, fenced.",
+    "leftBody": "{{focused}} of {{planned}} minutes. The panel stays as it is.",
+    "focused": "Focused",
+    "hits_one": "Shield hit",
+    "hits_other": "Shield hits",
+    "reclaimed": "Reclaimed",
+    "reached_one": "You reached for a fenced app {{count}} time. The fence held.",
+    "reached_other": "You reached for a fenced app {{count}} times. The fence held.",
+    "estimate": "Reclaimed is an estimate — about {{minutes}} min of refocus saved per blocked reach. It is not extra focus time.",
+    "inertiaTitle": "Inertia broken! 🪵",
+    "inertiaBody": "You overcame the friction of starting. Want to roll this momentum into a 25-minute deep block?",
+    "keepMomentum": "Keep momentum · 25 min block",
+    "markDone": "Mark \"{{title}}\" done"
+  }
+}

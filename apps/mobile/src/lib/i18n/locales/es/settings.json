@@ -1,0 +1,7 @@
+{
+  "language": {
+    "title": "Idioma",
+    "auto": "Automático",
+    "autoDetail": "Según tu dispositivo: {{language}}"
+  }
+}

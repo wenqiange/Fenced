@@ -1,0 +1,35 @@
+{
+  "fence": {
+    "rail": "Baranda",
+    "picket": "Estacas",
+    "palisade": "Empalizada"
+  },
+  "reason": {
+    "rail": "Tarea ligera y con poca fricción; basta con una valla flexible",
+    "picket": "Esfuerzo moderado: le van bien los bloques estructurados y una valla estándar",
+    "palisade": "Mucha carga mental o una entrega urgente: conviene blindarse contra las distracciones"
+  },
+  "yard": {
+    "title": "El patio",
+    "tier": {
+      "sapling": "Brote",
+      "timber_grove": "Arboleda",
+      "iron_forge": "Forja de hierro",
+      "stone_bastion": "Bastión de piedra"
+    },
+    "pickets_one": "{{count}} estaca plantada",
+    "pickets_other": "{{count}} estacas plantadas",
+    "fences_one": "{{count}} valla completada",
+    "fences_other": "{{count}} vallas completadas",
+    "durability": "{{score}}% de solidez"
+  },
+  "streak": {
+    "long_one": "Racha: tu valla suma {{count}} día",
+    "long_other": "Racha: tu valla suma {{count}} días",
+    "start": "Empieza tu racha hoy",
+    "a11y": "Racha de los últimos {{days}} días. Días con sesiones de concentración: {{active}}.",
+    "dayFocused": "{{minutes}} minutos de concentración",
+    "dayNone": "sin sesiones",
+    "repaired": "pase de emergencia usado"
+  }
+}

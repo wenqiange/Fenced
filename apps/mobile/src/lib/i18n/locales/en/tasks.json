@@ -1,0 +1,77 @@
+{
+  "header": "Task",
+  "gone": "This task is gone",
+  "goBack": "Go back",
+  "delete": "Delete task",
+  "deleteTitle": "Delete this task?",
+  "deleteBody": "It's removed from every device.",
+  "reopen": "Reopen task",
+  "complete": "Complete task",
+  "title": "Title",
+  "titleA11y": "Task title",
+  "plan": {
+    "title": "Fence plan for this task",
+    "score": "{{score}}/100 · this task",
+    "summary": "{{fence}} Fence · {{focus}}m session ({{shield}}m shield)",
+    "note": "This scores just this task. Today's screen scores all of today's tasks combined."
+  },
+  "priority": {
+    "title": "Priority",
+    "none": "None",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "urgent": "Urgent"
+  },
+  "due": {
+    "title": "Due",
+    "none": "No date",
+    "nextMonday": "Next Monday",
+    "clear": "Clear",
+    "dayEarlier": "One day earlier",
+    "dayLater": "One day later",
+    "repeatWarning": "Repeating task — changing the date moves every future occurrence.",
+    "repeats": "Repeats {{rule}}",
+    "stopRepeating": "Stop repeating"
+  },
+  "gravity": {
+    "plan": "Plan with Deadline Gravity",
+    "planning": "Planning backwards from your deadline…",
+    "needs": "This task needs a due date and an estimate to plan with Deadline Gravity.",
+    "past": "The deadline is in the past — move the due date first.",
+    "noGaps": "No free calendar gaps before the deadline. Free up calendar time first.",
+    "failed": "Planning failed — check your calendar and try again.",
+    "created_one": "{{count}} focus block created · {{from}} – {{to}}",
+    "created_other": "{{count}} focus blocks created · {{from}} – {{to}}",
+    "partial": "{{scheduled}} of {{estimate}} min scheduled",
+    "view": "View in calendar"
+  },
+  "estimate": {
+    "title": "Estimate",
+    "custom": "custom",
+    "customA11y": "Custom estimate in minutes"
+  },
+  "checklist": {
+    "title": "Checklist",
+    "remove": "Remove {{title}}",
+    "add": "+ Add a step",
+    "addA11y": "Add a checklist step"
+  },
+  "tags": {
+    "title": "Tags",
+    "removeHint": "Removes the tag",
+    "add": "#add",
+    "addA11y": "Add a tag"
+  },
+  "project": {
+    "title": "Project",
+    "none": "None",
+    "new": "+ New project",
+    "newA11y": "Create a project"
+  },
+  "waits": {
+    "title": "Waits on",
+    "note": "Auto-schedule holds this task until these are done."
+  },
+  "fenceTime": "Fence time for this task"
+}

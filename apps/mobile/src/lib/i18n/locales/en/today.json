@@ -1,0 +1,89 @@
+{
+  "greeting": {
+    "lateNight": "Late night",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "load": {
+    "title": "Today's Focus Load",
+    "recommended": "Recommended Fence:",
+    "blocks": "{{focus}}m blocks ({{shield}}m shield)",
+    "note": "Day load combines every open task due today or overdue. A single task's own score lives on its detail page.",
+    "burnout": "Burnout Defense: High load detected. Rest is part of the work — non-urgent tasks can wait."
+  },
+  "overdue": {
+    "title": "Overdue ({{n}})",
+    "badge": "Overdue",
+    "due": "due {{date}}",
+    "doToday": "Do today",
+    "moveToday": "Move \"{{title}}\" to today",
+    "moveTomorrow": "Move \"{{title}}\" to tomorrow",
+    "markDone": "Mark \"{{title}}\" done",
+    "repeats": "Repeats — completing it advances the schedule."
+  },
+  "setup": {
+    "title": "Try your first 5-minute session",
+    "body": "Finish setup and watch your first panel go up."
+  },
+  "start": {
+    "title": "Start a session",
+    "a11y": "Start a session. {{preset}}, {{minutes}} minutes"
+  },
+  "keystones": "Keystones",
+  "nextUp": "Next up",
+  "fencedHours": {
+    "title": "Fenced Hours today",
+    "manage": "Manage"
+  },
+  "agenda": {
+    "title": "Today's agenda",
+    "calendar": "Calendar",
+    "empty": "Nothing on the books for today. Add a task with a date, or plan the day above.",
+    "focusBlock": "focus block"
+  },
+  "week": {
+    "title": "This week",
+    "open": "Open insights",
+    "across_one": "focused across {{count}} session",
+    "across_other": "focused across {{count}} sessions",
+    "insights": "Insights"
+  },
+  "task": {
+    "complete": "Complete {{title}}",
+    "startFocus": "Start a focus session on {{title}}"
+  },
+  "ritual": {
+    "morningA11y": "Plan and arm today",
+    "morningTitle": "Plan & arm today",
+    "morningBody": "Carry over, pick 3 keystones, block the time. About a minute.",
+    "eveningTitle": "Evening unlatch",
+    "eveningBody": "See what got built, move what's left, close the day.",
+    "carryOver": "Carry over",
+    "arm": "Arm the day",
+    "cleanSlate": "Nothing overdue. Clean slate.",
+    "repeatingNote": "This kind of repeating task advances when you complete it, not by moving its date.",
+    "slippedNoDate": "These slipped, but there's no date to pick. {{note}}",
+    "slipped": "These slipped. Give each one a day — no guilt, just a decision.",
+    "someday": "Someday",
+    "moveA11y": "Move {{title}} to {{when}}",
+    "pickThree": "Pick up to three. If only these get done, today was a good day.",
+    "noOpenTasks": "No open tasks yet — add some in Tasks, or skip ahead.",
+    "proposed": "Proposed focus blocks",
+    "noKeystones": "No keystones picked, so nothing to block.",
+    "noGap": "No free gap fits today. Your keystones are still pinned to today.",
+    "hourA11y": "{{label}} {{start}} to {{end}}",
+    "applyArm": "Apply blocks & arm the day",
+    "panels_one": "Panel built",
+    "panels_other": "Panels built",
+    "focused": "Focused",
+    "tasksDone": "Tasks done",
+    "stillOpen": "Still open",
+    "moveAll": "Move all to tomorrow",
+    "staysPut_one": "{{count}} repeating task stays put.",
+    "staysPut_other": "{{count}} repeating tasks stay put.",
+    "held": "The fence held today. Leave it there.",
+    "quietDay": "A quiet day still counts as a day. Tomorrow's panel is waiting.",
+    "unlatch": "Unlatch the day"
+  }
+}
