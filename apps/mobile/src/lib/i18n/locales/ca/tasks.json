@@ -10,9 +10,10 @@
   "title": "Títol",
   "titleA11y": "Títol de la tasca",
   "plan": {
-    "title": "Pla de tanca per a aquesta tasca",
+    "title": "Pla de concentració per a aquesta tasca",
     "score": "{{score}}/100 · aquesta tasca",
-    "summary": "Tanca: {{fence}} · sessió de {{focus}}m (escut de {{shield}}m)",
+    "summary": "{{fence}} · sessió de {{focus}}m · {{shield}}m d'espera en sortir",
+    "summaryFlexible": "{{fence}} · sessió de {{focus}}m · sortida lliure",
     "note": "Això puntua només aquesta tasca. La pantalla Avui puntua totes les tasques del dia juntes."
   },
   "priority": {
@@ -35,9 +36,9 @@
     "stopRepeating": "Deixar de repetir"
   },
   "gravity": {
-    "plan": "Planificar amb Gravetat d'entrega",
-    "planning": "Planificant enrere des de la data límit…",
-    "needs": "Aquesta tasca necessita una data i una estimació per planificar-se amb Gravetat d'entrega.",
+    "plan": "Planificar enrere des de la data límit",
+    "planning": "Repartint blocs de concentració abans de la data límit…",
+    "needs": "Afegeix una data límit i una estimació per planificar enrere.",
     "past": "La data límit ja ha passat: canvia primer la data.",
     "noGaps": "No hi ha forats lliures al calendari abans de la data límit. Allibera una mica de temps primer.",
     "failed": "No s'ha pogut planificar: revisa el calendari i torna-ho a provar.",
@@ -73,5 +74,5 @@
     "title": "Depèn de",
     "note": "La planificació automàtica reté aquesta tasca fins que aquestes estiguin fetes."
   },
-  "fenceTime": "Reservar temps per a aquesta tasca"
+  "fenceTime": "Començar sessió de concentració per a aquesta tasca"
 }

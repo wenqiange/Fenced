@@ -3,7 +3,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppState } from "../src/hooks/use-app-state";
+import { useTranslation } from "../src/lib/i18n";
 import { formatDate } from "../src/lib/i18n/format";
+import { sessionLabel } from "../src/lib/session-label";
 import {
   addFencedHour,
   deleteFencedHour,
@@ -13,17 +15,19 @@ import {
 import { getOnboardingState } from "../src/lib/onboarding-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 
-const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+// Sunday (0) .. Saturday (6): localized weekday labels via Intl.
+const DAY_DATES = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + i));
 
 export default function FenceHubScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["today", "common"]);
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
 
   function addStudyBlock() {
     const intent = getOnboardingState().intent;
     addFencedHour({
-      label: intent ? "Afternoon focus" : "Fenced Hours",
+      label: intent ? tr("fencedHours.defaultAfternoon") : tr("fencedHours.defaultLabel"),
       daysOfWeek: [1, 2, 3, 4, 5],
       startTime: "14:00",
       endTime: "16:00",
@@ -34,6 +38,8 @@ export default function FenceHubScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr("common:back")}
           onPress={() => {
             if (router.canGoBack()) {
               router.back();
@@ -44,24 +50,19 @@ export default function FenceHubScreen() {
         >
           <Ionicons name="arrow-back" size={24} color={t.text} />
         </Pressable>
-        <Text style={styles.title}>Manage fence</Text>
+        <Text style={styles.title}>{tr("fencedHours.hubTitle")}</Text>
         <View style={{ width: 24 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.sectionTitle}>Fenced Hours</Text>
-        <Text style={styles.sectionSub}>
-          Recurring blocks when your fence goes up automatically.
-        </Text>
+        <Text style={styles.sectionTitle}>{tr("fencedHours.hubSection")}</Text>
+        <Text style={styles.sectionSub}>{tr("fencedHours.hubSubtitle")}</Text>
 
         {state.fencedHours.length === 0 ? (
           <View style={styles.card}>
-            <Text style={styles.cardBody}>
-              No schedule yet. Add a weekday block to see it on Today and
-              Calendar.
-            </Text>
+            <Text style={styles.cardBody}>{tr("fencedHours.empty")}</Text>
             <Pressable style={styles.chipButton} onPress={addStudyBlock}>
-              <Text style={styles.chipButtonText}>Add weekday block</Text>
+              <Text style={styles.chipButtonText}>{tr("fencedHours.addWeekday")}</Text>
             </Pressable>
           </View>
         ) : (
@@ -71,13 +72,13 @@ export default function FenceHubScreen() {
                 <Text style={styles.cardTitle}>{h.label}</Text>
                 <Pressable onPress={() => toggleFencedHour(h.id)}>
                   <Text style={[styles.status, !h.enabled && styles.statusOff]}>
-                    {h.enabled ? "On" : "Off"}
+                    {h.enabled ? tr("fencedHours.on") : tr("fencedHours.off")}
                   </Text>
                 </Pressable>
               </View>
               <Text style={styles.cardBody}>
                 {h.startTime}–{h.endTime} ·{" "}
-                {h.daysOfWeek.map((d) => DAY_LABELS[d]).join(", ")}
+                {h.daysOfWeek.map((d) => formatDate(DAY_DATES[d], { weekday: "short" })).join(", ")}
               </Text>
               <View style={{ flexDirection: "row", gap: 16 }}>
                 <Pressable
@@ -86,21 +87,21 @@ export default function FenceHubScreen() {
                   accessibilityRole="button"
                   hitSlop={10}
                 >
-                  <Text style={styles.skipText}>Skip today</Text>
+                  <Text style={styles.skipText}>{tr("fencedHours.skipToday")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.skipButton}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove ${h.label}`}
+                  accessibilityLabel={tr("fencedHours.removeA11y", { label: h.label })}
                   hitSlop={10}
                   onPress={() =>
-                    Alert.alert("Remove this Fenced Hour?", `${h.label}, ${h.startTime}–${h.endTime}`, [
-                      { text: "Cancel", style: "cancel" },
-                      { text: "Remove", style: "destructive", onPress: () => deleteFencedHour(h.id) },
+                    Alert.alert(tr("fencedHours.removeTitle"), `${h.label}, ${h.startTime}–${h.endTime}`, [
+                      { text: tr("common:cancel"), style: "cancel" },
+                      { text: tr("fencedHours.remove"), style: "destructive", onPress: () => deleteFencedHour(h.id) },
                     ])
                   }
                 >
-                  <Text style={[styles.skipText, { color: t.error }]}>Remove</Text>
+                  <Text style={[styles.skipText, { color: t.error }]}>{tr("fencedHours.remove")}</Text>
                 </Pressable>
               </View>
             </View>
@@ -108,16 +109,16 @@ export default function FenceHubScreen() {
         )}
 
         <Text style={[styles.sectionTitle, { marginTop: 28 }]}>
-          Session history
+          {tr("fencedHours.historyTitle")}
         </Text>
         {state.sessionHistory.length === 0 ? (
-          <Text style={styles.sectionSub}>Complete a session to see it here.</Text>
+          <Text style={styles.sectionSub}>{tr("fencedHours.historyEmpty")}</Text>
         ) : (
           state.sessionHistory.slice(0, 8).map((s) => (
             <View key={s.id} style={styles.historyRow}>
-              <Text style={styles.historyTitle}>{s.presetLabel}</Text>
+              <Text style={styles.historyTitle}>{s.linkedTaskId ? s.presetLabel : sessionLabel(s.presetLabel)}</Text>
               <Text style={styles.historyMeta}>
-                {s.durationMinutes}m · {s.shieldHits} hits ·{" "}
+                {s.durationMinutes}m · {tr("fencedHours.hits", { count: s.shieldHits })} ·{" "}
                 {formatDate(new Date(s.completedAt), { month: "short", day: "numeric" })}
               </Text>
             </View>
@@ -126,7 +127,7 @@ export default function FenceHubScreen() {
       </ScrollView>
 
       <Pressable style={styles.button} onPress={() => router.push("/session-sheet")}>
-        <Text style={styles.buttonText}>Start a session now</Text>
+        <Text style={styles.buttonText}>{tr("fencedHours.startNow")}</Text>
       </Pressable>
     </SafeAreaView>
   );

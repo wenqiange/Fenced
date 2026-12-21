@@ -7,10 +7,11 @@
   },
   "load": {
     "title": "Càrrega de concentració d'avui",
-    "recommended": "Tanca recomanada:",
-    "blocks": "blocs de {{focus}}m (escut de {{shield}}m)",
-    "note": "La càrrega del dia suma totes les tasques obertes per a avui o endarrerides. La puntuació de cada tasca és a la seva fitxa.",
-    "burnout": "Protecció contra l'esgotament: avui hi ha molta càrrega. Descansar també forma part de la feina; el que no és urgent pot esperar."
+    "recommended": "Nivell recomanat:",
+    "blocks": "blocs de {{focus}}m · {{shield}}m d'espera en sortir",
+    "blocksFlexible": "blocs de {{focus}}m · sortida lliure",
+    "note": "Combina totes les tasques obertes per a avui o endarrerides. La puntuació de cada tasca és a la seva fitxa.",
+    "burnout": "Molta càrrega avui: descansar també forma part de la feina i el que no és urgent pot esperar."
   },
   "overdue": {
     "title": "Endarrerides ({{n}})",
@@ -23,20 +24,38 @@
     "repeats": "Es repeteix: en completar-la passa a la data següent."
   },
   "setup": {
-    "title": "Prova la teva primera sessió d'estudi",
-    "body": "Tria una tasca i mira com s'aixeca el teu primer tram de tanca en menys d'un minut.",
+    "title": "Prova la teva primera sessió de concentració",
+    "body": "Tria una tasca i completa la teva primera sessió curta en menys d'un minut.",
     "finishTitle": "Acaba de configurar Fenced",
-    "finishBody": "Ajusta la privacitat, els permisos de la tanca i la sincronització del calendari."
+    "finishBody": "Ajusta la privacitat, els permisos de bloqueig d'apps i la sincronització del calendari."
   },
   "start": {
-    "title": "Començar una sessió",
-    "a11y": "Començar una sessió. {{preset}}, {{minutes}} minuts"
+    "title": "Començar sessió de concentració",
+    "a11y": "Començar sessió de concentració. {{preset}}, {{minutes}} minuts"
   },
   "keystones": "Tasques clau",
   "nextUp": "A continuació",
   "fencedHours": {
-    "title": "Hores amb tanca d'avui",
-    "manage": "Gestionar"
+    "title": "Horaris bloquejats avui",
+    "manage": "Gestionar",
+    "hubTitle": "Horaris bloquejats",
+    "hubSection": "Horaris bloquejats (Fenced Hours)",
+    "hubSubtitle": "Franges recurrents en què les apps que et distreuen es bloquegen soles.",
+    "empty": "Encara no tens cap horari. Afegeix un bloc entre setmana per veure'l a Avui i Calendari.",
+    "addWeekday": "Afegir bloc entre setmana",
+    "defaultAfternoon": "Concentració de tarda",
+    "defaultLabel": "Horari bloquejat",
+    "on": "Actiu",
+    "off": "Inactiu",
+    "skipToday": "Ometre avui",
+    "remove": "Treure",
+    "removeA11y": "Treure {{label}}",
+    "removeTitle": "Vols treure aquest horari bloquejat?",
+    "historyTitle": "Sessions recents",
+    "historyEmpty": "Completa una sessió de concentració per veure-la aquí.",
+    "hits_one": "{{count}} intent bloquejat",
+    "hits_other": "{{count}} intents bloquejats",
+    "startNow": "Començar sessió de concentració ara"
   },
   "agenda": {
     "title": "Agenda d'avui",
@@ -53,16 +72,16 @@
   },
   "task": {
     "complete": "Completar {{title}}",
-    "startFocus": "Començar una sessió de concentració: {{title}}"
+    "startFocus": "Començar sessió de concentració: {{title}}"
   },
   "ritual": {
-    "morningA11y": "Planifica i prepara el dia",
-    "morningTitle": "Planifica i prepara el dia",
-    "morningBody": "Reubica el que queda pendent, tria 3 tasques clau i reserva el temps. Un minut, més o menys.",
+    "morningA11y": "Planificar el dia",
+    "morningTitle": "Planificar el dia",
+    "morningBody": "Reubica el que queda pendent, tria 3 tasques clau i reserva el temps. Un minut.",
     "eveningTitle": "Tancament del dia",
-    "eveningBody": "Mira què has construït, mou el que queda i tanca el dia.",
+    "eveningBody": "Repassa el que has completat, mou el que queda i tanca el dia.",
     "carryOver": "Pendent d'abans",
-    "arm": "Preparar el dia",
+    "arm": "Confirmar el pla",
     "cleanSlate": "Res endarrerit. Comences de zero.",
     "repeatingNote": "Aquest tipus de tasca repetida avança quan la completes, no quan en mous la data.",
     "slippedNoDate": "Aquestes s'han quedat enrere, però no hi ha cap data per triar. {{note}}",
@@ -73,19 +92,19 @@
     "noOpenTasks": "Encara no hi ha tasques obertes: afegeix-ne alguna a Tasques o continua.",
     "proposed": "Blocs de concentració proposats",
     "noKeystones": "No has triat cap tasca clau, així que no hi ha res per reservar.",
-    "noGap": "Avui no queda cap forat prou llarg. Les teves tasques clau continuen fixades per a avui.",
+    "noGap": "Avui no queda cap forat lliure prou llarg. Les teves tasques clau continuen fixades per a avui.",
     "hourA11y": "{{label}}, de {{start}} a {{end}}",
-    "applyArm": "Aplicar els blocs i preparar el dia",
-    "panels_one": "Tram aixecat",
-    "panels_other": "Trams aixecats",
+    "applyArm": "Afegir blocs i confirmar",
+    "panels_one": "Sessió completada",
+    "panels_other": "Sessions completades",
     "focused": "Concentració",
     "tasksDone": "Tasques fetes",
     "stillOpen": "Encara obertes",
     "moveAll": "Moure-les totes a demà",
     "staysPut_one": "{{count}} tasca repetida es queda on és.",
     "staysPut_other": "{{count}} tasques repetides es queden on són.",
-    "held": "La tanca ha aguantat avui. Deixa-ho aquí.",
-    "quietDay": "Un dia tranquil també compta. El tram de demà t'espera.",
+    "held": "Bona feina avui: ja pots descansar.",
+    "quietDay": "Un dia tranquil també compta. Demà t'esperen noves sessions.",
     "unlatch": "Tancar el dia"
   }
 }

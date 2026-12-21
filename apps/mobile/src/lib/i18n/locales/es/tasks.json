@@ -10,9 +10,10 @@
   "title": "Título",
   "titleA11y": "Título de la tarea",
   "plan": {
-    "title": "Plan de valla para esta tarea",
+    "title": "Plan de foco para esta tarea",
     "score": "{{score}}/100 · esta tarea",
-    "summary": "Valla: {{fence}} · sesión de {{focus}}m (escudo de {{shield}}m)",
+    "summary": "{{fence}} · sesión de {{focus}}m · {{shield}}m espera al salir",
+    "summaryFlexible": "{{fence}} · sesión de {{focus}}m · salida libre",
     "note": "Esto puntúa solo esta tarea. La pantalla Hoy puntúa todas las tareas del día juntas."
   },
   "priority": {
@@ -35,9 +36,9 @@
     "stopRepeating": "Dejar de repetir"
   },
   "gravity": {
-    "plan": "Planificar con Gravedad de entrega",
-    "planning": "Planificando hacia atrás desde tu fecha límite…",
-    "needs": "Esta tarea necesita una fecha y una estimación para planificarse con Gravedad de entrega.",
+    "plan": "Planificar hacia atrás desde la fecha límite",
+    "planning": "Repartiendo bloques de foco antes de tu fecha límite…",
+    "needs": "Añade una fecha límite y una estimación para planificar hacia atrás.",
     "past": "La fecha límite ya ha pasado: cambia primero la fecha.",
     "noGaps": "No hay huecos libres en el calendario antes de la fecha límite. Libera algo de tiempo primero.",
     "failed": "No se ha podido planificar: revisa tu calendario e inténtalo de nuevo.",
@@ -73,5 +74,5 @@
     "title": "Depende de",
     "note": "La planificación automática retiene esta tarea hasta que estas estén hechas."
   },
-  "fenceTime": "Reservar tiempo para esta tarea"
+  "fenceTime": "Empezar sesión de foco para esta tarea"
 }

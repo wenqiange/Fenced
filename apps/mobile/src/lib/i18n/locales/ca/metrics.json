@@ -1,31 +1,31 @@
 {
   "fence": {
-    "rail": "Barana",
-    "picket": "Estaques",
-    "palisade": "Palissada"
+    "rail": "Suau (Barana)",
+    "picket": "Estàndard (Estaques)",
+    "palisade": "Intens (Palissada)"
   },
   "reason": {
-    "rail": "Tasca lleugera i amb poca fricció; n'hi ha prou amb una tanca flexible",
-    "picket": "Esforç moderat: li van bé els blocs estructurats i una tanca estàndard",
-    "palisade": "Molta càrrega mental o una entrega urgent: convé blindar-se contra les distraccions"
+    "rail": "Tasca lleugera i amb poca fricció: n'hi ha prou amb una sessió curta i sortida lliure",
+    "picket": "Esforç moderat: els blocs estructurats i una breu espera en sortir ajuden a mantenir el ritme",
+    "palisade": "Molta càrrega o lliurament urgent: convé un bloc llarg de concentració profunda i un bloqueig més estricte"
   },
   "yard": {
-    "title": "El pati",
+    "title": "El teu progrés · El pati",
     "tier": {
       "sapling": "Plançó",
       "timber_grove": "Arbreda",
       "iron_forge": "Forja de ferro",
       "stone_bastion": "Bastió de pedra"
     },
-    "pickets_one": "{{count}} estaca plantada",
-    "pickets_other": "{{count}} estaques plantades",
-    "fences_one": "{{count}} tanca completada",
-    "fences_other": "{{count}} tanques completades",
-    "durability": "{{score}}% de solidesa"
+    "pickets_one": "{{count}} estaca",
+    "pickets_other": "{{count}} estaques",
+    "fences_one": "{{count}} sessió completada",
+    "fences_other": "{{count}} sessions completades",
+    "durability": "{{score}}% constància"
   },
   "streak": {
-    "long_one": "Ratxa: la teva tanca suma {{count}} dia",
-    "long_other": "Ratxa: la teva tanca suma {{count}} dies",
+    "long_one": "{{count}} dia de ratxa",
+    "long_other": "{{count}} dies de ratxa",
     "start": "Comença la teva ratxa avui",
     "a11y": "Ratxa dels últims {{days}} dies. Dies amb sessions de concentració: {{active}}.",
     "dayFocused": "{{minutes}} minuts de concentració",

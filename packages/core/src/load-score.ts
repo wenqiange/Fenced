@@ -75,7 +75,7 @@ export function calculateLoadScore(task: TaskLoadInput): LoadScoreResult {
     return {
       score,
       recommendation: "palisade",
-      reason: "High cognitive workload or urgent deadline requires deep distraction shielding",
+      reason: "Heavy workload or urgent deadline — longer deep-focus blocks and stricter app blocking recommended",
       suggestedFocusMinutes: 60,
       suggestedStrictDelayMinutes: 10,
     };
@@ -85,7 +85,7 @@ export function calculateLoadScore(task: TaskLoadInput): LoadScoreResult {
     return {
       score,
       recommendation: "picket",
-      reason: "Moderate effort task suited for structured focus blocks and standard fences",
+      reason: "Moderate effort — structured focus blocks and a short exit delay help stay on track",
       suggestedFocusMinutes: 45,
       suggestedStrictDelayMinutes: 5,
     };
@@ -94,7 +94,7 @@ export function calculateLoadScore(task: TaskLoadInput): LoadScoreResult {
   return {
     score,
     recommendation: "rail",
-    reason: "Light task with low friction; a flexible fence is sufficient",
+    reason: "Light task with low friction — a short session with flexible exit is enough",
     suggestedFocusMinutes: 25,
     suggestedStrictDelayMinutes: 0,
   };

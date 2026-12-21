@@ -1,34 +1,34 @@
 {
   "fence": {
-    "rail": "Baranda",
-    "picket": "Estacas",
-    "palisade": "Empalizada"
+    "rail": "Suave (Baranda)",
+    "picket": "Estándar (Estacas)",
+    "palisade": "Intenso (Empalizada)"
   },
   "reason": {
-    "rail": "Tarea ligera y con poca fricción; basta con una valla flexible",
-    "picket": "Esfuerzo moderado: le van bien los bloques estructurados y una valla estándar",
-    "palisade": "Mucha carga mental o una entrega urgente: conviene blindarse contra las distracciones"
+    "rail": "Tarea ligera y con poca fricción: basta con una sesión corta y salida libre",
+    "picket": "Esfuerzo moderado: los bloques estructurados y una breve espera al salir ayudan a mantener el ritmo",
+    "palisade": "Mucha carga o entrega urgente: conviene un bloque largo de foco profundo y bloqueo más estricto"
   },
   "yard": {
-    "title": "El patio",
+    "title": "Tu progreso · El patio",
     "tier": {
       "sapling": "Brote",
       "timber_grove": "Arboleda",
       "iron_forge": "Forja de hierro",
       "stone_bastion": "Bastión de piedra"
     },
-    "pickets_one": "{{count}} estaca plantada",
-    "pickets_other": "{{count}} estacas plantadas",
-    "fences_one": "{{count}} valla completada",
-    "fences_other": "{{count}} vallas completadas",
-    "durability": "{{score}}% de solidez"
+    "pickets_one": "{{count}} estaca",
+    "pickets_other": "{{count}} estacas",
+    "fences_one": "{{count}} sesión completada",
+    "fences_other": "{{count}} sesiones completadas",
+    "durability": "{{score}}% constancia"
   },
   "streak": {
-    "long_one": "Racha: tu valla suma {{count}} día",
-    "long_other": "Racha: tu valla suma {{count}} días",
+    "long_one": "Racha de {{count}} día",
+    "long_other": "Racha de {{count}} días",
     "start": "Empieza tu racha hoy",
-    "a11y": "Racha de los últimos {{days}} días. Días con sesiones de concentración: {{active}}.",
-    "dayFocused": "{{minutes}} minutos de concentración",
+    "a11y": "Racha de los últimos {{days}} días. Días con sesiones de foco: {{active}}.",
+    "dayFocused": "{{minutes}} minutos de foco",
     "dayNone": "sin sesiones",
     "repaired": "pase de emergencia usado"
   },

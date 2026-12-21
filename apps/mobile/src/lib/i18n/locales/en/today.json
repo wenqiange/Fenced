@@ -7,10 +7,11 @@
   },
   "load": {
     "title": "Today's Focus Load",
-    "recommended": "Recommended Fence:",
-    "blocks": "{{focus}}m blocks ({{shield}}m shield)",
-    "note": "Day load combines every open task due today or overdue. A single task's own score lives on its detail page.",
-    "burnout": "Burnout Defense: High load detected. Rest is part of the work — non-urgent tasks can wait."
+    "recommended": "Recommended level:",
+    "blocks": "{{focus}}m blocks · {{shield}}m exit delay",
+    "blocksFlexible": "{{focus}}m blocks · leave any time",
+    "note": "Combines all open tasks due today or overdue. Each task's own score lives on its detail page.",
+    "burnout": "High load detected — rest is part of the work, and non-urgent tasks can wait."
   },
   "overdue": {
     "title": "Overdue ({{n}})",
@@ -24,19 +25,37 @@
   },
   "setup": {
     "title": "Try your first focus session",
-    "body": "Pick one task and watch your first panel go up in under a minute.",
+    "body": "Pick one task and finish your first short session in under a minute.",
     "finishTitle": "Finish setting up Fenced",
-    "finishBody": "Choose your privacy defaults, app shield permissions, and calendar sync."
+    "finishBody": "Choose your privacy defaults, app-blocking permissions, and calendar sync."
   },
   "start": {
-    "title": "Start a session",
-    "a11y": "Start a session. {{preset}}, {{minutes}} minutes"
+    "title": "Start a focus session",
+    "a11y": "Start a focus session. {{preset}}, {{minutes}} minutes"
   },
-  "keystones": "Keystones",
+  "keystones": "Top priorities",
   "nextUp": "Next up",
   "fencedHours": {
-    "title": "Fenced Hours today",
-    "manage": "Manage"
+    "title": "Scheduled blocks today",
+    "manage": "Manage",
+    "hubTitle": "Scheduled blocks",
+    "hubSection": "Scheduled blocks (Fenced Hours)",
+    "hubSubtitle": "Recurring times when distracting apps are blocked automatically.",
+    "empty": "No schedule yet. Add a weekday block to see it on Today and Calendar.",
+    "addWeekday": "Add weekday block",
+    "defaultAfternoon": "Afternoon focus",
+    "defaultLabel": "Scheduled block",
+    "on": "On",
+    "off": "Off",
+    "skipToday": "Skip today",
+    "remove": "Remove",
+    "removeA11y": "Remove {{label}}",
+    "removeTitle": "Remove this scheduled block?",
+    "historyTitle": "Recent sessions",
+    "historyEmpty": "Complete a focus session to see it here.",
+    "hits_one": "{{count}} blocked attempt",
+    "hits_other": "{{count}} blocked attempts",
+    "startNow": "Start a focus session now"
   },
   "agenda": {
     "title": "Today's agenda",
@@ -56,13 +75,13 @@
     "startFocus": "Start a focus session on {{title}}"
   },
   "ritual": {
-    "morningA11y": "Plan and arm today",
-    "morningTitle": "Plan & arm today",
-    "morningBody": "Carry over, pick 3 keystones, block the time. About a minute.",
-    "eveningTitle": "Evening unlatch",
-    "eveningBody": "See what got built, move what's left, close the day.",
+    "morningA11y": "Plan today",
+    "morningTitle": "Plan today",
+    "morningBody": "Reschedule overdue items, pick 3 priorities, and block time. About a minute.",
+    "eveningTitle": "Evening wrap-up",
+    "eveningBody": "Review what you finished, move what's left, and close the day.",
     "carryOver": "Carry over",
-    "arm": "Arm the day",
+    "arm": "Confirm today's plan",
     "cleanSlate": "Nothing overdue. Clean slate.",
     "repeatingNote": "This kind of repeating task advances when you complete it, not by moving its date.",
     "slippedNoDate": "These slipped, but there's no date to pick. {{note}}",
@@ -72,20 +91,20 @@
     "pickThree": "Pick up to three. If only these get done, today was a good day.",
     "noOpenTasks": "No open tasks yet — add some in Tasks, or skip ahead.",
     "proposed": "Proposed focus blocks",
-    "noKeystones": "No keystones picked, so nothing to block.",
-    "noGap": "No free gap fits today. Your keystones are still pinned to today.",
+    "noKeystones": "No top priorities picked, so nothing to schedule.",
+    "noGap": "No free gap fits today. Your priorities are still pinned to today.",
     "hourA11y": "{{label}} {{start}} to {{end}}",
-    "applyArm": "Apply blocks & arm the day",
-    "panels_one": "Panel built",
-    "panels_other": "Panels built",
+    "applyArm": "Add blocks & confirm plan",
+    "panels_one": "Session done",
+    "panels_other": "Sessions done",
     "focused": "Focused",
     "tasksDone": "Tasks done",
     "stillOpen": "Still open",
     "moveAll": "Move all to tomorrow",
     "staysPut_one": "{{count}} repeating task stays put.",
     "staysPut_other": "{{count}} repeating tasks stay put.",
-    "held": "The fence held today. Leave it there.",
-    "quietDay": "A quiet day still counts as a day. Tomorrow's panel is waiting.",
-    "unlatch": "Unlatch the day"
+    "held": "Good work today — you can stop here.",
+    "quietDay": "A quiet day still counts. Tomorrow's sessions are waiting.",
+    "unlatch": "Wrap up the day"
   }
 }

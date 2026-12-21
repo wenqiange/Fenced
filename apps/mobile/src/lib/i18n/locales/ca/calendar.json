@@ -1,5 +1,5 @@
 {
   "gravityTitle": "{{title}} (Bloc de concentració {{index}}/{{total}})",
-  "gravityNotes": "Planificat amb Gravetat d'entrega (atracció: {{pull}}%)",
-  "keystoneNotes": "Tanca del matí: bloc de tasca clau"
+  "gravityNotes": "Planificat enrere des de la data límit (prioritat: {{pull}}%)",
+  "keystoneNotes": "Pla del matí: bloc de tasca clau"
 }

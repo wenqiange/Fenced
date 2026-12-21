@@ -1,33 +1,33 @@
 {
   "fence": {
-    "rail": "Rail",
-    "picket": "Picket",
-    "palisade": "Palisade"
+    "rail": "Light (Rail)",
+    "picket": "Standard (Picket)",
+    "palisade": "Deep (Palisade)"
   },
   "reason": {
-    "rail": "Light task with low friction; a flexible fence is sufficient",
-    "picket": "Moderate effort task suited for structured focus blocks and standard fences",
-    "palisade": "High cognitive workload or urgent deadline requires deep distraction shielding"
+    "rail": "Light task with low friction — a short session with flexible exit is enough",
+    "picket": "Moderate effort — structured focus blocks and a short exit delay help stay on track",
+    "palisade": "Heavy workload or urgent deadline — longer deep-focus blocks and stricter app blocking recommended"
   },
   "yard": {
-    "title": "The Yard",
+    "title": "Your progress · The Yard",
     "tier": {
       "sapling": "Sapling",
       "timber_grove": "Timber Grove",
       "iron_forge": "Iron Forge",
       "stone_bastion": "Stone Bastion"
     },
-    "pickets_one": "{{count}} pickets planted",
-    "pickets_other": "{{count}} pickets planted",
-    "fences_one": "{{count}} fences completed",
-    "fences_other": "{{count}} fences completed",
-    "durability": "{{score}}% durability"
+    "pickets_one": "{{count}} picket",
+    "pickets_other": "{{count}} pickets",
+    "fences_one": "{{count}} session completed",
+    "fences_other": "{{count}} sessions completed",
+    "durability": "{{score}}% consistency"
   },
   "streak": {
-    "long_one": "Your fence line is {{count}} day long",
-    "long_other": "Your fence line is {{count}} days long",
-    "start": "Start your fence line today",
-    "a11y": "Fence line for the last {{days}} days. {{active}} days with focus sessions.",
+    "long_one": "{{count}}-day focus streak",
+    "long_other": "{{count}}-day focus streak",
+    "start": "Start your focus streak today",
+    "a11y": "Focus streak for the last {{days}} days. {{active}} days with focus sessions.",
     "dayFocused": "{{minutes}} minutes focused",
     "dayNone": "no sessions",
     "repaired": "emergency pass used"

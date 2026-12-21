@@ -1,5 +1,5 @@
 {
-  "gravityTitle": "{{title}} (Bloque de concentración {{index}}/{{total}})",
-  "gravityNotes": "Planificado con Gravedad de entrega (atracción: {{pull}}%)",
-  "keystoneNotes": "Valla de la mañana: bloque de tarea clave"
+  "gravityTitle": "{{title}} (Bloque de foco {{index}}/{{total}})",
+  "gravityNotes": "Planificado hacia atrás desde la fecha límite (prioridad: {{pull}}%)",
+  "keystoneNotes": "Plan de la mañana: bloque de tarea clave"
 }

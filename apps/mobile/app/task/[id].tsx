@@ -7,7 +7,7 @@ import type { Priority } from "@fenced/core";
 import { calculateLoadScore, planDeadlineGravity } from "@fenced/core";
 import { describeRrule } from "@fenced/nlp";
 import { HIT_TARGET, radii } from "@fenced/ui";
-import { AnimatedPressable, Button, Chip, IconButton, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Button, Chip, IconButton, InfoTip, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { activeLanguage, useTranslation } from "../../src/lib/i18n";
@@ -286,18 +286,26 @@ export default function TaskDetailScreen() {
 
           {loadInfo && (
             <View style={{ marginVertical: 8, padding: 12, borderRadius: 12, backgroundColor: t.accentSoft, borderWidth: 1, borderColor: t.borderSubtle }}>
-              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                <Txt variant="headline">{tr("plan.title")}</Txt>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flex: 1 }}>
+                  <Txt variant="headline">{tr("plan.title")}</Txt>
+                  <InfoTip id="focusLoad" />
+                </View>
                 <Txt variant="callout" numeric tone="accent" style={{ fontWeight: "700" }}>
                   {tr("plan.score", { score: loadInfo.score })}
                 </Txt>
               </View>
-              <Txt variant="caption" tone="accent" style={{ fontWeight: "700", marginTop: 2, textTransform: "uppercase" }}>
-                {tr("plan.summary", {
-                  fence: tr(`metrics:fence.${loadInfo.recommendation}`),
-                  focus: loadInfo.suggestedFocusMinutes,
-                  shield: loadInfo.suggestedStrictDelayMinutes,
-                })}
+              <Txt variant="caption" tone="accent" style={{ fontWeight: "700", marginTop: 2 }}>
+                {loadInfo.suggestedStrictDelayMinutes > 0
+                  ? tr("plan.summary", {
+                      fence: tr(`metrics:fence.${loadInfo.recommendation}`),
+                      focus: loadInfo.suggestedFocusMinutes,
+                      shield: loadInfo.suggestedStrictDelayMinutes,
+                    })
+                  : tr("plan.summaryFlexible", {
+                      fence: tr(`metrics:fence.${loadInfo.recommendation}`),
+                      focus: loadInfo.suggestedFocusMinutes,
+                    })}
               </Txt>
               <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
                 {tr(`metrics:reason.${loadInfo.recommendation}`)}
@@ -386,12 +394,16 @@ export default function TaskDetailScreen() {
                   </View>
                 </View>
               ) : (
-                <Button
-                  label={tr("gravity.plan")}
-                  kind="secondary"
-                  icon="magnet-outline"
-                  onPress={handlePlanDeadlineGravity}
-                />
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Button
+                    label={tr("gravity.plan")}
+                    kind="secondary"
+                    icon="calendar-outline"
+                    onPress={handlePlanDeadlineGravity}
+                    style={{ flex: 1 }}
+                  />
+                  <InfoTip id="deadlineGravity" size={20} />
+                </View>
               )}
               {planError && (
                 <Txt variant="caption" tone="error">

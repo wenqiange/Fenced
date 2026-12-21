@@ -6,11 +6,12 @@
     "evening": "Buenas noches"
   },
   "load": {
-    "title": "Carga de concentración de hoy",
-    "recommended": "Valla recomendada:",
-    "blocks": "bloques de {{focus}}m (escudo de {{shield}}m)",
-    "note": "La carga del día suma todas las tareas abiertas para hoy o atrasadas. La puntuación de cada tarea está en su propia ficha.",
-    "burnout": "Protección contra el agotamiento: hoy hay mucha carga. Descansar también es parte del trabajo; lo que no es urgente puede esperar."
+    "title": "Carga de foco de hoy",
+    "recommended": "Nivel recomendado:",
+    "blocks": "bloques de {{focus}}m · {{shield}}m espera al salir",
+    "blocksFlexible": "bloques de {{focus}}m · salida libre",
+    "note": "Combina todas las tareas abiertas para hoy o atrasadas. La puntuación de cada tarea está en su propia ficha.",
+    "burnout": "Mucha carga hoy: descansar también es parte del trabajo y lo que no es urgente puede esperar."
   },
   "overdue": {
     "title": "Atrasadas ({{n}})",
@@ -23,46 +24,64 @@
     "repeats": "Se repite: al completarla pasa a la siguiente fecha."
   },
   "setup": {
-    "title": "Prueba tu primera sesión de estudio",
-    "body": "Elige una tarea y mira cómo se levanta tu primer tramo de valla en menos de un minuto.",
+    "title": "Prueba tu primera sesión de foco",
+    "body": "Elige una tarea y completa tu primera sesión corta en menos de un minuto.",
     "finishTitle": "Termina de configurar Fenced",
-    "finishBody": "Ajusta tu privacidad, los permisos de la valla y la sincronización del calendario."
+    "finishBody": "Ajusta tu privacidad, los permisos de bloqueo de apps y la sincronización del calendario."
   },
   "start": {
-    "title": "Empezar una sesión",
-    "a11y": "Empezar una sesión. {{preset}}, {{minutes}} minutos"
+    "title": "Empezar sesión de foco",
+    "a11y": "Empezar sesión de foco. {{preset}}, {{minutes}} minutos"
   },
   "keystones": "Tareas clave",
   "nextUp": "A continuación",
   "fencedHours": {
-    "title": "Horas valladas de hoy",
-    "manage": "Gestionar"
+    "title": "Horarios bloqueados hoy",
+    "manage": "Gestionar",
+    "hubTitle": "Horarios bloqueados",
+    "hubSection": "Horarios bloqueados (Fenced Hours)",
+    "hubSubtitle": "Franjas recurrentes en las que las apps que te distraen se bloquean solas.",
+    "empty": "Aún no tienes ningún horario. Añade un bloque entre semana para verlo en Hoy y Calendario.",
+    "addWeekday": "Añadir bloque entre semana",
+    "defaultAfternoon": "Foco de tarde",
+    "defaultLabel": "Horario bloqueado",
+    "on": "Activo",
+    "off": "Inactivo",
+    "skipToday": "Omitir hoy",
+    "remove": "Quitar",
+    "removeA11y": "Quitar {{label}}",
+    "removeTitle": "¿Quitar este horario bloqueado?",
+    "historyTitle": "Sesiones recientes",
+    "historyEmpty": "Completa una sesión de foco para verla aquí.",
+    "hits_one": "{{count}} intento bloqueado",
+    "hits_other": "{{count}} intentos bloqueados",
+    "startNow": "Empezar sesión de foco ahora"
   },
   "agenda": {
     "title": "Agenda de hoy",
     "calendar": "Calendario",
     "empty": "No hay nada apuntado para hoy. Añade una tarea con fecha o planifica el día aquí arriba.",
-    "focusBlock": "bloque de concentración"
+    "focusBlock": "bloque de foco"
   },
   "week": {
     "title": "Esta semana",
     "open": "Abrir estadísticas",
-    "across_one": "de concentración en {{count}} sesión",
-    "across_other": "de concentración en {{count}} sesiones",
+    "across_one": "de foco en {{count}} sesión",
+    "across_other": "de foco en {{count}} sesiones",
     "insights": "Estadísticas"
   },
   "task": {
     "complete": "Completar {{title}}",
-    "startFocus": "Empezar una sesión de concentración: {{title}}"
+    "startFocus": "Empezar sesión de foco: {{title}}"
   },
   "ritual": {
-    "morningA11y": "Planifica y prepara el día",
-    "morningTitle": "Planifica y prepara el día",
-    "morningBody": "Reubica lo pendiente, elige 3 tareas clave y reserva el tiempo. Un minuto, más o menos.",
+    "morningA11y": "Planificar el día",
+    "morningTitle": "Planificar el día",
+    "morningBody": "Reubica lo pendiente, elige 3 tareas clave y reserva el tiempo. Un minuto.",
     "eveningTitle": "Cierre del día",
-    "eveningBody": "Mira lo que has construido, mueve lo que queda y cierra el día.",
+    "eveningBody": "Repasa lo que has completado, mueve lo que queda y cierra el día.",
     "carryOver": "Pendiente de antes",
-    "arm": "Preparar el día",
+    "arm": "Confirmar el plan",
     "cleanSlate": "Nada atrasado. Empiezas de cero.",
     "repeatingNote": "Este tipo de tarea repetida avanza cuando la completas, no al mover su fecha.",
     "slippedNoDate": "Estas se han quedado atrás, pero no hay fecha que elegir. {{note}}",
@@ -71,21 +90,21 @@
     "moveA11y": "Mover «{{title}}»: {{when}}",
     "pickThree": "Elige hasta tres. Si solo haces estas, hoy habrá sido un buen día.",
     "noOpenTasks": "Aún no hay tareas abiertas: añade alguna en Tareas o sigue adelante.",
-    "proposed": "Bloques de concentración propuestos",
+    "proposed": "Bloques de foco propuestos",
     "noKeystones": "No has elegido tareas clave, así que no hay nada que reservar.",
-    "noGap": "Hoy no queda ningún hueco suficiente. Tus tareas clave siguen fijadas para hoy.",
+    "noGap": "Hoy no queda ningún hueco libre suficiente. Tus tareas clave siguen fijadas para hoy.",
     "hourA11y": "{{label}}, de {{start}} a {{end}}",
-    "applyArm": "Aplicar bloques y preparar el día",
-    "panels_one": "Tramo levantado",
-    "panels_other": "Tramos levantados",
-    "focused": "Concentración",
+    "applyArm": "Añadir bloques y confirmar",
+    "panels_one": "Sesión completada",
+    "panels_other": "Sesiones completadas",
+    "focused": "Tiempo de foco",
     "tasksDone": "Tareas hechas",
     "stillOpen": "Aún abiertas",
     "moveAll": "Mover todas a mañana",
     "staysPut_one": "{{count}} tarea repetida se queda donde está.",
     "staysPut_other": "{{count}} tareas repetidas se quedan donde están.",
-    "held": "La valla ha aguantado hoy. Déjalo aquí.",
-    "quietDay": "Un día tranquilo también cuenta. El tramo de mañana te espera.",
+    "held": "Buen trabajo hoy: ya puedes descansar.",
+    "quietDay": "Un día tranquilo también cuenta. Mañana te esperan nuevas sesiones.",
     "unlatch": "Cerrar el día"
   }
 }

@@ -14,7 +14,7 @@ import {
   RitualCard,
   useRitualPrompt,
 } from "../../src/components/today/DailyRitual";
-import { AnimatedPressable, FenceCard, SectionHeader, Txt } from "../../src/components/ui";
+import { AnimatedPressable, FenceCard, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useProgress } from "../../src/hooks/use-progress";
@@ -155,13 +155,16 @@ export default function TodayScreen() {
         </Txt>
 
         <FenceCard style={{ marginBottom: 12 }}>
-          <FenceLineStreakBanner days={21} />
+          <FenceLineStreakBanner days={21} infoTip={<InfoTip id="streak" />} />
         </FenceCard>
 
         {todayLoad && (
           <FenceCard style={{ marginBottom: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-              <Txt variant="headline">{tr("load.title")}</Txt>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flex: 1 }}>
+                <Txt variant="headline">{tr("load.title")}</Txt>
+                <InfoTip id="focusLoad" />
+              </View>
               <Txt variant="callout" numeric tone="accent" style={{ fontWeight: "700" }}>
                 {todayLoad.score}/100
               </Txt>
@@ -169,9 +172,12 @@ export default function TodayScreen() {
             <Txt variant="caption" tone="muted">
               {tr("load.recommended")}{" "}
               <Txt variant="caption" tone="accent" style={{ fontWeight: "700" }}>
-                {tr(`metrics:fence.${todayLoad.recommendation}`).toUpperCase()}
+                {tr(`metrics:fence.${todayLoad.recommendation}`)}
               </Txt>{" "}
-              · {tr("load.blocks", { focus: todayLoad.suggestedFocusMinutes, shield: todayLoad.suggestedStrictDelayMinutes })}
+              ·{" "}
+              {todayLoad.suggestedStrictDelayMinutes > 0
+                ? tr("load.blocks", { focus: todayLoad.suggestedFocusMinutes, shield: todayLoad.suggestedStrictDelayMinutes })
+                : tr("load.blocksFlexible", { focus: todayLoad.suggestedFocusMinutes })}
             </Txt>
             <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
               {tr(`metrics:reason.${todayLoad.recommendation}`)}
@@ -323,7 +329,7 @@ export default function TodayScreen() {
           )}
         </FenceCard>
 
-        <SectionHeader title={tr("metrics:yard.title")} />
+        <SectionHeader title={tr("metrics:yard.title")} accessory={<InfoTip id="durability" />} />
         <FenceCard style={{ marginBottom: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.accentSoft, alignItems: "center", justifyContent: "center" }}>

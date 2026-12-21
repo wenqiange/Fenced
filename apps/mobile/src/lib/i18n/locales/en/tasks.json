@@ -10,9 +10,10 @@
   "title": "Title",
   "titleA11y": "Task title",
   "plan": {
-    "title": "Fence plan for this task",
+    "title": "Focus plan for this task",
     "score": "{{score}}/100 · this task",
-    "summary": "{{fence}} Fence · {{focus}}m session ({{shield}}m shield)",
+    "summary": "{{fence}} · {{focus}}m session · {{shield}}m exit delay",
+    "summaryFlexible": "{{fence}} · {{focus}}m session · leave any time",
     "note": "This scores just this task. Today's screen scores all of today's tasks combined."
   },
   "priority": {
@@ -35,9 +36,9 @@
     "stopRepeating": "Stop repeating"
   },
   "gravity": {
-    "plan": "Plan with Deadline Gravity",
-    "planning": "Planning backwards from your deadline…",
-    "needs": "This task needs a due date and an estimate to plan with Deadline Gravity.",
+    "plan": "Plan backwards from deadline",
+    "planning": "Scheduling focus blocks before your deadline…",
+    "needs": "Add a due date and a time estimate to plan backwards from your deadline.",
     "past": "The deadline is in the past — move the due date first.",
     "noGaps": "No free calendar gaps before the deadline. Free up calendar time first.",
     "failed": "Planning failed — check your calendar and try again.",
@@ -73,5 +74,5 @@
     "title": "Waits on",
     "note": "Auto-schedule holds this task until these are done."
   },
-  "fenceTime": "Fence time for this task"
+  "fenceTime": "Start a focus session for this task"
 }

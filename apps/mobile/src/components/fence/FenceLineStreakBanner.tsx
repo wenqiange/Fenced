@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import Animated, { FadeInRight, useReducedMotion } from "react-native-reanimated";
 import Svg, { Line, Polygon, Rect } from "react-native-svg";
@@ -28,10 +28,12 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
   days = 21,
   styleId,
   showSummary = true,
+  infoTip,
 }: {
   days?: number;
   styleId?: string;
   showSummary?: boolean;
+  infoTip?: ReactNode;
 }) {
   const t = useThemeColors();
   const { t: tr } = useTranslation("metrics");
@@ -53,10 +55,13 @@ export const FenceLineStreakBanner = memo(function FenceLineStreakBanner({
   return (
     <View onLayout={(e) => setContainerW(e.nativeEvent.layout.width)}>
       {showSummary && (
-        <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
-          <Txt variant="headline">
-            {streak > 0 ? tr("streak.long", { count: streak }) : tr("streak.start")}
-          </Txt>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8, gap: 8 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flex: 1 }}>
+            <Txt variant="headline">
+              {streak > 0 ? tr("streak.long", { count: streak }) : tr("streak.start")}
+            </Txt>
+            {infoTip}
+          </View>
           <Txt variant="caption" tone="muted" numeric>
             {Math.round(totalMinutes / 60)}h · {days}d
           </Txt>
