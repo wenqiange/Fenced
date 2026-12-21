@@ -18,6 +18,7 @@ import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import { useApi } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
+import { formatDate } from "../../src/lib/i18n/format";
 import {
   useThemeColors,
   useThemedStyles,
@@ -297,7 +298,7 @@ export default function CalendarExportScreen() {
                       ? "Not fetched yet"
                       : `Fetched ${feed.accessCount} time(s)`}
                     {feed.lastAccessedAt
-                      ? ` · last ${new Date(feed.lastAccessedAt).toLocaleDateString()}`
+                      ? ` · last ${formatDate(new Date(feed.lastAccessedAt), { year: "numeric", month: "numeric", day: "numeric" })}`
                       : ""}
                   </Text>
                 </View>

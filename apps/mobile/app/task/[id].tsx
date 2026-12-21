@@ -10,6 +10,7 @@ import { HIT_TARGET, radii } from "@fenced/ui";
 import { AnimatedPressable, Button, Chip, IconButton, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
+import { formatDateTime, formatTime } from "../../src/lib/i18n/format";
 import { localId } from "../../src/lib/ids";
 import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, deleteCalendarEvent, type LocalTask } from "../../src/lib/local-store";
 import { isFloatingRecurring, rescheduleWithNudge } from "../../src/lib/tasks";
@@ -150,7 +151,7 @@ export default function TaskDetailScreen() {
 
         const scheduledMinutes = placements.reduce((sum, p) => sum + p.durationMinutes, 0);
         const fmt = (iso: string) =>
-          new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+          formatDateTime(new Date(iso), { weekday: "short" });
         setPlanResult({
           ids: created.map((e) => e.id),
           // The planner caps one block per gap, so a long estimate can land
@@ -309,7 +310,7 @@ export default function TaskDetailScreen() {
 
           <SectionHeader title="Due" />
           <Txt variant="headline" numeric style={{ marginBottom: 8 }}>
-            {due ? due.toLocaleString(undefined, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "No date"}
+            {due ? formatDateTime(due, { weekday: "long", month: "short", day: "numeric" }) : "No date"}
           </Txt>
           <View style={s.chips}>
             {showToday && <Chip label="Today" onPress={() => patch({ dueAt: rescheduleWithNudge(task, 0) })} />}
@@ -329,7 +330,7 @@ export default function TaskDetailScreen() {
                 return (
                   <Chip
                     key={h}
-                    label={d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
+                    label={formatTime(d)}
                     selected={due.getHours() === h && due.getMinutes() === m}
                     onPress={() => patch({ dueAt: d.toISOString() })}
                   />

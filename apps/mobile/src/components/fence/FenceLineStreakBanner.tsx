@@ -4,6 +4,7 @@ import Animated, { FadeInRight, useReducedMotion } from "react-native-reanimated
 import Svg, { Line, Polygon, Rect } from "react-native-svg";
 import { fenceMaterial, motion, type FenceMaterial } from "@fenced/ui";
 import { useAppSelector } from "../../hooks/use-app-state";
+import { formatDate, formatWeekdayInitial } from "../../lib/i18n/format";
 import { currentStreak, fenceLine, type FenceLineDay } from "../../lib/stats";
 import { useThemeColors } from "../../lib/theme";
 import { Txt } from "../ui";
@@ -101,12 +102,12 @@ const DayPanel = memo(function DayPanel({
   const pickets = 3;
   const pw = Math.min(6, width * 0.2);
   const gap = (width - 4 - pickets * pw) / (pickets + 1);
-  const label = day.date.toLocaleDateString(undefined, { weekday: "narrow" });
+  const label = formatWeekdayInitial(day.date);
 
   return (
     <View
       accessible
-      accessibilityLabel={`${day.date.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}: ${
+      accessibilityLabel={`${formatDate(day.date, { weekday: "long", month: "short", day: "numeric" })}: ${
         day.minutes > 0 ? `${day.minutes} minutes focused` : "no sessions"
       }${day.repaired ? ", emergency pass used" : ""}`}
       style={{ width, alignItems: "center" }}

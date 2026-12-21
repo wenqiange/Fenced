@@ -19,6 +19,7 @@ import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useProgress } from "../../src/hooks/use-progress";
 import { hapticTaskCheck } from "../../src/lib/haptics";
+import { formatDate, formatTime } from "../../src/lib/i18n/format";
 import {
   formatFocusHours,
   getFencedHoursForToday,
@@ -39,7 +40,7 @@ function greeting(h: number): string {
   return "Good evening";
 }
 
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const timeOf = (iso: string) => formatTime(new Date(iso));
 
 type AgendaItem =
   | { kind: "task"; at: string | null; task: LocalTask }
@@ -142,7 +143,7 @@ export default function TodayScreen() {
     <SafeAreaView style={s.container} edges={["top"]}>
       <ScrollView contentContainerStyle={s.scroll}>
         <Txt variant="caption" tone="muted">
-          {now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+          {formatDate(now, { weekday: "long", month: "long", day: "numeric" })}
         </Txt>
         <Txt variant="title1" accessibilityRole="header" style={{ marginBottom: 16 }}>
           {greeting(now.getHours())}
@@ -440,7 +441,7 @@ function OverdueLine({
           {task.title}
         </Txt>
         <Txt variant="micro" tone="breach" numeric>
-          due {new Date(task.dueAt!).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          due {formatDate(new Date(task.dueAt!), { month: "short", day: "numeric" })}
         </Txt>
       </View>
       <View style={{ flexDirection: "row", gap: 8, paddingLeft: 26, marginTop: 6 }}>

@@ -14,6 +14,7 @@ import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { canUseLlmUi } from "../../src/lib/ai-access";
+import { formatDate, formatHour } from "../../src/lib/i18n/format";
 import { addFencedHour, formatFocusHours, spendDistractionDebt, totalDistractionDebtSpent } from "../../src/lib/local-store";
 import {
   computeReachMap,
@@ -26,7 +27,6 @@ import { buildWeeklyMetrics } from "../../src/lib/weekly-metrics";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 const COACH_CACHE_KEY = "fenced.ai.weeklyCoach.v1";
-const hourLabel = (h: number) => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" });
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function InsightsScreen() {
@@ -103,7 +103,7 @@ export default function InsightsScreen() {
   function fenceWeakHour() {
     if (!weak) return;
     addFencedHour({
-      label: `${hourLabel(weak.hour)} guard`,
+      label: `${formatHour(weak.hour)} guard`,
       daysOfWeek: [1, 2, 3, 4, 5],
       startTime: `${pad(weak.hour)}:00`,
       endTime: `${pad((weak.hour + 1) % 24)}:00`,
@@ -144,7 +144,7 @@ export default function InsightsScreen() {
           </View>
           <View
             accessible
-            accessibilityLabel={`Sessions and shield hits by hour of day. ${totalHits} shield hits in total.${weak ? ` Most around ${hourLabel(weak.hour)}.` : ""}`}
+            accessibilityLabel={`Sessions and shield hits by hour of day. ${totalHits} shield hits in total.${weak ? ` Most around ${formatHour(weak.hour)}.` : ""}`}
             style={s.radar}
           >
             {buckets.map((b) => (
@@ -161,7 +161,7 @@ export default function InsightsScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6 }}>
             {[0, 6, 12, 18, 23].map((h) => (
               <Txt key={h} variant="micro" tone="muted" numeric>
-                {hourLabel(h)}
+                {formatHour(h)}
               </Txt>
             ))}
           </View>
@@ -171,7 +171,7 @@ export default function InsightsScreen() {
               <Ionicons name="bulb-outline" size={18} color={t.breach} />
               <View style={{ flex: 1 }}>
                 <Txt variant="callout">
-                  Reaches for fenced apps cluster around {hourLabel(weak.hour)} ({weak.shieldHits} shield hits across {weak.sessions} session
+                  Reaches for fenced apps cluster around {formatHour(weak.hour)} ({weak.shieldHits} shield hits across {weak.sessions} session
                   {weak.sessions === 1 ? "" : "s"}).
                 </Txt>
                 {alreadyFenced || added ? (
@@ -179,7 +179,7 @@ export default function InsightsScreen() {
                     <Badge label="Fenced Hour covers it" tone="success" />
                   </View>
                 ) : (
-                  <Button label={`Add a Fenced Hour at ${hourLabel(weak.hour)}`} kind="secondary" icon="time-outline" onPress={fenceWeakHour} style={{ marginTop: 10 }} />
+                  <Button label={`Add a Fenced Hour at ${formatHour(weak.hour)}`} kind="secondary" icon="time-outline" onPress={fenceWeakHour} style={{ marginTop: 10 }} />
                 )}
               </View>
             </View>
@@ -203,12 +203,12 @@ export default function InsightsScreen() {
                     : "Balanced Chronotype"}
                 </Txt>
                 <Badge
-                  label={`Peak ~${hourLabel(energyProfile.peakHour)}`}
+                  label={`Peak ~${formatHour(energyProfile.peakHour)}`}
                   tone="accent"
                 />
               </View>
               <Txt variant="callout" tone="muted">
-                Your personal focus efficiency peaks around {hourLabel(energyProfile.peakHour)}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.
+                Your personal focus efficiency peaks around {formatHour(energyProfile.peakHour)}. Align your highest-load tasks with this biological window for maximal focus with minimal friction.
               </Txt>
             </>
           ) : energyProfile.sampleSessions >= 5 ? (
@@ -234,7 +234,7 @@ export default function InsightsScreen() {
             <View style={{ flex: 1, flexDirection: "row" }}>
               {[0, 6, 12, 18].map((h) => (
                 <Txt key={h} variant="micro" tone="muted" numeric style={{ flex: 1 }}>
-                  {hourLabel(h)}
+                  {formatHour(h)}
                 </Txt>
               ))}
             </View>
@@ -259,7 +259,7 @@ export default function InsightsScreen() {
                     <View
                       key={cell.hour}
                       accessible
-                      accessibilityLabel={`${DAY_LABELS[dayIdx]} ${hourLabel(cell.hour)}: ${cell.focusMinutes} focus minutes, ${cell.shieldHits} shield hits`}
+                      accessibilityLabel={`${DAY_LABELS[dayIdx]} ${formatHour(cell.hour)}: ${cell.focusMinutes} focus minutes, ${cell.shieldHits} shield hits`}
                       style={{
                         flex: 1,
                         height: 14,
@@ -279,7 +279,7 @@ export default function InsightsScreen() {
               three sessions in three different cells prove nothing. */}
           {reachMap.maxDensityCell && reachMap.maxDensityCell.sessions >= 3 && (
             <Txt variant="caption" tone="muted" style={{ marginTop: 10 }}>
-              Your most active cell: {DAY_LABELS[reachMap.maxDensityCell.dayOfWeek]} around {hourLabel(reachMap.maxDensityCell.hour)}.
+              Your most active cell: {DAY_LABELS[reachMap.maxDensityCell.dayOfWeek]} around {formatHour(reachMap.maxDensityCell.hour)}.
             </Txt>
           )}
           {reachMap.maxDensityCell && reachMap.maxDensityCell.sessions < 3 && (
@@ -395,7 +395,7 @@ export default function InsightsScreen() {
                     {h.presetLabel}
                   </Txt>
                   <Txt variant="caption" tone="muted" numeric>
-                    {new Date(h.completedAt).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} ·{" "}
+                    {formatDate(new Date(h.completedAt), { weekday: "short", month: "short", day: "numeric" })} ·{" "}
                     {h.durationMinutes} min{h.status === "abandoned" ? " · left early" : ""}
                   </Txt>
                 </View>

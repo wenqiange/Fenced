@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppState } from "../src/hooks/use-app-state";
+import { formatDate } from "../src/lib/i18n/format";
 import {
   addFencedHour,
   deleteFencedHour,
@@ -117,10 +118,7 @@ export default function FenceHubScreen() {
               <Text style={styles.historyTitle}>{s.presetLabel}</Text>
               <Text style={styles.historyMeta}>
                 {s.durationMinutes}m · {s.shieldHits} hits ·{" "}
-                {new Date(s.completedAt).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                })}
+                {formatDate(new Date(s.completedAt), { month: "short", day: "numeric" })}
               </Text>
             </View>
           ))

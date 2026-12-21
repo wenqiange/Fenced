@@ -11,6 +11,7 @@ import { radii } from "@fenced/ui";
 import { Button, FenceCard, IconButton, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
+import { formatDate } from "../../src/lib/i18n/format";
 import { formatFocusHours } from "../../src/lib/local-store";
 import { currentStreak, timeReclaimedMinutes } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -71,7 +72,7 @@ export default function CertificateScreen() {
         "FENCED — FOCUS CERTIFICATE",
         "",
         `Holder: ${payload.body.holder}`,
-        `Issued: ${new Date(payload.body.issuedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}`,
+        `Issued: ${formatDate(new Date(payload.body.issuedAt), { year: "numeric", month: "long", day: "numeric" })}`,
         "",
         `Total focused time: ${formatFocusHours(totalFocusMinutes)}`,
         `Sessions completed: ${totalSessions}`,

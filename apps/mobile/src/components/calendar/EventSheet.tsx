@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { useAppSelector } from "../../hooks/use-app-state";
+import { formatDate, formatTime } from "../../lib/i18n/format";
 import {
   addCalendarEvent,
   deleteCalendarEvent,
@@ -17,8 +18,6 @@ import { BottomSheetModal, Button, Chip, IconButton, SegmentedControl, Txt } fro
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 
 export type EventDraft = { mode: "create"; start: Date } | { mode: "edit"; event: LocalCalendarEvent };
-
-const fmt = (d: Date) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
 /** Create a plain event or a focus block, or view/edit/delete an existing one. */
 export function EventSheet({ draft, onClose }: { draft: EventDraft | null; onClose: () => void }) {
@@ -134,10 +133,10 @@ export function EventSheet({ draft, onClose }: { draft: EventDraft | null; onClo
           {!readOnly && <IconButton icon="remove-circle-outline" label="15 minutes earlier" onPress={() => shift(-15)} color={t.accent} />}
           <View style={{ flex: 1, alignItems: "center" }}>
             <Txt variant="title2" numeric>
-              {fmt(start)} – {fmt(end)}
+              {formatTime(start)} – {formatTime(end)}
             </Txt>
             <Txt variant="caption" tone="muted">
-              {start.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}
+              {formatDate(start, { weekday: "long", month: "short", day: "numeric" })}
             </Txt>
           </View>
           {!readOnly && <IconButton icon="add-circle-outline" label="15 minutes later" onPress={() => shift(15)} color={t.accent} />}

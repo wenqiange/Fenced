@@ -9,6 +9,8 @@ import { AnimatedPressable, IconButton, SegmentedControl, Txt } from "../../src/
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useNow } from "../../src/hooks/use-now";
 import { layoutDay, monthMatrix } from "../../src/lib/calendar-grid";
+import { useLanguage } from "../../src/lib/i18n";
+import { formatDate, formatTime, formatWeekdayInitial } from "../../src/lib/i18n/format";
 import { getFencedHoursForToday, parseHour, type LocalCalendarEvent } from "../../src/lib/local-store";
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -17,9 +19,9 @@ type ViewMode = "day" | "week" | "month";
 
 const HOUR_H = 56;
 const GUTTER = 52;
-const WEEKDAYS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" }));
+/** Monday to Sunday of some week; named at render so they follow the language. */
+const WEEKDAYS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));
 
-const fmtTime = (d: Date) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const sameDay = (a: Date, b: Date) => dateKey(a) === dateKey(b);
 
 function startOfWeek(d: Date): Date {
@@ -30,6 +32,7 @@ function startOfWeek(d: Date): Date {
 }
 
 export default function CalendarScreen() {
+  useLanguage(); // this tab stays mounted while the language changes
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const [mode, setMode] = useState<ViewMode>("day");
@@ -74,8 +77,8 @@ export default function CalendarScreen() {
 
   const title =
     mode === "month"
-      ? selected.toLocaleDateString(undefined, { month: "long", year: "numeric" })
-      : selected.toLocaleDateString(undefined, { weekday: mode === "day" ? "long" : undefined, month: "long", day: "numeric" });
+      ? formatDate(selected, { month: "long", year: "numeric" })
+      : formatDate(selected, { weekday: mode === "day" ? "long" : undefined, month: "long", day: "numeric" });
 
   return (
     <SafeAreaView style={s.container} edges={["top"]}>
@@ -151,11 +154,11 @@ export default function CalendarScreen() {
                   key={h}
                   onPress={() => createAt(h)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Add at ${fmtTime(new Date(2000, 0, 1, h))}`}
+                  accessibilityLabel={`Add at ${formatTime(new Date(2000, 0, 1, h))}`}
                   style={[s.hourRow, { top: h * HOUR_H }]}
                 >
                   <Txt variant="micro" tone="muted" numeric style={s.hourLabel}>
-                    {h === 0 ? "" : fmtTime(new Date(2000, 0, 1, h))}
+                    {h === 0 ? "" : formatTime(new Date(2000, 0, 1, h))}
                   </Txt>
                   <View style={s.hourLine} />
                 </Pressable>
@@ -187,7 +190,7 @@ export default function CalendarScreen() {
                   >
                     <AnimatedPressable
                       onPress={() => setDraft({ mode: "edit", event: e })}
-                      accessibilityLabel={`${e.title}, ${fmtTime(new Date(e.startAt))} to ${fmtTime(new Date(e.endAt))}${block ? ", focus block" : ""}`}
+                      accessibilityLabel={`${e.title}, ${formatTime(new Date(e.startAt))} to ${formatTime(new Date(e.endAt))}${block ? ", focus block" : ""}`}
                       pressScale={0.98}
                       style={[
                         s.event,
@@ -201,7 +204,7 @@ export default function CalendarScreen() {
                       </Txt>
                       {p.height >= 40 && (
                         <Txt variant="micro" tone="muted" numeric numberOfLines={1}>
-                          {fmtTime(new Date(e.startAt))} – {fmtTime(new Date(e.endAt))}
+                          {formatTime(new Date(e.startAt))} – {formatTime(new Date(e.endAt))}
                         </Txt>
                       )}
                     </AnimatedPressable>
@@ -212,7 +215,7 @@ export default function CalendarScreen() {
               {isToday && (
                 <View
                   pointerEvents="none"
-                  accessibilityLabel={`Now, ${fmtTime(now)}`}
+                  accessibilityLabel={`Now, ${formatTime(now)}`}
                   style={[s.nowLine, { top: ((now.getHours() * 60 + now.getMinutes()) / 60) * HOUR_H }]}
                 >
                   <View style={[s.nowDot, { backgroundColor: t.error }]} />
@@ -231,7 +234,7 @@ export default function CalendarScreen() {
           <View style={s.monthHeader}>
             {WEEKDAYS.map((d, i) => (
               <Txt key={i} variant="micro" tone="muted" align="center" style={{ flex: 1 }}>
-                {d}
+                {formatWeekdayInitial(d)}
               </Txt>
             ))}
           </View>
@@ -250,7 +253,7 @@ export default function CalendarScreen() {
                     setMode("day");
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}${hasEvent ? ", has events" : ""}${hasDue ? ", tasks due" : ""}`}
+                  accessibilityLabel={`${formatDate(date, { weekday: "long", month: "long", day: "numeric" })}${hasEvent ? ", has events" : ""}${hasDue ? ", tasks due" : ""}`}
                   style={[s.monthCell, isSel && { backgroundColor: t.primary }]}
                 >
                   <Txt
@@ -305,7 +308,7 @@ function WeekView({
           <View key={dateKey(d)} style={s.weekRow}>
             <Pressable onPress={() => onSelect(d)} style={[s.weekDay, isSel && { backgroundColor: t.primary }]} accessibilityRole="button">
               <Txt variant="micro" style={{ color: isSel ? t.onPrimary : t.textMuted }}>
-                {d.toLocaleDateString(undefined, { weekday: "short" })}
+                {formatDate(d, { weekday: "short" })}
               </Txt>
               <Txt variant="headline" numeric style={{ color: isSel ? t.onPrimary : t.text }}>
                 {d.getDate()}
@@ -323,7 +326,7 @@ function WeekView({
                       {e.title}
                     </Txt>
                     <Txt variant="micro" tone="muted" numeric>
-                      {fmtTime(new Date(e.startAt))}
+                      {formatTime(new Date(e.startAt))}
                     </Txt>
                   </AnimatedPressable>
                 ))

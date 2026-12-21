@@ -14,6 +14,8 @@ import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { canUseLlmUi } from "../../src/lib/ai-access";
 import { hapticTaskCheck } from "../../src/lib/haptics";
+import { useLanguage } from "../../src/lib/i18n";
+import { formatDateTime } from "../../src/lib/i18n/format";
 import { addTask, deleteTask, groupTasks, toggleTask, type LocalTask } from "../../src/lib/local-store";
 import { getNlpDateLocale } from "../../src/lib/locale";
 import { dateKey } from "../../src/lib/stats";
@@ -50,10 +52,10 @@ const FILTERS: { id: Filter; label: string; icon?: React.ComponentProps<typeof I
   { id: "done", label: "Done", icon: "checkmark-done-outline" },
 ];
 
-const fmtDue = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const fmtDue = (iso: string) => formatDateTime(new Date(iso), { month: "short", day: "numeric" });
 
 export default function TasksScreen() {
+  useLanguage(); // this tab stays mounted while the language changes
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const tasks = useAppSelector((st) => st.tasks);
@@ -312,6 +314,7 @@ function Meta({ icon, text }: { icon?: React.ComponentProps<typeof Ionicons>["na
 const PRIORITY_TONE: Record<string, "breach" | "timber" | "muted"> = { urgent: "breach", high: "breach", medium: "timber", low: "muted" };
 
 const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; projectName?: string }) {
+  useLanguage(); // memoized, so it needs its own subscription
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const doneItems = task.checklist.filter((c) => c.done).length;

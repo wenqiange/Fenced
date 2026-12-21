@@ -17,6 +17,7 @@ import * as Linking from "expo-linking";
 import { useApi } from "../../src/lib/api";
 import { pullCalendarEvents } from "../../src/lib/sync/calendar";
 import { useAuth } from "../../src/lib/auth";
+import { formatDateTime } from "../../src/lib/i18n/format";
 import {
   useThemeColors,
   useThemedStyles,
@@ -75,12 +76,7 @@ const DIRECTIONS: { id: SyncDirection; label: string; detail: string }[] = [
 
 function formatSyncTime(value: Date | null): string {
   if (!value) return "Never synced";
-  return `Last synced ${value.toLocaleString([], {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })}`;
+  return `Last synced ${formatDateTime(value, { month: "short", day: "numeric" })}`;
 }
 
 export default function CalendarSyncScreen() {

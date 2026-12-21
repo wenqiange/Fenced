@@ -10,6 +10,7 @@ import {
 } from "@fenced/core";
 import type { ScheduleKnobOverrides, SoftPreference } from "@fenced/ai/client";
 import { softPreferencesToKnobs } from "@fenced/ai/client";
+import { formatDate, formatTime } from "./i18n/format";
 import {
   getAppState,
   getFencedHoursForToday,
@@ -208,8 +209,7 @@ export function summarizeForReplanAdvice(
 }
 
 export function formatBlockRange(block: Pick<ProposedBlock, "startAt" | "endAt">): string {
-  const opts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
-  return `${block.startAt.toLocaleTimeString(undefined, opts)} – ${block.endAt.toLocaleTimeString(undefined, opts)}`;
+  return `${formatTime(block.startAt)} – ${formatTime(block.endAt)}`;
 }
 
 export function describePlacementReason(reason: PlacementReason): string | null {
@@ -241,7 +241,7 @@ export function groupBlocksByDay(blocks: ScheduledBlock[]): Array<{
     const date = new Date(y!, m! - 1, d!);
     return {
       dayKey,
-      label: date.toLocaleDateString(undefined, {
+      label: formatDate(date, {
         weekday: "long",
         month: "short",
         day: "numeric",

@@ -10,6 +10,7 @@ import { FencePickerSheet, describeFence } from "../src/components/session/Fence
 import { TaskPickerSheet } from "../src/components/session/TaskPickerSheet";
 import { AnimatedPressable, Chip, IconButton, SectionHeader, SegmentedControl, Txt } from "../src/components/ui";
 import { useAppSelector } from "../src/hooks/use-app-state";
+import { formatTime } from "../src/lib/i18n/format";
 import { getDefaultSessionMinutes, getOnboardingState, INTENT_DEFAULTS } from "../src/lib/onboarding-state";
 import { beginSession } from "../src/lib/session-actions";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
@@ -121,7 +122,7 @@ export default function SessionSheetScreen() {
         })();
   const totalFocus = plan.durationMinutes * plan.cycles;
   const totalWall = totalFocus + plan.breakMinutes * (plan.cycles - 1);
-  const endsAt = new Date(Date.now() + totalWall * 60_000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const endsAt = formatTime(new Date(Date.now() + totalWall * 60_000));
   const label = task?.title ?? (onboarding.intent ? INTENT_DEFAULTS[onboarding.intent].label : "Focus");
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)"));
