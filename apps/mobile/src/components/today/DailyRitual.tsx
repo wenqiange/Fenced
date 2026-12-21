@@ -22,7 +22,7 @@ import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, BottomSheetModal, Button, FenceCard, SectionHeader, Txt } from "../ui";
 
 const MAX_KEYSTONES = 3;
-const REPEATING_NOTE = "Repeating tasks advance by completing them, not by moving dates.";
+const REPEATING_NOTE = "This kind of repeating task advances when you complete it, not by moving its date.";
 
 function atHour(base: Date, dayOffset: number, hour = 9): string {
   const d = new Date(base);
