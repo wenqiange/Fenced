@@ -7,6 +7,8 @@ import { featureAllowed, requireFeature } from "../age-gate";
 import { calendarConnections, calendarEvents } from "../../db/schema";
 import * as google from "../../integrations/google-calendar";
 import { googleOAuthConfig } from "../../integrations/google-calendar";
+import * as outlook from "../../integrations/outlook-calendar";
+import { outlookOAuthConfig } from "../../integrations/outlook-calendar";
 import { createOAuthState } from "../../integrations/oauth-state";
 import {
   isTokenCryptoConfigured,
@@ -81,10 +83,29 @@ export const calendarSyncRouter = router({
 
     return {
       googleConfigured: Boolean(googleOAuthConfig()) && isTokenCryptoConfigured(),
+      outlookConfigured: Boolean(outlookOAuthConfig()) && isTokenCryptoConfigured(),
       /** False for age bands that may not link a provider account. */
       allowedForAgeBand: featureAllowed("external-calendar-sync", ctx.ageBand),
       connections,
     };
+  }),
+
+  /** Starts the Microsoft Outlook Calendar OAuth flow (Phase 5c). */
+  outlookAuthUrl: authedProcedure.mutation(async ({ ctx }) => {
+    requireFeature(
+      "external-calendar-sync",
+      ctx.ageBand,
+      "Calendar sync is not available for this account"
+    );
+    const config = outlookOAuthConfig();
+    if (!config || !isTokenCryptoConfigured()) {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: "Outlook Calendar is not configured on this server",
+      });
+    }
+    const state = createOAuthState(ctx.userId);
+    return { url: outlook.buildOutlookAuthUrl(config, state) };
   }),
 
   /**

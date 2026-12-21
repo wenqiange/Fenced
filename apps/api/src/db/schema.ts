@@ -38,7 +38,7 @@ export const calendarSourceEnum = pgEnum("calendar_source", [
   "apple",
 ]);
 /** Providers we can hold an OAuth link for — narrower than `calendar_source`. */
-export const calendarProviderEnum = pgEnum("calendar_provider", ["google"]);
+export const calendarProviderEnum = pgEnum("calendar_provider", ["google", "outlook"]);
 export const syncDirectionEnum = pgEnum("calendar_sync_direction", [
   /** Provider → Fenced only. */
   "pull",

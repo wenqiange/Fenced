@@ -16,6 +16,11 @@ import {
   fetchAccountEmail,
   googleOAuthConfig,
 } from "./integrations/google-calendar";
+import {
+  exchangeOutlookCode,
+  fetchOutlookAccountEmail,
+  outlookOAuthConfig,
+} from "./integrations/outlook-calendar";
 import { verifyOAuthState } from "./integrations/oauth-state";
 import { encryptToken } from "./integrations/token-crypto";
 import { buildUserCalendar } from "./integrations/calendar-feed";
@@ -438,6 +443,80 @@ app.get("/oauth/google/calendar/callback", async (c) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.warn("[oauth] Google Calendar callback failed:", message);
+    return returnTo("error", message);
+  }
+});
+
+/**
+ * Completes the Microsoft Outlook Calendar OAuth flow (Phase 5c).
+ * Mirrors `/oauth/google/calendar/callback` with signed single-use state.
+ */
+app.get("/oauth/outlook/calendar/callback", async (c) => {
+  const returnTo = (status: string, message?: string) => {
+    const params = new URLSearchParams({ status });
+    if (message) params.set("message", message);
+    return c.redirect(`${APP_RETURN_URL}?${params.toString()}`, 302);
+  };
+
+  const error = c.req.query("error");
+  if (error) return returnTo("denied", error);
+
+  const code = c.req.query("code");
+  const state = c.req.query("state");
+  if (!code || !state) return returnTo("error", "Missing code or state");
+
+  const verified = verifyOAuthState(state);
+  if (!verified) return returnTo("error", "Authorization link expired");
+
+  const config = outlookOAuthConfig();
+  if (!config) return returnTo("error", "Outlook Calendar is not configured");
+
+  try {
+    const tokens = await exchangeOutlookCode(config, code);
+    if (!tokens.refreshToken) {
+      return returnTo(
+        "error",
+        "Microsoft did not return a refresh token; reconnect with offline_access consent"
+      );
+    }
+
+    const accountEmail = await fetchOutlookAccountEmail(tokens.accessToken);
+
+    await db
+      .insert(calendarConnections)
+      .values({
+        userId: verified.userId,
+        provider: "outlook",
+        accountEmail,
+        externalCalendarId: "primary",
+        accessTokenEnc: encryptToken(tokens.accessToken),
+        refreshTokenEnc: encryptToken(tokens.refreshToken),
+        accessTokenExpiresAt: tokens.expiresAt,
+        scope: tokens.scope,
+      })
+      .onConflictDoUpdate({
+        target: [
+          calendarConnections.userId,
+          calendarConnections.provider,
+          calendarConnections.externalCalendarId,
+        ],
+        set: {
+          accountEmail,
+          accessTokenEnc: encryptToken(tokens.accessToken),
+          refreshTokenEnc: encryptToken(tokens.refreshToken),
+          accessTokenExpiresAt: tokens.expiresAt,
+          scope: tokens.scope,
+          syncToken: null,
+          syncEnabled: true,
+          lastSyncError: null,
+          updatedAt: new Date(),
+        },
+      });
+
+    return returnTo("ok");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.warn("[oauth] Outlook Calendar callback failed:", message);
     return returnTo("error", message);
   }
 });
