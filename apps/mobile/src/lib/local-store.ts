@@ -11,6 +11,7 @@ import { refreshDemoRoom } from "./rooms";
 import type { ActiveSession } from "./session-engine";
 import { dateKey } from "./stats";
 import { clearOutbox, enqueue } from "./sync/outbox";
+import { TUTORIAL_MINI_SESSION_LABEL } from "./tutorial-state";
 
 export type { ActiveSession } from "./session-engine";
 
@@ -814,7 +815,11 @@ export function recordSession(entry: Omit<SessionHistoryEntry, "id" | "remoteId"
     ...state,
     activeSession: null,
     sessionHistory: [full, ...state.sessionHistory].slice(0, HISTORY_CAP),
-    lastPreset: { label: entry.presetLabel, durationMinutes: entry.plannedMinutes },
+    // Don't let the 1-minute tutorial demo overwrite the user's real focus preset.
+    lastPreset:
+      entry.presetLabel === TUTORIAL_MINI_SESSION_LABEL
+        ? state.lastPreset
+        : { label: entry.presetLabel, durationMinutes: entry.plannedMinutes },
     unacknowledgedCompletedSession: full,
   });
   void flushAppState();

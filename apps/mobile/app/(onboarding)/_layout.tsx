@@ -12,7 +12,7 @@ export default function OnboardingLayout() {
       <Stack.Screen name="guardian" />
       <Stack.Screen name="sources" />
       <Stack.Screen name="explainer" />
-      <Stack.Screen name="calendar" />
+      <Stack.Screen name="calendar-setup" />
     </Stack>
   );
 }

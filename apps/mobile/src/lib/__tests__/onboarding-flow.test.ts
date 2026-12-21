@@ -100,7 +100,7 @@ test("deferred setup walks age -> [guardian] -> sources -> explainer -> calendar
   assert.equal(resolveNextDeferredRoute("age", "child"), "/(onboarding)/guardian");
   assert.equal(resolveNextDeferredRoute("guardian", "child"), "/(onboarding)/sources");
   assert.equal(resolveNextDeferredRoute("sources"), "/(onboarding)/explainer");
-  assert.equal(resolveNextDeferredRoute("explainer"), "/(onboarding)/calendar");
+  assert.equal(resolveNextDeferredRoute("explainer"), "/(onboarding)/calendar-setup");
   assert.equal(resolveNextDeferredRoute("calendar"), "/(tabs)");
 });
 

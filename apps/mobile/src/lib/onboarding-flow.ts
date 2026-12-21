@@ -178,7 +178,7 @@ export function resolvePostSessionRoute(args: {
 export function resolveNextDeferredRoute(
   step: DeferredSetupStep,
   ageBand?: AgeBand | null,
-): "/(onboarding)/guardian" | "/(onboarding)/sources" | "/(onboarding)/explainer" | "/(onboarding)/calendar" | "/(tabs)" {
+): "/(onboarding)/guardian" | "/(onboarding)/sources" | "/(onboarding)/explainer" | "/(onboarding)/calendar-setup" | "/(tabs)" {
   switch (step) {
     case "age":
       return ageBand === "child" ? "/(onboarding)/guardian" : "/(onboarding)/sources";
@@ -187,7 +187,7 @@ export function resolveNextDeferredRoute(
     case "sources":
       return "/(onboarding)/explainer";
     case "explainer":
-      return "/(onboarding)/calendar";
+      return "/(onboarding)/calendar-setup";
     case "calendar":
       return "/(tabs)";
   }
