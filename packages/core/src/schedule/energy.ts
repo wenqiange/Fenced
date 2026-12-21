@@ -13,11 +13,17 @@ export interface EnergyProfile {
   hourlyCurve: number[];
   peakHour: number;
   /**
-   * Sessions behind the curve. Below ~5 the "peak hour" is the generic
-   * circadian baseline, not a personal pattern — UI must not present it
-   * as a finding until there is real data.
+   * Completed sessions behind the curve. The UI must not present
+   * chronotype/peakHour as a personal finding without real data —
+   * see hasPersonalPeak.
    */
   sampleSessions: number;
+  /**
+   * True only when some hour has at least 2 real session attempts.
+   * Without it, chronotype/peakHour are the generic circadian baseline
+   * wearing a personal mask, and the UI should show an empty state.
+   */
+  hasPersonalPeak: boolean;
 }
 
 export interface EnergyTaskInput {
@@ -61,9 +67,6 @@ export function computeEnergyCurve(history: SessionRecord[]): EnergyProfile {
   ];
 
   const hourlyCurve = new Array(24).fill(0);
-  let bestHour = 9;
-  let bestScore = -1;
-
   for (let h = 0; h < 24; h++) {
     const defaultVal = defaultCurve[h];
     if (hourAttempts[h] >= 2) {
@@ -72,22 +75,45 @@ export function computeEnergyCurve(history: SessionRecord[]): EnergyProfile {
     } else {
       hourlyCurve[h] = defaultVal;
     }
+  }
 
-    if (hourlyCurve[h] > bestScore) {
-      bestScore = hourlyCurve[h];
-      bestHour = h;
+  // The peak is picked ONLY from hours with real data (2+ attempts). An
+  // untouched hour keeps its baseline value, but a baseline must never win
+  // the "personal peak" against hours the user actually focused in.
+  let personalPeakHour = -1;
+  let personalPeakScore = -1;
+  for (let h = 0; h < 24; h++) {
+    if (hourAttempts[h] < 2) continue;
+    if (hourlyCurve[h] > personalPeakScore) {
+      personalPeakScore = hourlyCurve[h];
+      personalPeakHour = h;
+    }
+  }
+  const hasPersonalPeak = personalPeakHour >= 0;
+
+  // Baseline best hour — the fallback value while there is no personal data.
+  let baselineHour = 0;
+  let baselineScore = -1;
+  for (let h = 0; h < 24; h++) {
+    if (defaultCurve[h] > baselineScore) {
+      baselineScore = defaultCurve[h];
+      baselineHour = h;
     }
   }
 
+  const peakHour = hasPersonalPeak ? personalPeakHour : baselineHour;
   let chronotype: Chronotype = "balanced";
-  if (bestHour < 10) chronotype = "morning_lark";
-  else if (bestHour >= 18) chronotype = "night_owl";
+  if (hasPersonalPeak) {
+    if (peakHour < 10) chronotype = "morning_lark";
+    else if (peakHour >= 18) chronotype = "night_owl";
+  }
 
   return {
     chronotype,
     hourlyCurve,
-    peakHour: bestHour,
-    sampleSessions: history.length,
+    peakHour,
+    sampleSessions: history.filter((s) => s.status === "completed").length,
+    hasPersonalPeak,
   };
 }
 

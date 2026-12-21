@@ -1,0 +1,48 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { computeEnergyCurve } from "../index";
+
+// Local-time ISO strings: getHours() in computeEnergyCurve reads the local
+// hour, so building from local Date parts keeps this TZ-independent.
+const at = (hour: number) => new Date(2026, 2, 10, hour, 0).toISOString();
+const completed = (hour: number) => ({ startedAt: at(hour), durationMinutes: 45, status: "completed" as const, shieldHits: 0 });
+const abandoned = (hour: number) => ({ startedAt: at(hour), durationMinutes: 10, status: "abandoned" as const, shieldHits: 3 });
+
+describe("energy curve: a personal peak only comes from real data", () => {
+  it("sampleSessions counts completed sessions only", () => {
+    const profile = computeEnergyCurve([completed(9), completed(10), abandoned(15), abandoned(16)]);
+    assert.equal(profile.sampleSessions, 2);
+  });
+
+  it("one attempt per hour is not a personal peak", () => {
+    const profile = computeEnergyCurve([completed(9), completed(21)]);
+    assert.equal(profile.hasPersonalPeak, false);
+    assert.equal(profile.chronotype, "balanced");
+  });
+
+  it("20 sessions at 21:00 are a Night Owl peak, not the morning baseline", () => {
+    const profile = computeEnergyCurve(Array.from({ length: 20 }, () => completed(21)));
+    assert.equal(profile.hasPersonalPeak, true);
+    assert.equal(profile.peakHour, 21);
+    assert.equal(profile.chronotype, "night_owl");
+    assert.equal(profile.sampleSessions, 20);
+  });
+
+  it("the peak ignores untouched hours even when their baseline is higher", () => {
+    // 12 sessions at 21:00 (blends to 0.72) + one at 9:00 (baseline 0.95 but
+    // only 1 attempt). The baseline must not win the personal-peak claim.
+    const profile = computeEnergyCurve([...Array.from({ length: 12 }, () => completed(21)), completed(9)]);
+    assert.equal(profile.hasPersonalPeak, true);
+    assert.equal(profile.peakHour, 21);
+    assert.equal(profile.chronotype, "night_owl");
+  });
+
+  it("two attempts in one hour make it personal even amid a spread", () => {
+    const profile = computeEnergyCurve([
+      completed(9), completed(11), completed(15), completed(20),
+      completed(11), // second attempt at 11:00
+    ]);
+    assert.equal(profile.hasPersonalPeak, true);
+    assert.equal(profile.peakHour, 11);
+  });
+});
