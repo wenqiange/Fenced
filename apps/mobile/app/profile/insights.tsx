@@ -8,7 +8,7 @@ import type { WeeklyCoachBrief } from "@fenced/ai/client";
 import { computeEnergyCurve } from "@fenced/core";
 import { radii } from "@fenced/ui";
 import { FenceLineStreakBanner } from "../../src/components/fence";
-import { Badge, Button, EmptyState, FenceCard, IconButton, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
+import { Badge, Button, EmptyState, FenceCard, IconButton, InfoTip, SectionHeader, SkeletonLines, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
@@ -379,6 +379,9 @@ export default function InsightsScreen() {
                     {brief.nextAction}
                   </Txt>
                 </>
+              ) : loading ? (
+                // The brief is coming in as bullets: show the shape, not a spinner.
+                <SkeletonLines count={3} style={{ marginTop: 8 }} />
               ) : (
                 <Txt variant="callout" tone="muted" style={{ marginTop: 8 }}>
                   {tr("coach.intro")}

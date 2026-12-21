@@ -14,7 +14,7 @@ import {
   RitualCard,
   useRitualPrompt,
 } from "../../src/components/today/DailyRitual";
-import { AnimatedPressable, EmptyState, FenceCard, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
+import { AnimatedCheck, AnimatedPressable, EmptyState, FenceCard, InfoTip, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useProgress } from "../../src/hooks/use-progress";
@@ -417,11 +417,15 @@ function TaskLine({
         style={s.check}
         pressScale={0.85}
       >
-        <Ionicons
-          name={task.completed ? "checkmark-circle" : keystone ? "diamond-outline" : "ellipse-outline"}
-          size={22}
-          color={task.completed ? t.success : overdue ? t.breach : keystone ? t.accentAlt : t.borderStrong}
-        />
+        {task.completed ? (
+          <AnimatedCheck size={22} checked color={t.success} />
+        ) : (
+          <Ionicons
+            name={keystone ? "diamond-outline" : "ellipse-outline"}
+            size={22}
+            color={overdue ? t.breach : keystone ? t.accentAlt : t.borderStrong}
+          />
+        )}
       </AnimatedPressable>
       <AnimatedPressable onPress={() => router.push(`/task/${task.id}`)} style={{ flex: 1, minHeight: 44, justifyContent: "center" }} pressScale={1}>
         <Txt variant="body" numberOfLines={1} tone={task.completed ? "muted" : "default"} style={task.completed && { textDecorationLine: "line-through" }}>

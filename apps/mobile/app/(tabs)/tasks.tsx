@@ -8,7 +8,7 @@ import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { describeRrule, parseTaskInput, type ParsedTask } from "@fenced/nlp";
 import type { AiParsedTask } from "@fenced/ai/client";
 import { HIT_TARGET, radii } from "@fenced/ui";
-import { AnimatedPressable, Badge, Chip, EmptyState, Txt } from "../../src/components/ui";
+import { AnimatedCheck, AnimatedPressable, Badge, Chip, EmptyState, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
@@ -419,7 +419,11 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
             style={s.iconHit}
             pressScale={0.85}
           >
-            <Ionicons name={task.completed ? "checkmark-circle" : "ellipse-outline"} size={24} color={task.completed ? t.success : t.borderStrong} />
+            {task.completed ? (
+              <AnimatedCheck size={24} checked color={t.success} />
+            ) : (
+              <Ionicons name="ellipse-outline" size={24} color={t.borderStrong} />
+            )}
           </AnimatedPressable>
           <AnimatedPressable onPress={() => router.push(`/task/${task.id}`)} style={{ flex: 1, paddingVertical: 10 }} pressScale={1}>
             <Txt variant="body" tone={task.completed ? "muted" : "default"} style={task.completed && { textDecorationLine: "line-through" }} numberOfLines={2}>
