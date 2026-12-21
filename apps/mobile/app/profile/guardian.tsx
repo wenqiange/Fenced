@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -8,6 +8,7 @@ import { useApi } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
 import { useTranslation } from "../../src/lib/i18n";
 import { requestGuardianConsent } from "../../src/lib/sync/profile";
+import { useToast } from "../../src/components/ui";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function GuardianScreen() {
@@ -19,10 +20,11 @@ export default function GuardianScreen() {
   const auth = useAuth();
   const [email, setEmail] = useState(onboarding.guardianEmail ?? "");
   const [sending, setSending] = useState(false);
+  const toast = useToast();
 
   const resendNotice = async () => {
     if (!email || !email.includes("@")) {
-      Alert.alert(tr("guardian.invalidEmailTitle"), tr("guardian.invalidEmailBody"));
+      toast.show(tr("guardian.invalidEmailBody"), "error");
       return;
     }
     setSending(true);
@@ -31,10 +33,9 @@ export default function GuardianScreen() {
     const sent = auth.isSignedIn ? await requestGuardianConsent(api, email.trim()) : false;
     setSending(false);
     if (sent) {
-      Alert.alert(tr("guardian.recordedTitle"), tr("guardian.recordedBody", { email }));
+      toast.show(tr("guardian.recordedBody", { email }), "success");
     } else {
-      Alert.alert(
-        tr("guardian.savedLocallyTitle"),
+      toast.show(
         auth.isSignedIn
           ? tr("guardian.savedLocallyOffline")
           : tr("guardian.savedLocallyNoAccount"),

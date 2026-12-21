@@ -6,14 +6,13 @@ import {
   ScrollView,
   Pressable,
   TextInput,
-  Alert,
   Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { radii } from "@fenced/ui";
-import { AnimatedPressable, Button, EmptyState, FenceCard, IconButton, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Button, EmptyState, FenceCard, IconButton, Txt, useToast } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { getRoomsEmptyState } from "../../src/lib/empty-states";
 import { useTranslation } from "../../src/lib/i18n";
@@ -35,6 +34,7 @@ export default function CirclesScreen() {
   const circles = useAppSelector((s) => s.circles);
   const { realRooms, demoRooms } = partitionRooms(circles);
   const roomsEmpty = getRoomsEmptyState(circles);
+  const toast = useToast();
 
   const [joinModalVisible, setJoinModalVisible] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -87,7 +87,7 @@ export default function CirclesScreen() {
       });
       setJoinModalVisible(false);
       setInviteCodeInput("");
-      Alert.alert(tr("joinedTitle"), tr("joinedBody", { name: circle.name }));
+      toast.show(tr("joinedBody", { name: circle.name }), "success");
     } catch {
       // Local demo fallback
       const found = circles.find((c) => c.inviteCode.toUpperCase() === code);
@@ -96,7 +96,7 @@ export default function CirclesScreen() {
         setInviteCodeInput("");
         router.push(`/circle/${found.id}`);
       } else {
-        Alert.alert(tr("invalidCodeTitle"), tr("invalidCodeBody"));
+        toast.show(tr("invalidCodeBody"), "error");
       }
     } finally {
       setSubmitting(false);

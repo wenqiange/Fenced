@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { HIT_TARGET, radii } from "@fenced/ui";
@@ -14,7 +14,7 @@ import {
 } from "../../lib/local-store";
 import { beginSession } from "../../lib/session-actions";
 import { useThemeColors } from "../../lib/theme";
-import { BottomSheetModal, Button, Chip, IconButton, SegmentedControl, Txt } from "../ui";
+import { BottomSheetModal, Button, Chip, ConfirmDialog, IconButton, SegmentedControl, Txt } from "../ui";
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 
@@ -32,6 +32,7 @@ export function EventSheet({ draft, onClose }: { draft: EventDraft | null; onClo
   const [kind, setKind] = useState<"event" | "focus">("focus");
   const [start, setStart] = useState(new Date());
   const [minutes, setMinutes] = useState(60);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   useEffect(() => {
     if (!draft) return;
@@ -71,21 +72,7 @@ export function EventSheet({ draft, onClose }: { draft: EventDraft | null; onClo
 
   const remove = () => {
     if (!editing) return;
-    Alert.alert(
-      tr("sheet.deleteTitle"),
-      readOnly ? tr("sheet.deleteGoogleBody") : tr("sheet.deleteLocalBody"),
-      [
-        { text: tr("common:cancel"), style: "cancel" },
-        {
-          text: tr("common:delete"),
-          style: "destructive",
-          onPress: () => {
-            deleteCalendarEvent(editing.id);
-            onClose();
-          },
-        },
-      ],
-    );
+    setConfirmingDelete(true);
   };
 
   const focusNow = () => {
@@ -166,6 +153,20 @@ export function EventSheet({ draft, onClose }: { draft: EventDraft | null; onClo
         )}
         {!readOnly && <Button label={editing ? tr("common:save") : kind === "focus" ? tr("sheet.addFocusBlock") : tr("sheet.addEvent")} onPress={save} />}
         {editing && <Button label={tr("common:delete")} kind="destructive" icon="trash-outline" onPress={remove} />}
+        {editing && (
+          <ConfirmDialog
+            visible={confirmingDelete}
+            onClose={() => setConfirmingDelete(false)}
+            title={tr("sheet.deleteTitle")}
+            message={readOnly ? tr("sheet.deleteGoogleBody") : tr("sheet.deleteLocalBody")}
+            confirmLabel={tr("common:delete")}
+            onConfirm={() => {
+              deleteCalendarEvent(editing.id);
+              setConfirmingDelete(false);
+              onClose();
+            }}
+          />
+        )}
       </View>
     </BottomSheetModal>
   );

@@ -1,0 +1,144 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, { FadeInDown, FadeOut, useReducedMotion } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { radii } from "@fenced/ui";
+import { useThemeColors, useThemedStyles, type ThemeColors } from "../../lib/theme";
+import { Txt } from "./Txt";
+
+/**
+ * Toasts: the app's transient feedback channel. Alert.alert does not render
+ * on web at all, so every confirmation that must work everywhere lives in
+ * ConfirmDialog instead, and toasts carry the "it worked" replies. Screen
+ * level only — modal screens render their own feedback inside their layer.
+ */
+
+type ToastTone = "default" | "success" | "error";
+
+interface ToastItem {
+  id: number;
+  text: string;
+  tone: ToastTone;
+}
+
+interface ToastApi {
+  show: (text: string, tone?: ToastTone) => void;
+}
+
+const ToastContext = createContext<ToastApi | null>(null);
+
+/** Transient feedback for the current screen. Throws outside the host on purpose. */
+export function useToast(): ToastApi {
+  const ctx = useContext(ToastContext);
+  if (!ctx) throw new Error("useToast used outside ToastHost");
+  return ctx;
+}
+
+const TOAST_MS = 3500;
+const MAX_VISIBLE = 2;
+
+export function ToastHost({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<ToastItem[]>([]);
+  const nextId = useRef(0);
+
+  const show = useCallback((text: string, tone: ToastTone = "default") => {
+    const id = ++nextId.current;
+    setItems((current) => [...current.slice(-(MAX_VISIBLE - 1)), { id, text, tone }]);
+    setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), TOAST_MS);
+  }, []);
+
+  const api = useMemo(() => ({ show }), [show]);
+
+  return (
+    <ToastContext.Provider value={api}>
+      {children}
+      <ToastOverlay items={items} />
+    </ToastContext.Provider>
+  );
+}
+
+function ToastOverlay({ items }: { items: ToastItem[] }) {
+  const insets = useSafeAreaInsets();
+  const reduce = useReducedMotion();
+  const s = useThemedStyles(toastStyles);
+  if (items.length === 0) return null;
+  return (
+    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: "flex-end" }]}>
+      <View style={[s.column, { bottom: insets.bottom + 96 }]}>
+        {items.map((item) => (
+          <Animated.View
+            key={item.id}
+            entering={reduce ? undefined : FadeInDown.duration(220)}
+            exiting={reduce ? undefined : FadeOut.duration(180)}
+            accessibilityLiveRegion="polite"
+            style={s.toast}
+          >
+            <ToastIcon item={item} />
+            <ToastText item={item} />
+          </Animated.View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function ToastIcon({ item }: { item: ToastItem }) {
+  const t = useThemeColors();
+  if (item.tone === "default") return null;
+  return (
+    <Ionicons
+      name={item.tone === "success" ? "checkmark-circle" : "alert-circle"}
+      size={18}
+      color={item.tone === "success" ? t.success : t.error}
+    />
+  );
+}
+
+function ToastText({ item }: { item: ToastItem }) {
+  const t = useThemeColors();
+  return (
+    <Txt variant="caption" style={{ flex: 1, color: item.tone === "error" ? t.error : t.text }}>
+      {item.text}
+    </Txt>
+  );
+}
+
+const toastStyles = (t: ThemeColors) =>
+  StyleSheet.create({
+    column: {
+      width: "100%",
+      maxWidth: 480,
+      alignSelf: "center",
+      gap: 8,
+      paddingHorizontal: 16,
+    },
+    toast: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: t.surfaceRaised,
+      borderRadius: radii.card,
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: t.cardBorder,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      ...(t.scheme === "light"
+        ? {
+            shadowColor: t.shadow,
+            shadowOpacity: 0.1,
+            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 3 },
+            elevation: 4,
+          }
+        : null),
+    },
+  });

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,7 +7,7 @@ import type { Priority } from "@fenced/core";
 import { calculateLoadScore, planDeadlineGravity } from "@fenced/core";
 import { describeRrule } from "@fenced/nlp";
 import { HIT_TARGET, radii } from "@fenced/ui";
-import { AnimatedPressable, Button, Chip, IconButton, InfoTip, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Button, Chip, ConfirmDialog, IconButton, InfoTip, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { activeLanguage, useTranslation } from "../../src/lib/i18n";
@@ -81,6 +81,7 @@ export default function TaskDetailScreen() {
   const [planning, setPlanning] = useState(false);
   const [planResult, setPlanResult] = useState<{ ids: string[]; line: string } | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function handlePlanDeadlineGravity() {
     setPlanError(null);
@@ -240,12 +241,7 @@ export default function TaskDetailScreen() {
           icon="trash-outline"
           label={tr("delete")}
           color={t.error}
-          onPress={() =>
-            Alert.alert(tr("deleteTitle"), tr("deleteBody"), [
-              { text: tr("common:cancel"), style: "cancel" },
-              { text: tr("common:delete"), style: "destructive", onPress: () => { deleteTask(task.id); close(); } },
-            ])
-          }
+          onPress={() => setConfirmingDelete(true)}
         />
       </View>
 
@@ -554,6 +550,18 @@ export default function TaskDetailScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+      <ConfirmDialog
+        visible={confirmingDelete}
+        onClose={() => setConfirmingDelete(false)}
+        title={tr("deleteTitle")}
+        message={tr("deleteBody")}
+        confirmLabel={tr("common:delete")}
+        onConfirm={() => {
+          deleteTask(task.id);
+          setConfirmingDelete(false);
+          close();
+        }}
+      />
     </SafeAreaView>
   );
 }

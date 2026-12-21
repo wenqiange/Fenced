@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -8,7 +8,7 @@ import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import { computeYardProgression } from "@fenced/core";
 import { radii } from "@fenced/ui";
-import { Button, FenceCard, IconButton, SectionHeader, Txt } from "../../src/components/ui";
+import { Button, FenceCard, IconButton, SectionHeader, Txt, useToast } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useTranslation } from "../../src/lib/i18n";
@@ -42,6 +42,7 @@ export default function CertificateScreen() {
   const history = useAppSelector((st) => st.sessionHistory);
   const { onboarding } = useOnboarding();
   const [busy, setBusy] = useState(false);
+  const toast = useToast();
 
   const yard = useMemo(() => computeYardProgression(history), [history]);
   const streak = useMemo(() => currentStreak(history), [history]);
@@ -96,7 +97,7 @@ export default function CertificateScreen() {
 
   async function copyToClipboard() {
     await Clipboard.setStringAsync(certificateText);
-    Alert.alert(tr("certificate.copiedTitle"), tr("certificate.copiedBody"));
+    toast.show(tr("certificate.copiedBody"));
   }
 
   async function shareFile() {
@@ -107,12 +108,12 @@ export default function CertificateScreen() {
       file.create();
       file.write(certificateText);
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(tr("certificate.sharingUnavailableTitle"), tr("certificate.useCopyInstead"));
+        toast.show(tr("certificate.useCopyInstead"), "error");
         return;
       }
       await Sharing.shareAsync(file.uri, { mimeType: "text/plain", dialogTitle: tr("certificate.shareDialogTitle") });
     } catch {
-      Alert.alert(tr("certificate.createFileErrorTitle"), tr("certificate.useCopyInstead"));
+      toast.show(tr("certificate.useCopyInstead"), "error");
     } finally {
       setBusy(false);
     }

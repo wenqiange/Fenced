@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useTranslation } from "../../src/lib/i18n";
 import { TUTORIAL_ROUTE } from "../../src/lib/tutorial-state";
+import { useToast } from "../../src/components/ui";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function HelpScreen() {
@@ -13,6 +14,7 @@ export default function HelpScreen() {
   const styles = useThemedStyles(createStyles);
   const [feedback, setFeedback] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const toast = useToast();
 
   const submitFeedback = () => {
     if (!feedback.trim()) return;
@@ -20,7 +22,7 @@ export default function HelpScreen() {
     setTimeout(() => {
       setSubmitting(false);
       setFeedback("");
-      Alert.alert(tr("help.receivedTitle"), tr("help.receivedBody"));
+      toast.show(tr("help.receivedBody"), "success");
     }, 500);
   };
 

@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert, Platform } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
+import { useToast } from "../../src/components/ui";
 import { useAppState } from "../../src/hooks/use-app-state";
 import { useApi } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
@@ -21,6 +22,7 @@ export default function ExportDataScreen() {
   const { onboarding } = useOnboarding();
   const api = useApi();
   const auth = useAuth();
+  const toast = useToast();
   const [exportedJson, setExportedJson] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [serverNote, setServerNote] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export default function ExportDataScreen() {
   const copyToClipboard = async () => {
     if (!exportedJson) return;
     await Clipboard.setStringAsync(exportedJson);
-    Alert.alert(tr("dataExport.copiedTitle"), tr("dataExport.copiedBody"));
+    toast.show(tr("dataExport.copiedBody"));
   };
 
   const shareFile = async () => {
@@ -62,12 +64,12 @@ export default function ExportDataScreen() {
       file.create();
       file.write(exportedJson);
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(tr("certificate.sharingUnavailableTitle"), tr("certificate.useCopyInstead"));
+        toast.show(tr("certificate.useCopyInstead"), "error");
         return;
       }
       await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: tr("dataExport.shareDialogTitle") });
     } catch {
-      Alert.alert(tr("certificate.createFileErrorTitle"), tr("certificate.useCopyInstead"));
+      toast.show(tr("certificate.useCopyInstead"), "error");
     }
   };
 

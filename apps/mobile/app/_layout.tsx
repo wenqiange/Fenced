@@ -24,6 +24,7 @@ import {
   useThemedStyles,
   type ThemeColors,
 } from "../src/lib/theme";
+import { ToastHost } from "../src/components/ui/Toast";
 
 function Bootstrap({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(isOnboardingHydrated());
@@ -148,7 +149,9 @@ export default function RootLayout() {
     <AuthProvider>
       <ApiProvider>
         <ThemeProvider>
-          <ThemedRoot />
+          <ToastHost>
+            <ThemedRoot />
+          </ToastHost>
         </ThemeProvider>
       </ApiProvider>
     </AuthProvider>

@@ -5,14 +5,13 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  Alert,
   Share,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, router } from "expo-router";
 import { radii } from "@fenced/ui";
-import { AnimatedPressable, Button, EmptyState, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Button, ConfirmDialog, EmptyState, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useTranslation } from "../../src/lib/i18n";
 import {
@@ -41,6 +40,7 @@ export default function CircleLiveRoomScreen() {
     localCircle?.members ?? []
   );
   const [roomData, setRoomData] = useState<LocalCircle | undefined>(localCircle);
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
 
   // Sync latest room presence from server
   useEffect(() => {
@@ -101,30 +101,7 @@ export default function CircleLiveRoomScreen() {
     }
   };
 
-  const handleLeaveRoom = () => {
-    Alert.alert(
-      tr("detail.leaveTitle"),
-      tr("detail.leaveBody", { name: roomData?.name ?? "" }),
-      [
-        { text: tr("common:cancel"), style: "cancel" },
-        {
-          text: tr("detail.leaveAction"),
-          style: "destructive",
-          onPress: async () => {
-            if (id) {
-              leaveLocalCircle(id);
-              try {
-                await api.circle.leave.mutate({ circleId: id });
-              } catch {
-                // local fallback already applied
-              }
-              router.back();
-            }
-          },
-        },
-      ]
-    );
-  };
+  const handleLeaveRoom = () => setConfirmingLeave(true);
 
   const isUserFocusingInRoom =
     activeSession !== null && activeSession.circleId === id;
@@ -353,6 +330,25 @@ export default function CircleLiveRoomScreen() {
           </Pressable>
         )}
       </View>
+      <ConfirmDialog
+        visible={confirmingLeave}
+        onClose={() => setConfirmingLeave(false)}
+        title={tr("detail.leaveTitle")}
+        message={tr("detail.leaveBody", { name: currentCircle.name })}
+        confirmLabel={tr("detail.leaveAction")}
+        onConfirm={async () => {
+          if (id) {
+            leaveLocalCircle(id);
+            try {
+              await api.circle.leave.mutate({ circleId: id });
+            } catch {
+              // local fallback already applied
+            }
+          }
+          setConfirmingLeave(false);
+          router.back();
+        }}
+      />
     </SafeAreaView>
   );
 }

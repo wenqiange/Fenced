@@ -1,8 +1,9 @@
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from "react-native";
+import { useState } from "react";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { EmptyState } from "../src/components/ui";
+import { ConfirmDialog, EmptyState } from "../src/components/ui";
 import { useAppState } from "../src/hooks/use-app-state";
 import { useTranslation } from "../src/lib/i18n";
 import { formatDate } from "../src/lib/i18n/format";
@@ -24,6 +25,7 @@ export default function FenceHubScreen() {
   const { t: tr } = useTranslation(["today", "common"]);
   const styles = useThemedStyles(createStyles);
   const { state } = useAppState();
+  const [removing, setRemoving] = useState<{ id: string; label: string; time: string } | null>(null);
 
   function addStudyBlock() {
     const intent = getOnboardingState().intent;
@@ -102,12 +104,7 @@ export default function FenceHubScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={tr("fencedHours.removeA11y", { label: displayLabel })}
                   hitSlop={10}
-                  onPress={() =>
-                    Alert.alert(tr("fencedHours.removeTitle"), `${displayLabel}, ${h.startTime}–${h.endTime}`, [
-                      { text: tr("common:cancel"), style: "cancel" },
-                      { text: tr("fencedHours.remove"), style: "destructive", onPress: () => deleteFencedHour(h.id) },
-                    ])
-                  }
+                  onPress={() => setRemoving({ id: h.id, label: displayLabel, time: `${h.startTime}–${h.endTime}` })}
                 >
                   <Text style={[styles.skipText, { color: t.error }]}>{tr("fencedHours.remove")}</Text>
                 </Pressable>
@@ -138,6 +135,17 @@ export default function FenceHubScreen() {
       <Pressable style={styles.button} onPress={() => router.push("/session-sheet")}>
         <Text style={styles.buttonText}>{tr("fencedHours.startNow")}</Text>
       </Pressable>
+      <ConfirmDialog
+        visible={removing !== null}
+        onClose={() => setRemoving(null)}
+        title={tr("fencedHours.removeTitle")}
+        message={removing ? `${removing.label}, ${removing.time}` : ""}
+        confirmLabel={tr("fencedHours.remove")}
+        onConfirm={() => {
+          if (removing) deleteFencedHour(removing.id);
+          setRemoving(null);
+        }}
+      />
     </SafeAreaView>
   );
 }

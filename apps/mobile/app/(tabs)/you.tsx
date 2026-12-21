@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -9,6 +9,7 @@ import { useAuth } from "../../src/lib/auth";
 import { LANGUAGE_NAMES, useTranslation } from "../../src/lib/i18n";
 import { formatFocusHours } from "../../src/lib/local-store";
 import { TUTORIAL_ROUTE } from "../../src/lib/tutorial-state";
+import { useToast } from "../../src/components/ui";
 import {
   useThemeColors,
   useThemedStyles,
@@ -62,6 +63,7 @@ export default function YouScreen() {
   const theme = useAppSelector((s) => s.settings.theme);
   const language = useAppSelector((s) => s.settings.language);
   const { t: tr } = useTranslation("settings");
+  const toast = useToast();
   const auth = useAuth();
   const ageBandLabel = onboarding.ageBand ? tr(`ageBandNames.${onboarding.ageBand}`) : "—";
 
@@ -227,7 +229,7 @@ export default function YouScreen() {
               void auth
                 .signOut()
                 .then(() => router.replace("/(onboarding)/auth"))
-                .catch(() => Alert.alert(tr("you.signOutErrorTitle"), tr("you.signOutErrorBody")));
+                .catch(() => toast.show(tr("you.signOutErrorBody"), "error"));
             }}
           >
             <Text style={styles.signOutText}>{tr("you.signOut")}</Text>
