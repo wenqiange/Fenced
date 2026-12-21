@@ -139,3 +139,26 @@ export async function fetchAllPages<T>(
   const { rows } = await fetchAllPagesChecked(page, limit, maxPages);
   return rows;
 }
+
+/**
+ * Drains a keyset-cursor-paged endpoint (`(updatedAt, id)`), immune to row
+ * skips/duplicates under concurrent inserts, and reports whether `maxPages`
+ * was hit before reaching the end.
+ */
+export async function fetchAllCursorPages<T, C>(
+  page: (cursor: C | undefined, limit: number) => Promise<{ items: T[]; nextCursor: C | null }>,
+  limit = 100,
+  maxPages = 50,
+): Promise<{ rows: T[]; truncated: boolean }> {
+  const out: T[] = [];
+  let cursor: C | undefined = undefined;
+  for (let i = 0; i < maxPages; i++) {
+    const res = await page(cursor, limit);
+    out.push(...res.items);
+    if (!res.nextCursor || res.items.length < limit) {
+      return { rows: out, truncated: false };
+    }
+    cursor = res.nextCursor;
+  }
+  return { rows: out, truncated: true };
+}

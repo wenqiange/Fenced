@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchAllPages, fetchAllPagesChecked, mergeRemote } from "../merge";
+import { fetchAllCursorPages, fetchAllPages, fetchAllPagesChecked, mergeRemote } from "../merge";
 
 interface L {
   id: string;
@@ -151,4 +151,33 @@ test("mergeRemote preserves pending local edits on an adopted in-flight create",
   assert.equal(rows.length, 1);
   assert.equal(rows[0].id, "local-1");
   assert.equal(rows[0].title, "edited-while-in-flight");
+});
+
+test("fetchAllCursorPages drains keyset pages and flags truncation at maxPages", async () => {
+  const items = Array.from({ length: 25 }, (_, i) => ({ id: `id-${i}` }));
+  const full = await fetchAllCursorPages<{ id: string }, number>(
+    async (cursor, limit) => {
+      const start = cursor ?? 0;
+      const slice = items.slice(start, start + limit);
+      const next = start + slice.length < items.length ? start + slice.length : null;
+      return { items: slice, nextCursor: next };
+    },
+    10,
+    5,
+  );
+  assert.equal(full.rows.length, 25);
+  assert.equal(full.truncated, false);
+
+  const capped = await fetchAllCursorPages<{ id: string }, number>(
+    async (cursor, limit) => {
+      const start = cursor ?? 0;
+      const slice = items.slice(start, start + limit);
+      const next = start + slice.length < items.length ? start + slice.length : null;
+      return { items: slice, nextCursor: next };
+    },
+    10,
+    2,
+  );
+  assert.equal(capped.rows.length, 20);
+  assert.equal(capped.truncated, true);
 });

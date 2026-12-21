@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { eq, and, ne, isNull, isNotNull, inArray } from "drizzle-orm";
+import { eq, and, ne, or, gt, isNull, isNotNull, inArray, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import type { Database } from "../../db";
 import { router, authedProcedure, existingOrConflict } from "../init";
@@ -167,7 +167,11 @@ export const taskRouter = router({
       if (input.parentTaskId) {
         await validateParentTask(ctx.db, ctx.userId, input.parentTaskId, id);
       }
-      const values: Record<string, unknown> = { ...rest, updatedAt: new Date() };
+      const values: Record<string, unknown> = {
+        ...rest,
+        version: sql`${tasks.version} + 1`,
+        updatedAt: new Date(),
+      };
       if (rest.title !== undefined) values.title = sanitizeText(rest.title);
       if (rest.notes) values.notes = sanitizeText(rest.notes);
       if (rest.tags) values.tags = rest.tags.map(sanitizeText);
@@ -297,7 +301,11 @@ export const taskRouter = router({
     .mutation(async ({ ctx, input }) => {
       const [task] = await ctx.db
         .update(tasks)
-        .set({ completedAt: new Date(), updatedAt: new Date() })
+        .set({
+          completedAt: new Date(),
+          version: sql`${tasks.version} + 1`,
+          updatedAt: new Date(),
+        })
         .where(and(eq(tasks.id, input.id), eq(tasks.userId, ctx.userId)))
         .returning();
       if (!task) throw new TRPCError({ code: "NOT_FOUND" });
@@ -309,7 +317,11 @@ export const taskRouter = router({
     .mutation(async ({ ctx, input }) => {
       const [task] = await ctx.db
         .update(tasks)
-        .set({ completedAt: null, updatedAt: new Date() })
+        .set({
+          completedAt: null,
+          version: sql`${tasks.version} + 1`,
+          updatedAt: new Date(),
+        })
         .where(and(eq(tasks.id, input.id), eq(tasks.userId, ctx.userId)))
         .returning();
       if (!task) throw new TRPCError({ code: "NOT_FOUND" });
@@ -335,6 +347,13 @@ export const taskRouter = router({
           completed: z.boolean().optional(),
           limit: z.number().int().min(1).max(100).default(50),
           offset: z.number().int().min(0).default(0),
+          /** Optional keyset cursor `(updatedAt, id)` for stable pagination under concurrent writes (R6). */
+          cursor: z
+            .object({
+              updatedAt: z.string().datetime(),
+              id: z.string().uuid(),
+            })
+            .optional(),
         })
         .default({})
     )
@@ -343,13 +362,23 @@ export const taskRouter = router({
       if (input.projectId) conditions.push(eq(tasks.projectId, input.projectId));
       if (input.completed === true) conditions.push(isNotNull(tasks.completedAt));
       if (input.completed === false) conditions.push(isNull(tasks.completedAt));
+      if (input.cursor) {
+        const cursorDate = new Date(input.cursor.updatedAt);
+        conditions.push(
+          or(
+            gt(tasks.updatedAt, cursorDate),
+            and(eq(tasks.updatedAt, cursorDate), gt(tasks.id, input.cursor.id)),
+          )!,
+        );
+      }
 
       const rows = await ctx.db.query.tasks.findMany({
         where: and(...conditions),
         limit: input.limit,
-        offset: input.offset,
-        // `id` breaks position ties so offset paging never skips or repeats rows.
-        orderBy: (t, { asc }) => [asc(t.position), asc(t.id)],
+        offset: input.cursor ? 0 : input.offset,
+        orderBy: input.cursor
+          ? (t, { asc }) => [asc(t.updatedAt), asc(t.id)]
+          : (t, { asc }) => [asc(t.position), asc(t.id)],
       });
 
       const deps =

@@ -126,6 +126,8 @@ export const tasks = pgTable(
       .default([]),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     position: integer("position").notNull().default(0),
+    /** Monotonic revision incremented on every server write for conflict-safe sync (R6). */
+    version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -133,6 +135,7 @@ export const tasks = pgTable(
     index("idx_tasks_user_completed").on(table.userId, table.completedAt),
     index("idx_tasks_user_project").on(table.userId, table.projectId),
     index("idx_tasks_user_updated").on(table.userId, table.updatedAt),
+    index("idx_tasks_user_updated_id").on(table.userId, table.updatedAt, table.id),
     index("idx_tasks_user_due_open").on(table.userId, table.dueAt, table.completedAt),
   ]
 );
