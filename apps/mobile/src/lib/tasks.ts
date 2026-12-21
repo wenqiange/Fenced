@@ -25,15 +25,19 @@ export function rescheduleOffset(task: Pick<LocalTask, "dueAt">, dayOffset: numb
 
 /**
  * A repeating task whose rule floats off its due date ("weekly", "monthly"
- * typed in plain language — no fixed weekday or day-of-month). Completing it
- * re-anchors the whole series at `dueAt`, so moving the date would silently
- * shift every future occurrence. The UI must not offer date-move actions
- * for these; daily rules are exempt (shifting a daily series changes nothing
+ * typed in plain language, or any multi-step INTERVAL cycle). The series is
+ * anchored at `dueAt`, so moving the date would silently shift every future
+ * occurrence. The UI must not offer date-move actions for these; daily rules
+ * without an interval are exempt (shifting a daily series changes nothing
  * about the pattern).
  */
 export function isFloatingRecurring(task: Pick<LocalTask, "rrule">): boolean {
   if (!task.rrule) return false;
   const upper = task.rrule.toUpperCase();
+  // "Every 3 days" / "every other Monday": occurrences count from the anchor,
+  // so the anchor date matters even when a weekday is fixed.
+  const interval = upper.match(/INTERVAL=(\d+)/);
+  if (interval && Number(interval[1]) > 1) return true;
   if (upper.includes("BYDAY") || upper.includes("BYMONTHDAY")) return false;
   return !upper.includes("FREQ=DAILY");
 }

@@ -114,12 +114,12 @@ export default function TodayScreen() {
     const taskItem = tasks.find((x) => x.id === id);
     if (!taskItem) return;
     let iso = rescheduleOffset(taskItem, offset);
-    // "Do today" after the original time would land in the past, where
-    // Deadline Gravity then rejects it — fall back to the planning hour.
-    if (offset === 0 && new Date(iso).getTime() <= Date.now()) {
-      const d = new Date();
-      d.setHours(17, 0, 0, 0);
-      iso = d.toISOString();
+    // One-off tasks moved to today at a time already past would sit in the
+    // past, where Deadline Gravity rejects them — nudge to a near-future time.
+    // Recurring tasks keep their time of day: changing it would shift every
+    // future occurrence ("Do today" hides itself when it would land past).
+    if (offset === 0 && !taskItem.rrule && new Date(iso).getTime() <= Date.now()) {
+      iso = new Date(Date.now() + 30 * 60_000).toISOString();
     }
     updateTask(id, { dueAt: iso });
   };
@@ -439,6 +439,10 @@ function OverdueLine({
   // Floating recurring tasks re-anchor their series at dueAt, so moving the
   // date would shift every future occurrence. Only "Done" is offered.
   const movable = !isFloatingRecurring(task);
+  // Recurring tasks never shift their time of day, so "Do today" hides when
+  // the task's own hour has already passed; one-off tasks get a future-time
+  // nudge in moveOverdue instead.
+  const showToday = movable && (!task.rrule || new Date(rescheduleOffset(task, 0)).getTime() > Date.now());
   return (
     <Animated.View layout={LinearTransition} style={[s.line, { flexDirection: "column", alignItems: "stretch", paddingVertical: 8 }, last && { borderBottomWidth: 0 }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -453,11 +457,13 @@ function OverdueLine({
       <View style={{ flexDirection: "row", gap: 8, paddingLeft: 26, marginTop: 6 }}>
         {movable ? (
           <>
-            <AnimatedPressable onPress={onToday} accessibilityLabel={`Move "${task.title}" to today`} pressScale={0.97} style={s.overdueBtn}>
-              <Txt variant="caption" tone="accent">
-                Do today
-              </Txt>
-            </AnimatedPressable>
+            {showToday && (
+              <AnimatedPressable onPress={onToday} accessibilityLabel={`Move "${task.title}" to today`} pressScale={0.97} style={s.overdueBtn}>
+                <Txt variant="caption" tone="accent">
+                  Do today
+                </Txt>
+              </AnimatedPressable>
+            )}
             <AnimatedPressable onPress={onTomorrow} accessibilityLabel={`Move "${task.title}" to tomorrow`} pressScale={0.97} style={s.overdueBtn}>
               <Txt variant="caption" tone="accent">
                 Tomorrow

@@ -56,4 +56,10 @@ test("floating recurring tasks re-anchor when moved, fixed-day ones do not", () 
   // Daily series and one-off tasks are safe to move.
   assert.equal(isFloatingRecurring({ rrule: "FREQ=DAILY" }), false);
   assert.equal(isFloatingRecurring({ rrule: null }), false);
+  // Multi-step INTERVAL cycles count occurrences from the anchor, so the
+  // anchor date matters even with a fixed weekday ("every other Monday"
+  // drifts from Dec 28 to Jan 4 when moved; "every 3 days" likewise).
+  assert.equal(isFloatingRecurring({ rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO" }), true);
+  assert.equal(isFloatingRecurring({ rrule: "FREQ=DAILY;INTERVAL=3" }), true);
+  assert.equal(isFloatingRecurring({ rrule: "FREQ=DAILY;INTERVAL=1" }), false);
 });
