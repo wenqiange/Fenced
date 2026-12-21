@@ -17,7 +17,6 @@ import { hapticTaskCheck } from "../../src/lib/haptics";
 import { useLanguage } from "../../src/lib/i18n";
 import { formatDateTime } from "../../src/lib/i18n/format";
 import { addTask, deleteTask, groupTasks, toggleTask, type LocalTask } from "../../src/lib/local-store";
-import { getNlpDateLocale } from "../../src/lib/locale";
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
@@ -55,7 +54,7 @@ const FILTERS: { id: Filter; label: string; icon?: React.ComponentProps<typeof I
 const fmtDue = (iso: string) => formatDateTime(new Date(iso), { month: "short", day: "numeric" });
 
 export default function TasksScreen() {
-  useLanguage(); // this tab stays mounted while the language changes
+  const language = useLanguage(); // this tab stays mounted while the language changes
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const tasks = useAppSelector((st) => st.tasks);
@@ -78,8 +77,8 @@ export default function TasksScreen() {
   }, [input]);
 
   const localPreview = useMemo(
-    () => (input.trim() ? parseTaskInput(input.trim(), undefined, getNlpDateLocale()) : null),
-    [input],
+    () => (input.trim() ? parseTaskInput(input.trim(), undefined, language) : null),
+    [input, language],
   );
   const preview = aiPreview ?? localPreview;
   const fromAi = aiPreview != null;
@@ -120,7 +119,7 @@ export default function TasksScreen() {
   function submitTask() {
     const text = input.trim();
     if (!text) return;
-    const parsed = preview ?? parseTaskInput(text, undefined, getNlpDateLocale());
+    const parsed = preview ?? parseTaskInput(text, undefined, language);
     hapticTaskCheck();
     addTask({
       title: parsed.title || text,
@@ -140,7 +139,7 @@ export default function TasksScreen() {
     setAiLoading(true);
     setAiError(null);
     try {
-      const local = parseTaskInput(input.trim());
+      const local = parseTaskInput(input.trim(), undefined, language);
       const result = await api.ai.parseTask.mutate({
         rawText: input.trim(),
         referenceDate: new Date().toISOString(),
@@ -236,7 +235,7 @@ export default function TasksScreen() {
               </View>
               <View style={s.metaRow}>
                 {preview.dueAt && <Meta icon="calendar-outline" text={fmtDue(preview.dueAt.toISOString())} />}
-                {describeRrule(preview.rrule) && <Meta icon="repeat" text={describeRrule(preview.rrule)!} />}
+                {describeRrule(preview.rrule, language) && <Meta icon="repeat" text={describeRrule(preview.rrule, language)!} />}
                 {preview.estimateMinutes != null && <Meta icon="timer-outline" text={`${preview.estimateMinutes}m`} />}
                 {preview.priority !== "none" && <Meta icon="flag-outline" text={preview.priority} />}
                 {preview.tags.map((tg) => (
@@ -314,7 +313,7 @@ function Meta({ icon, text }: { icon?: React.ComponentProps<typeof Ionicons>["na
 const PRIORITY_TONE: Record<string, "breach" | "timber" | "muted"> = { urgent: "breach", high: "breach", medium: "timber", low: "muted" };
 
 const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; projectName?: string }) {
-  useLanguage(); // memoized, so it needs its own subscription
+  const language = useLanguage(); // memoized, so it needs its own subscription
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
   const doneItems = task.checklist.filter((c) => c.done).length;
@@ -369,7 +368,7 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
               )}
               {task.dueAt && <Meta icon="calendar-outline" text={fmtDue(task.dueAt)} />}
               {task.estimateMinutes != null && <Meta icon="timer-outline" text={`${task.estimateMinutes}m`} />}
-              {describeRrule(task.rrule) && <Meta icon="repeat" text={describeRrule(task.rrule)!} />}
+              {describeRrule(task.rrule, language) && <Meta icon="repeat" text={describeRrule(task.rrule, language)!} />}
               {task.checklist.length > 0 && <Meta icon="list-outline" text={`${doneItems}/${task.checklist.length}`} />}
               {task.blockedByTaskIds.length > 0 && <Meta icon="git-merge-outline" text="blocked" />}
               {projectName && <Meta icon="folder-outline" text={projectName} />}

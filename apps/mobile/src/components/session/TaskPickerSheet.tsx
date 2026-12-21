@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { parseTaskInput } from "@fenced/nlp";
 import { useAppSelector } from "../../hooks/use-app-state";
+import { activeLanguage } from "../../lib/i18n";
 import { addTask, groupTasks } from "../../lib/local-store";
 import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, BottomSheetModal, Button, SectionHeader, Txt } from "../ui";
@@ -28,7 +29,7 @@ export function TaskPickerSheet({
   const createQuick = () => {
     const text = quick.trim();
     if (!text) return;
-    const parsed = parseTaskInput(text);
+    const parsed = parseTaskInput(text, undefined, activeLanguage());
     const task = addTask({
       title: parsed.title || text,
       priority: parsed.priority,
