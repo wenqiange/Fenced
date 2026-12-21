@@ -12,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { fenceMaterial, radii, springs } from "@fenced/ui";
+import { useTranslation } from "../../lib/i18n";
 import { useThemeColors } from "../../lib/theme";
 import { hapticLatchClose, hapticSelection } from "../../lib/haptics";
 import { playSfx } from "../../lib/sound-engine";
@@ -28,16 +29,19 @@ const COMMIT_AT = 0.82;
  */
 export function GateLatchSlider({
   onLatched,
-  label = "Slide to latch the gate",
+  label,
   disabled,
   styleId,
 }: {
   onLatched: () => void;
+  /** Defaults to "Slide to latch the gate". */
   label?: string;
   disabled?: boolean;
   styleId?: string;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation("session");
+  const slideLabel = label ?? tr("gate.slide");
   const m = fenceMaterial(styleId);
   const reduce = useReducedMotion();
   const [trackW, setTrackW] = useState(0);
@@ -97,8 +101,8 @@ export function GateLatchSlider({
         <View
           accessible
           accessibilityRole="button"
-        accessibilityLabel={latched ? "Gate latched" : label}
-        accessibilityHint="Starts the session and puts the fence up"
+        accessibilityLabel={latched ? tr("gate.latched") : slideLabel}
+        accessibilityHint={tr("gate.hint")}
         accessibilityState={{ disabled: !!disabled }}
         accessibilityActions={[{ name: "activate" }]}
         onAccessibilityAction={(e) => e.nativeEvent.actionName === "activate" && latchNow()}
@@ -126,7 +130,7 @@ export function GateLatchSlider({
         />
         <Animated.View style={[{ position: "absolute", left: 0, right: 0, alignItems: "center" }, hint]} pointerEvents="none">
           <Txt variant="headline" tone="muted">
-            {label}
+            {slideLabel}
           </Txt>
         </Animated.View>
         <Animated.View
@@ -178,7 +182,7 @@ export function GateLatchSlider({
           like an instruction and duplicate its accessible name. */}
       {Platform.OS === "web" && (
         <Button
-          label={latched ? "Gate latched" : "Start the session"}
+          label={tr(latched ? "gate.latched" : "gate.start")}
           kind="primary"
           onPress={latchNow}
           disabled={disabled || latched}

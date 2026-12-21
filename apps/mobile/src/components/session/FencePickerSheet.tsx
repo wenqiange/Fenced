@@ -4,20 +4,24 @@ import { Ionicons } from "@expo/vector-icons";
 import { FencedBlocking, SANDBOX_CATALOG, sandboxAppsFor } from "@fenced/blocking";
 import { HIT_TARGET, radii } from "@fenced/ui";
 import { useAppSelector } from "../../hooks/use-app-state";
+import i18n from "../../lib/i18n";
 import { addFence, updateFence, type LocalFence } from "../../lib/local-store";
+import type { Catalog } from "../../lib/i18n/resources";
 import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, Badge, BottomSheetModal, Button, Chip, SectionHeader, Txt } from "../ui";
 import { ShieldOverlay } from "./ShieldOverlay";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
+type CategoryId = keyof Catalog["session"]["fence"]["category"];
 
-/** Human summary of what a fence keeps out. */
+/** Human summary of what a fence keeps out. Follows the language when the caller uses `useTranslation`. */
 export function describeFence(f: LocalFence | undefined): string {
-  if (!f) return "Choose what to fence";
-  const cats = SANDBOX_CATALOG.filter((c) => f.categoryTokens.includes(c.id)).map((c) => c.label);
+  const tr = i18n.getFixedT(null, "session");
+  if (!f) return tr("fence.choose");
+  const cats = SANDBOX_CATALOG.filter((c) => f.categoryTokens.includes(c.id)).map((c) => tr(`fence.category.${c.id as CategoryId}`, c.label));
   const apps = f.appTokens.length;
-  if (cats.length === 0 && apps === 0) return `${f.name} · nothing selected yet`;
-  const parts = [...cats.slice(0, 2), cats.length > 2 ? `+${cats.length - 2}` : null, apps ? `${apps} app${apps === 1 ? "" : "s"}` : null];
+  if (cats.length === 0 && apps === 0) return `${f.name} · ${tr("fence.nothing")}`;
+  const parts = [...cats.slice(0, 2), cats.length > 2 ? `+${cats.length - 2}` : null, apps ? tr("fence.apps", { count: apps }) : null];
   return `${f.name} · ${parts.filter(Boolean).join(", ")}`;
 }
 

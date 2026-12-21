@@ -15,6 +15,7 @@ import { useNow } from "../src/hooks/use-now";
 import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
 import { hapticPanelComplete, hapticPicketDrop, hapticRelease } from "../src/lib/haptics";
+import { useTranslation } from "../src/lib/i18n";
 import { formatTime } from "../src/lib/i18n/format";
 import {
   addTask,
@@ -442,6 +443,7 @@ function SessionSummary({
   onDone: () => void;
 }) {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["session", "common"]);
   const s = useThemedStyles(styles);
   const [marked, setMarked] = useState(false);
   const complete = entry.status === "completed";
@@ -464,40 +466,40 @@ function SessionSummary({
         </Animated.View>
         <Animated.View entering={FadeInUp.delay(450).duration(350)} style={{ width: "100%" }}>
           <Txt variant="title1" align="center" style={{ marginTop: 24 }} accessibilityRole="header">
-            {complete ? "Panel complete" : "You left early"}
+            {tr(complete ? "summary.complete" : "summary.leftEarly")}
           </Txt>
           <Txt variant="body" tone="muted" align="center" numeric style={{ marginTop: 6 }}>
             {complete
-              ? `${entry.durationMinutes} minutes of focus, fenced.`
-              : `${focusedLabel} of ${entry.plannedMinutes} minutes. The panel stays as it is.`}
+              ? tr("summary.completeBody", { minutes: entry.durationMinutes })
+              : tr("summary.leftBody", { focused: focusedLabel, planned: entry.plannedMinutes })}
           </Txt>
 
           <View style={s.stats}>
-            <Stat value={focusedLabel} label="Focused" />
-            <Stat value={String(hits)} label={hits === 1 ? "Shield hit" : "Shield hits"} />
-            <Stat value={`~${hits * MINUTES_PER_INTERCEPT}m`} label="Reclaimed" />
+            <Stat value={focusedLabel} label={tr("summary.focused")} />
+            <Stat value={String(hits)} label={tr("summary.hits", { count: hits })} />
+            <Stat value={`~${hits * MINUTES_PER_INTERCEPT}m`} label={tr("summary.reclaimed")} />
           </View>
           {hits > 0 && (
             <Txt variant="caption" tone="muted" align="center">
-              You reached for a fenced app {hits} time{hits === 1 ? "" : "s"}. The fence held.
+              {tr("summary.reached", { count: hits })}
             </Txt>
           )}
           {hits > 0 && (
             <Txt variant="micro" tone="muted" align="center" style={{ marginTop: 4 }}>
-              Reclaimed is an estimate — about {MINUTES_PER_INTERCEPT} min of refocus saved per blocked reach. It is not extra focus time.
+              {tr("summary.estimate", { minutes: MINUTES_PER_INTERCEPT })}
             </Txt>
           )}
 
           {entry.plannedMinutes <= 3 && complete && onKeepGoing && (
             <View style={{ marginTop: 16, padding: 14, borderRadius: radii.md, backgroundColor: t.surfaceAlt, gap: 6 }}>
               <Txt variant="headline" align="center" tone="accent">
-                Inertia broken! 🪵
+                {tr("summary.inertiaTitle")}
               </Txt>
               <Txt variant="caption" tone="muted" align="center">
-                You overcame the friction of starting. Want to roll this momentum into a 25-minute deep block?
+                {tr("summary.inertiaBody")}
               </Txt>
               <Button
-                label="Keep momentum · 25 min block"
+                label={tr("summary.keepMomentum")}
                 kind="primary"
                 onPress={onKeepGoing}
                 style={{ marginTop: 6 }}
@@ -507,7 +509,7 @@ function SessionSummary({
 
           {onMarkDone && taskTitle && !marked && (
             <Button
-              label={`Mark "${taskTitle}" done`}
+              label={tr("summary.markDone", { title: taskTitle })}
               kind="secondary"
               icon="checkmark-circle-outline"
               style={{ marginTop: 24 }}
@@ -521,7 +523,7 @@ function SessionSummary({
       </ScrollView>
       {/* Sticky CTA: "Done" stays visible even on short desktop viewports. */}
       <View style={s.summaryFooter}>
-        <Button label="Done" onPress={onDone} />
+        <Button label={tr("common:done")} onPress={onDone} />
       </View>
     </SafeAreaView>
   );

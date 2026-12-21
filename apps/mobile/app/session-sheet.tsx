@@ -10,6 +10,7 @@ import { FencePickerSheet, describeFence } from "../src/components/session/Fence
 import { TaskPickerSheet } from "../src/components/session/TaskPickerSheet";
 import { AnimatedPressable, Chip, IconButton, SectionHeader, SegmentedControl, Txt } from "../src/components/ui";
 import { useAppSelector } from "../src/hooks/use-app-state";
+import { useTranslation } from "../src/lib/i18n";
 import { formatTime } from "../src/lib/i18n/format";
 import { getDefaultSessionMinutes, getOnboardingState, INTENT_DEFAULTS } from "../src/lib/onboarding-state";
 import { beginSession } from "../src/lib/session-actions";
@@ -61,6 +62,7 @@ function Row({
 
 export default function SessionSheetScreen() {
   const t = useThemeColors();
+  const { t: tr } = useTranslation(["session", "common"]);
   const s = useThemedStyles(styles);
   const params = useLocalSearchParams<{ linkedTaskId?: string; circleId?: string; circleName?: string }>();
   const onboarding = getOnboardingState();
@@ -148,9 +150,9 @@ export default function SessionSheetScreen() {
     <SafeAreaView style={s.container} edges={["top", "bottom"]}>
       <View style={s.header}>
         <Txt variant="title1" accessibilityRole="header">
-          Fence your focus
+          {tr("title")}
         </Txt>
-        <IconButton icon="close" label="Close" onPress={close} color={t.textMuted} />
+        <IconButton icon="close" label={tr("common:close")} onPress={close} color={t.textMuted} />
       </View>
 
       <ScrollView contentContainerStyle={s.scroll}>
@@ -158,30 +160,30 @@ export default function SessionSheetScreen() {
           <FenceAssemblyView progress={0} pickets={Math.min(12, Math.max(6, Math.round(totalFocus / 5)))} styleId={fenceStyle} state="idle" />
           <Txt variant="callout" tone="muted" align="center" numeric style={{ marginTop: 8 }}>
             {plan.cycles > 1
-              ? `${plan.cycles} × ${plan.durationMinutes} min, ${plan.breakMinutes} min breaks · ends ${endsAt}`
-              : `${totalFocus} min · ends ${endsAt}`}
+              ? tr("planWaves", { cycles: plan.cycles, minutes: plan.durationMinutes, breakMinutes: plan.breakMinutes, time: endsAt })
+              : tr("planSingle", { minutes: totalFocus, time: endsAt })}
           </Txt>
         </View>
 
         {params.circleName && (
           <Row
             icon="library-outline"
-            label="Silent Study Room"
+            label={tr("room")}
             value={params.circleName}
             onPress={() => router.push(`/circle/${params.circleId}`)}
           />
         )}
-        <Row icon="flag-outline" label="Focus target" value={task?.title ?? "No specific task"} onPress={() => setSheet("task")} />
-        <Row icon="shield-outline" label="Fenced apps" value={describeFence(fence)} onPress={() => setSheet("fence")} />
+        <Row icon="flag-outline" label={tr("target")} value={task?.title ?? tr("noTask")} onPress={() => setSheet("task")} />
+        <Row icon="shield-outline" label={tr("apps")} value={describeFence(fence)} onPress={() => setSheet("fence")} />
 
-        <SectionHeader title="Rhythm" />
+        <SectionHeader title={tr("rhythm.title")} />
         <SegmentedControl
-          accessibilityLabel="Session rhythm"
+          accessibilityLabel={tr("rhythm.a11y")}
           value={mode}
           onChange={setMode}
           options={[
-            { value: "single", label: "Single block" },
-            { value: "waves", label: "Deep-work waves" },
+            { value: "single", label: tr("rhythm.single") },
+            { value: "waves", label: tr("rhythm.waves") },
           ]}
         />
         <View style={s.chips}>
@@ -189,7 +191,7 @@ export default function SessionSheetScreen() {
             ? durationOptions.map((d) => (
                 <Chip
                   key={d}
-                  label={d === 3 ? "3m Wedge" : `${d} min`}
+                  label={d === 3 ? tr("wedge.chip") : `${d} min`}
                   selected={minutes === d}
                   onPress={() => setMinutes(d)}
                   tone={d === 3 ? "accent" : selectedEstimate != null && d === selectedEstimate ? "timber" : undefined}
@@ -201,18 +203,18 @@ export default function SessionSheetScreen() {
         </View>
         {mode === "single" && minutes === 3 && (
           <Txt variant="caption" tone="accent" style={{ marginTop: 4 }}>
-            The Picket Wedge: Just 3 minutes to break task inertia. When time is up, you choose whether to continue.
+            {tr("wedge.note")}
           </Txt>
         )}
         {mode === "single" && task?.estimateMinutes != null && task.estimateMinutes === minutes && (
           <Txt variant="caption" tone="accent" style={{ marginTop: 4 }}>
-            Matched to this task's {minutes}m estimate.
+            {tr("matched", { minutes })}
           </Txt>
         )}
         {mode === "waves" && (
           <View style={[s.chips, { alignItems: "center" }]}>
             <Txt variant="caption" tone="muted">
-              Breaks
+              {tr("rhythm.breaks")}
             </Txt>
             {BREAKS.map((b) => (
               <Chip key={b} label={`${b} min`} selected={breakMin === b} onPress={() => setBreakMin(b)} tone="timber" />
@@ -220,19 +222,19 @@ export default function SessionSheetScreen() {
           </View>
         )}
 
-        <SectionHeader title="Strict mode" />
+        <SectionHeader title={tr("strict.title")} />
         <View style={s.strictRow}>
           <Ionicons name={strict ? "lock-closed" : "lock-open-outline"} size={20} color={strict ? t.accentAlt : t.textMuted} />
           <View style={{ flex: 1 }}>
-            <Txt variant="headline">{strict ? `${delay}-minute delay to leave early` : "Leave any time"}</Txt>
+            <Txt variant="headline">{strict ? tr("strict.delay", { minutes: delay }) : tr("strict.anytime")}</Txt>
             <Txt variant="caption" tone="muted">
-              {strict ? "Leaving starts your delay. It can't be shortened once it starts." : "Add a delay that makes leaving deliberate."}
+              {tr(strict ? "strict.delayNote" : "strict.anytimeNote")}
             </Txt>
           </View>
           <Switch
             value={strict}
             onValueChange={setStrict}
-            accessibilityLabel="Strict mode"
+            accessibilityLabel={tr("strict.title")}
             trackColor={{ true: t.primary, false: t.track }}
             thumbColor={t.surface}
           />
@@ -248,9 +250,9 @@ export default function SessionSheetScreen() {
 
       <View style={s.footer}>
         {active ? (
-          <AnimatedPressable onPress={() => router.replace("/session")} style={s.resume} accessibilityLabel="Return to the running session">
+          <AnimatedPressable onPress={() => router.replace("/session")} style={s.resume} accessibilityLabel={tr("resumeA11y")}>
             <Txt variant="headline" tone="onPrimary">
-              A session is already running — return to it
+              {tr("resume")}
             </Txt>
           </AnimatedPressable>
         ) : (
