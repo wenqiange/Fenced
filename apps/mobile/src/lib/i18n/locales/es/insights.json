@@ -20,7 +20,7 @@
     "cluster_one": "Los intentos bloqueados se concentran alrededor de {{hour}} ({{hits}} intentos en {{count}} sesión).",
     "cluster_other": "Los intentos bloqueados se concentran alrededor de {{hour}} ({{hits}} intentos en {{count}} sesiones).",
     "covered": "Ya tienes un horario bloqueado aquí",
-    "addBlock": "Bloquear distracciones a las {{hour}}",
+    "addBlock": "Bloquear distracciones a {{hour}}",
     "guardLabel": "Bloqueo {{hour}}",
     "empty": "Verás un patrón cuando haya algunos intentos bloqueados que comparar. De momento no hace falta actuar."
   },

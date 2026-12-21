@@ -41,6 +41,29 @@ export function formatHour(h: number): string {
   return language === "en" ? `${hour12(h)} ${meridiem(h)}` : `${h}:00`;
 }
 
+/**
+ * Prepends the Spanish/Catalan definite article before a clock time so 1:xx
+ * takes singular ("la 1:00") and every other hour takes plural ("las 15:00" /
+ * "les 15:00"). Returns the clock unchanged in English.
+ */
+export function formatClockWithArticle(clock: string): string {
+  if (language === "en") return clock;
+  const hourMatch = /^\s*(\d{1,2})(?::\d{2})?\b/.exec(clock);
+  const isOne = hourMatch != null && Number(hourMatch[1]) === 1;
+  if (isOne) return `la ${clock}`;
+  return language === "ca" ? `les ${clock}` : `las ${clock}`;
+}
+
+/** "1:05 AM" / "la 1:05" / "las 17:05" / "les 17:05" */
+export function formatTimeWithArticle(d: Date): string {
+  return formatClockWithArticle(formatTime(d));
+}
+
+/** "1 AM" / "la 1:00" / "las 17:00" / "les 17:00" */
+export function formatHourWithArticle(h: number): string {
+  return formatClockWithArticle(formatHour(h));
+}
+
 type DateParts = Pick<Intl.DateTimeFormatOptions, "weekday" | "day" | "month" | "year">;
 
 export function formatDate(d: Date, parts: DateParts): string {

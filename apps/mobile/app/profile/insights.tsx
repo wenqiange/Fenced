@@ -16,7 +16,7 @@ import { useApi } from "../../src/lib/api";
 import { canUseLlmUi } from "../../src/lib/ai-access";
 import { getInsightsEmptyState } from "../../src/lib/empty-states";
 import { useTranslation } from "../../src/lib/i18n";
-import { formatDate, formatHour } from "../../src/lib/i18n/format";
+import { formatDate, formatHour, formatHourWithArticle } from "../../src/lib/i18n/format";
 import { addFencedHour, formatFocusHours, spendDistractionDebt, totalDistractionDebtSpent } from "../../src/lib/local-store";
 import { sessionLabel } from "../../src/lib/session-label";
 import {
@@ -208,7 +208,7 @@ export default function InsightsScreen() {
                     <Badge label={tr("radar.covered")} tone="success" />
                   </View>
                 ) : (
-                  <Button label={tr("radar.addBlock", { hour: formatHour(weak.hour) })} kind="secondary" icon="time-outline" onPress={fenceWeakHour} style={{ marginTop: 10 }} />
+                  <Button label={tr("radar.addBlock", { hour: formatHourWithArticle(weak.hour) })} kind="secondary" icon="time-outline" onPress={fenceWeakHour} style={{ marginTop: 10 }} />
                 )}
               </View>
             </View>

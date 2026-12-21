@@ -8,7 +8,7 @@ import { radii } from "@fenced/ui";
 import { Badge, Button, Chip, FenceCard, IconButton, SectionHeader, Txt } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useTranslation } from "../../src/lib/i18n";
-import { formatDate } from "../../src/lib/i18n/format";
+import { formatClockWithArticle, formatDate } from "../../src/lib/i18n/format";
 import { localId } from "../../src/lib/ids";
 import { clearClassSchedule, setClassSchedule } from "../../src/lib/local-store";
 import { useNow } from "../../src/hooks/use-now";
@@ -90,7 +90,7 @@ export default function ClassModeScreen() {
                 {status.inClass
                   ? tr("classMode.inClass", { name: status.activePeriod?.name ?? "" })
                   : status.nextPeriod
-                  ? tr("classMode.nextClass", { name: status.nextPeriod.name, time: status.nextPeriod.startTime })
+                  ? tr("classMode.nextClass", { name: status.nextPeriod.name, time: formatClockWithArticle(status.nextPeriod.startTime) })
                   : tr("classMode.noClassNow")}
               </Txt>
             </View>

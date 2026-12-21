@@ -112,7 +112,7 @@
     "askAi": "Preguntar a la IA — revisa antes de añadir",
     "signInAi": "Inicia sesión para usar sugerencias de IA",
     "aiError": "IA no disponible: usa las opciones locales o inténtalo de nuevo con conexión.",
-    "quickPlaceholder": "Añade una tarea — «redacción mañana 15:00 #uni !high 45m»",
+    "quickPlaceholder": "Añade una tarea — «redacción mañana 15:00 #uni !alta 45m»",
     "quickA11y": "Añadir una tarea. Entiende lenguaje natural.",
     "addTaskA11y": "Añadir tarea",
     "deleteA11y": "Eliminar {{title}}",

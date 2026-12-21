@@ -16,7 +16,7 @@ import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
 import { hapticPanelComplete, hapticPicketDrop, hapticRelease } from "../src/lib/haptics";
 import { useTranslation } from "../src/lib/i18n";
-import { formatTime } from "../src/lib/i18n/format";
+import { formatTimeWithArticle } from "../src/lib/i18n/format";
 import {
   addTask,
   getAppState,
@@ -262,7 +262,7 @@ function SessionBody() {
   const left = remainingMs(session, now);
   const onBreak = session.phase === "break";
   const paused = isShieldPaused(session, now);
-  const until = formatTime(new Date(session.endsAt));
+  const until = formatTimeWithArticle(new Date(session.endsAt));
   const fenceState: FenceState = onBreak ? "complete" : "building";
   const sandbox = FencedBlocking.isSandbox();
   const passes = passesLeft(now);

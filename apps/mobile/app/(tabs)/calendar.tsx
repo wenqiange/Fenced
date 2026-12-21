@@ -11,7 +11,7 @@ import { useNow } from "../../src/hooks/use-now";
 import { layoutDay, monthMatrix } from "../../src/lib/calendar-grid";
 import { getCalendarEmptyState } from "../../src/lib/empty-states";
 import { useLanguage, useTranslation } from "../../src/lib/i18n";
-import { formatDate, formatTime, formatWeekdayInitial } from "../../src/lib/i18n/format";
+import { formatDate, formatTime, formatTimeWithArticle, formatWeekdayInitial } from "../../src/lib/i18n/format";
 import { getFencedHoursForToday, parseHour, type LocalCalendarEvent } from "../../src/lib/local-store";
 import { fencedHourDisplayLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
@@ -207,7 +207,7 @@ export default function CalendarScreen() {
                   key={h}
                   onPress={() => createAt(h)}
                   accessibilityRole="button"
-                  accessibilityLabel={tr("addAtA11y", { time: formatTime(new Date(2000, 0, 1, h)) })}
+                  accessibilityLabel={tr("addAtA11y", { time: formatTimeWithArticle(new Date(2000, 0, 1, h)) })}
                   style={[s.hourRow, { top: h * HOUR_H }]}
                 >
                   <Txt variant="micro" tone="muted" numeric style={s.hourLabel}>

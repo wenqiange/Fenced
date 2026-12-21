@@ -8,7 +8,7 @@
     "week": "Semana",
     "month": "Mes"
   },
-  "addAtA11y": "Añadir a las {{time}}",
+  "addAtA11y": "Añadir a {{time}}",
   "eventA11y": "{{title}}, de {{start}} a {{end}}",
   "eventFocusBlockA11y": "{{title}}, de {{start}} a {{end}}, bloque de foco",
   "nowA11y": "Ahora, {{time}}",

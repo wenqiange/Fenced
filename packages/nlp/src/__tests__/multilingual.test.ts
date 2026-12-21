@@ -248,8 +248,8 @@ describe("@fenced/nlp - Spanish, Catalan and English recurrence", () => {
   it("describes a parsed rule in the app language, not the typed one", () => {
     const { rrule } = parseTaskInput("yoga cada martes", THURSDAY, "en");
     assert.equal(describeRrule(rrule, "en"), "Every Tue");
-    assert.equal(describeRrule(rrule, "es"), "Cada mar");
-    assert.equal(describeRrule(rrule, "ca"), "Cada dt.");
+    assert.equal(describeRrule(rrule, "es"), "Cada martes");
+    assert.equal(describeRrule(rrule, "ca"), "Cada dimarts");
   });
 });
 

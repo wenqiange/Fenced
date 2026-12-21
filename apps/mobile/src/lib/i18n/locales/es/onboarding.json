@@ -33,7 +33,7 @@
     "aiOff": "Las funciones de IA y las analíticas siguen desactivadas",
     "email": "Correo de tu padre, madre o tutor (opcional)",
     "emailA11y": "Correo de tu padre, madre o tutor, opcional",
-    "emailNote": "Se guarda solo en este teléfono. Puedes enviar la solicitud más adelante desde «You › Guardian»: es lo único que se enviaría, y solo cuando tú quieras.",
+    "emailNote": "Se guarda solo en este teléfono. Puedes enviar la solicitud más adelante desde «Tú › Consentimiento parental»: es lo único que se enviaría, y solo cuando tú quieras.",
     "save": "Guardar y continuar en este teléfono",
     "continue": "Continuar en este teléfono"
   },
@@ -197,7 +197,7 @@
       "autoArm": "Automático",
       "period1Name": "Matemáticas",
       "shieldRaised": "Apps bloqueadas",
-      "period2Name": "Recreo de mañana",
+      "period2Name": "Recreo de la mañana",
       "shieldDropped": "Apps libres",
       "pactTitle": "Pacto Familiar (confianza mutua)",
       "pactBody": "Un compromiso firmado por estudiante y tutor. Las familias celebran las metas de estudio cumplidas, sin ver tu actividad en apps ni los títulos privados de tus tareas.",

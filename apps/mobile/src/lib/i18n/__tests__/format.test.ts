@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import {
+  formatClockWithArticle,
   formatDate,
   formatDateTime,
   formatHour,
+  formatHourWithArticle,
   formatTime,
+  formatTimeWithArticle,
   formatWeekdayInitial,
   setFormatLocale,
 } from "../format";
@@ -66,4 +69,31 @@ test("weekday initials are a single letter in every language", () => {
   assert.equal(initials("en"), "MTWTFSS");
   assert.equal(initials("es"), "LMXJVSD");
   assert.equal(initials("ca"), "LTCJVSG");
+});
+
+test("Spanish and Catalan time articles use singular for 1:xx and plural for other hours", () => {
+  setFormatLocale("en");
+  assert.equal(formatTimeWithArticle(at(1, 0)), "1:00 AM");
+  assert.equal(formatHourWithArticle(1), "1 AM");
+  assert.equal(formatClockWithArticle("01:00"), "01:00");
+
+  setFormatLocale("es");
+  assert.equal(formatTimeWithArticle(at(1, 0)), "la 1:00");
+  assert.equal(formatTimeWithArticle(at(1, 30)), "la 1:30");
+  assert.equal(formatHourWithArticle(1), "la 1:00");
+  assert.equal(formatClockWithArticle("01:00"), "la 01:00");
+  assert.equal(formatTimeWithArticle(at(0, 0)), "las 0:00");
+  assert.equal(formatTimeWithArticle(at(13, 0)), "las 13:00");
+  assert.equal(formatHourWithArticle(17), "las 17:00");
+  assert.equal(formatClockWithArticle("09:00"), "las 09:00");
+
+  setFormatLocale("ca");
+  assert.equal(formatTimeWithArticle(at(1, 0)), "la 1:00");
+  assert.equal(formatTimeWithArticle(at(1, 30)), "la 1:30");
+  assert.equal(formatHourWithArticle(1), "la 1:00");
+  assert.equal(formatClockWithArticle("01:00"), "la 01:00");
+  assert.equal(formatTimeWithArticle(at(0, 0)), "les 0:00");
+  assert.equal(formatTimeWithArticle(at(13, 0)), "les 13:00");
+  assert.equal(formatHourWithArticle(17), "les 17:00");
+  assert.equal(formatClockWithArticle("09:00"), "les 09:00");
 });

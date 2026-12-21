@@ -112,7 +112,7 @@
     "askAi": "Preguntar a la IA — revisa abans d'afegir",
     "signInAi": "Inicia sessió per fer servir suggeriments d'IA",
     "aiError": "IA no disponible: fes servir les opcions locals o torna-ho a provar amb connexió.",
-    "quickPlaceholder": "Afegeix una tasca — «redacció demà 15:00 #uni !high 45m»",
+    "quickPlaceholder": "Afegeix una tasca — «redacció demà 15:00 #uni !alta 45m»",
     "quickA11y": "Afegir una tasca. Entén llenguatge natural.",
     "addTaskA11y": "Afegir tasca",
     "deleteA11y": "Eliminar {{title}}",

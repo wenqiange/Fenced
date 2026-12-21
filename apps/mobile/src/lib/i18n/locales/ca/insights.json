@@ -20,7 +20,7 @@
     "cluster_one": "Els intents bloquejats es concentren al voltant de {{hour}} ({{hits}} intents en {{count}} sessió).",
     "cluster_other": "Els intents bloquejats es concentren al voltant de {{hour}} ({{hits}} intents en {{count}} sessions).",
     "covered": "Ja tens un horari bloquejat aquí",
-    "addBlock": "Bloquejar distraccions a les {{hour}}",
+    "addBlock": "Bloquejar distraccions a {{hour}}",
     "guardLabel": "Bloqueig {{hour}}",
     "empty": "Veuràs un patró quan hi hagi alguns intents bloquejats per comparar. De moment no cal actuar."
   },

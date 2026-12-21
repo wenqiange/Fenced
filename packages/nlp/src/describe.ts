@@ -34,7 +34,7 @@ interface Phrases {
 // they are tables rather than two more copies of the English branches.
 const PHRASES: Record<Exclude<DateLocale, "en">, Phrases> = {
   es: {
-    days: { MO: "lun", TU: "mar", WE: "mié", TH: "jue", FR: "vie", SA: "sáb", SU: "dom" },
+    days: { MO: "lunes", TU: "martes", WE: "miércoles", TH: "jueves", FR: "viernes", SA: "sábado", SU: "domingo" },
     units: { DAILY: ["día", "días"], WEEKLY: ["semana", "semanas"], MONTHLY: ["mes", "meses"], YEARLY: ["año", "años"] },
     weekdays: "de lunes a viernes",
     weekends: "los fines de semana",
@@ -44,7 +44,7 @@ const PHRASES: Record<Exclude<DateLocale, "en">, Phrases> = {
     times: "veces",
   },
   ca: {
-    days: { MO: "dl.", TU: "dt.", WE: "dc.", TH: "dj.", FR: "dv.", SA: "ds.", SU: "dg." },
+    days: { MO: "dilluns", TU: "dimarts", WE: "dimecres", TH: "dijous", FR: "divendres", SA: "dissabte", SU: "diumenge" },
     units: { DAILY: ["dia", "dies"], WEEKLY: ["setmana", "setmanes"], MONTHLY: ["mes", "mesos"], YEARLY: ["any", "anys"] },
     weekdays: "de dilluns a divendres",
     weekends: "els caps de setmana",

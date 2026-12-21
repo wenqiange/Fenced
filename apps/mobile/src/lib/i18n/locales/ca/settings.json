@@ -13,7 +13,7 @@
   },
   "theme": {
     "paper": "Paper clar",
-    "slate": "Pissarra fosc",
+    "slate": "Pissarra fosca",
     "system": "Segons el sistema"
   },
   "ageBandNames": {
@@ -83,7 +83,7 @@
     "statusOn": "El Mode Classe està activat",
     "statusOff": "El Mode Classe està desactivat",
     "inClass": "A classe: {{name}} — apps bloquejades",
-    "nextClass": "Següent: {{name}} a les {{time}}",
+    "nextClass": "Següent: {{name}} a {{time}}",
     "noClassNow": "Sense classe ara mateix",
     "appsBlockedBadge": "Apps bloquejades",
     "turnOff": "Desactivar Mode Classe",
@@ -231,7 +231,7 @@
   "appearance": {
     "header": "Aparença",
     "title": "Tema i estil visual",
-    "subtitle": "Tria entre Paper clar, Pissarra fosc o l'ajust del sistema.",
+    "subtitle": "Tria entre Paper clar, Pissarra fosca o l'ajust del sistema.",
     "themeSection": "Selecció de tema",
     "options": {
       "paper": {
@@ -239,7 +239,7 @@
         "detail": "Tons càlids de paper amb accents verd pi"
       },
       "slate": {
-        "title": "Pissarra fosc",
+        "title": "Pissarra fosca",
         "detail": "Fons pissarra profund per concentrar-te de nit"
       },
       "system": {
@@ -247,7 +247,7 @@
         "detail": "Segueix el mode clar o fosc del teu dispositiu"
       }
     },
-    "systemDarkNote": "El teu dispositiu és ara en mode fosc, així que Fenced mostra Pissarra fosc.",
+    "systemDarkNote": "El teu dispositiu és ara en mode fosc, així que Fenced mostra Pissarra fosca.",
     "systemLightNote": "El teu dispositiu és ara en mode clar, així que Fenced mostra Paper clar.",
     "previewSection": "Vista prèvia",
     "previewSurface": "Superfície i text principal",

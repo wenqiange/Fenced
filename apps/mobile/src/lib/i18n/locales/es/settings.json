@@ -13,7 +13,7 @@
   },
   "theme": {
     "paper": "Papel claro",
-    "slate": "Pizarra oscuro",
+    "slate": "Pizarra oscura",
     "system": "Según el sistema"
   },
   "ageBandNames": {
@@ -83,7 +83,7 @@
     "statusOn": "El Modo Clase está activado",
     "statusOff": "El Modo Clase está desactivado",
     "inClass": "En clase: {{name}} — apps bloqueadas",
-    "nextClass": "Siguiente: {{name}} a las {{time}}",
+    "nextClass": "Siguiente: {{name}} a {{time}}",
     "noClassNow": "Sin clase ahora mismo",
     "appsBlockedBadge": "Apps bloqueadas",
     "turnOff": "Desactivar Modo Clase",
@@ -231,7 +231,7 @@
   "appearance": {
     "header": "Apariencia",
     "title": "Tema y estilo visual",
-    "subtitle": "Elige entre Papel claro, Pizarra oscuro o el ajuste del sistema.",
+    "subtitle": "Elige entre Papel claro, Pizarra oscura o el ajuste del sistema.",
     "themeSection": "Selección de tema",
     "options": {
       "paper": {
@@ -239,7 +239,7 @@
         "detail": "Tonos cálidos de papel con acentos verde pino"
       },
       "slate": {
-        "title": "Pizarra oscuro",
+        "title": "Pizarra oscura",
         "detail": "Fondo pizarra profundo para concentrarte de noche"
       },
       "system": {
@@ -247,7 +247,7 @@
         "detail": "Sigue el modo claro u oscuro de tu dispositivo"
       }
     },
-    "systemDarkNote": "Tu dispositivo está ahora en modo oscuro, así que Fenced muestra Pizarra oscuro.",
+    "systemDarkNote": "Tu dispositivo está ahora en modo oscuro, así que Fenced muestra Pizarra oscura.",
     "systemLightNote": "Tu dispositivo está ahora en modo claro, así que Fenced muestra Papel claro.",
     "previewSection": "Vista previa",
     "previewSurface": "Superficie y texto principal",

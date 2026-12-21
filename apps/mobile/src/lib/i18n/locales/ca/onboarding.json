@@ -33,7 +33,7 @@
     "aiOff": "Les funcions d'IA i les analítiques continuen desactivades",
     "email": "Correu del teu pare, mare o tutor (opcional)",
     "emailA11y": "Correu del teu pare, mare o tutor, opcional",
-    "emailNote": "Es desa només en aquest telèfon. Pots enviar la sol·licitud més endavant des de «You › Guardian»: és l'únic que s'enviaria, i només quan tu vulguis.",
+    "emailNote": "Es desa només en aquest telèfon. Pots enviar la sol·licitud més endavant des de «Tu › Consentiment parental»: és l'únic que s'enviaria, i només quan tu vulguis.",
     "save": "Desar i continuar en aquest telèfon",
     "continue": "Continuar en aquest telèfon"
   },
@@ -119,7 +119,7 @@
     "kicker": "Últim pas",
     "title": "Porta el teu calendari",
     "body": "Connecta Google Calendar per veure classes i esdeveniments al costat dels blocs d'estudi i mantenir la setmana sincronitzada.",
-    "minorBody": "En comptes de menors, els horaris es queden només en aquest dispositiu. Pots exportar un fitxer .ics quan vulguis des de Tu.",
+    "minorBody": "En els comptes de menors, els horaris es queden només en aquest dispositiu. Pots exportar un fitxer .ics quan vulguis des de Tu.",
     "pointClasses": "Consulta classes, exàmens i lliuraments a la mateixa línia temporal",
     "pointBlocks": "Tria sincronització bidireccional, només importar o només exportar",
     "pointControl": "Desconnecta o revoca l'accés quan vulguis",

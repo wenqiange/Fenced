@@ -33,8 +33,8 @@ describe("@fenced/nlp - describeRrule", () => {
     const both = (rule: string) => [describeRrule(rule, "es"), describeRrule(rule, "ca")];
     assert.deepEqual(both("FREQ=DAILY"), ["Cada día", "Cada dia"]);
     assert.deepEqual(both("FREQ=MONTHLY;INTERVAL=3"), ["Cada 3 meses", "Cada 3 mesos"]);
-    assert.deepEqual(both("FREQ=WEEKLY;BYDAY=MO,WE"), ["Cada lun, mié", "Cada dl., dc."]);
-    assert.deepEqual(both("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"), ["Cada 2 semanas: mar", "Cada 2 setmanes: dt."]);
+    assert.deepEqual(both("FREQ=WEEKLY;BYDAY=MO,WE"), ["Cada lunes, miércoles", "Cada dilluns, dimecres"]);
+    assert.deepEqual(both("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"), ["Cada 2 semanas: martes", "Cada 2 setmanes: dimarts"]);
     assert.deepEqual(both("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"), ["De lunes a viernes", "De dilluns a divendres"]);
     assert.deepEqual(both("FREQ=MONTHLY;BYMONTHDAY=1,-1"), ["Cada mes, el día 1, el último día", "Cada mes, el dia 1, l'últim dia"]);
     assert.deepEqual(both("FREQ=WEEKLY;COUNT=6"), ["Cada semana (6 veces)", "Cada setmana (6 vegades)"]);

@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors, darkTheme, fenceMaterial, motion, radii } from "@fenced/ui";
 import { hapticShieldKnock } from "../../lib/haptics";
 import { useTranslation } from "../../lib/i18n";
-import { formatTime } from "../../lib/i18n/format";
+import { formatTimeWithArticle } from "../../lib/i18n/format";
 import { playSfx } from "../../lib/sound-engine";
 import { AnimatedPressable, Txt } from "../ui";
 
@@ -47,7 +47,7 @@ export function ShieldOverlay({
 
   if (!visible) return null;
   const minsLeft = endsAt ? Math.max(1, Math.ceil((endsAt.getTime() - Date.now()) / 60_000)) : null;
-  const until = endsAt && formatTime(endsAt);
+  const until = endsAt && formatTimeWithArticle(endsAt);
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onReturn} statusBarTranslucent>
