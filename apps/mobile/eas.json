@@ -4,14 +4,23 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "base": {
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://fenced-api.onrender.com",
+        "EXPO_PUBLIC_NEON_AUTH_URL": "https://ep-sparkling-star-bhw2ztzk.neonauth.c-10.eu-central-1.aws.neon.tech/fenced/auth"
+      }
+    },
     "development": {
+      "extends": "base",
       "developmentClient": true,
       "distribution": "internal"
     },
     "preview": {
+      "extends": "base",
       "distribution": "internal"
     },
     "production": {
+      "extends": "base",
       "android": { "buildType": "app-bundle" }
     }
   },
