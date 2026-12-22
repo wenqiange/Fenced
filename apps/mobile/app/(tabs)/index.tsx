@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { isDateOnly } from "@fenced/nlp";
 import { calculateLoadScore, computeYardProgression } from "@fenced/core";
 import { radii } from "@fenced/ui";
 import Animated, { FadeInDown, LinearTransition } from "react-native-reanimated";
@@ -126,7 +127,9 @@ export default function TodayScreen() {
   const fencedToday = useMemo(() => getFencedHoursForToday(), [fencedHours]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const duration = lastPreset?.durationMinutes ?? getDefaultSessionMinutes();
-  const presetName = sessionLabel(lastPreset?.label ?? (onboarding.intent ? INTENT_DEFAULTS[onboarding.intent].label : "Focus"));
+  // The last session may have been on a task: reopen it with that task, unless it is done.
+  const presetTask = lastPreset ? tasks.find((x) => x.title === lastPreset.label) : undefined;
+  const presetName = sessionLabel((presetTask?.completed ? null : lastPreset?.label) ?? (onboarding.intent ? INTENT_DEFAULTS[onboarding.intent].label : "Focus"));
 
   const agenda = useMemo<AgendaItem[]>(() => {
     const items: AgendaItem[] = [];
@@ -252,7 +255,15 @@ export default function TodayScreen() {
 
         {/* Primary action: start a session. */}
         <AnimatedPressable
-          onPress={() => router.push("/session-sheet")}
+          onPress={() =>
+            router.push({
+              pathname: "/session-sheet",
+              params: {
+                minutes: String(duration),
+                ...(presetTask && !presetTask.completed ? { linkedTaskId: presetTask.id } : {}),
+              },
+            })
+          }
           accessibilityLabel={tr("start.a11y", { preset: presetName, minutes: duration })}
           haptic="selection"
           style={s.startCard}
@@ -441,7 +452,7 @@ function TaskLine({
         <Txt variant="body" numberOfLines={1} tone={task.completed ? "muted" : "default"} style={task.completed && { textDecorationLine: "line-through" }}>
           {task.title}
         </Txt>
-        {showTime && task.dueAt && (
+        {showTime && task.dueAt && !isDateOnly(task.dueAt) && (
           <Txt variant="caption" tone="muted" numeric>
             {timeOf(task.dueAt)}
           </Txt>

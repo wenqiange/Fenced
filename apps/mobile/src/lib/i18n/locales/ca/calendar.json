@@ -55,14 +55,14 @@
     "tryWeekCta": "Provar els pròxims 7 dies",
     "openCalendarCta": "Obrir Calendari",
     "title": "Planificació automàtica",
-    "lede": "Pla determinista: cap model col·loca blocs. La IA només suggereix preferències; tu revises i acceptes.",
+    "lede": "Fenced reparteix les teves tasques als forats lliures del calendari. No es desa res fins que acceptis.",
     "horizonToday": "Avui",
     "horizonWeek": "Pròxims 7 dies",
     "summary_one": "{{count}} bloc · {{minutes}}m seleccionats",
     "summary_other": "{{count}} blocs · {{minutes}}m seleccionats",
     "freeInRange": "{{minutes}}m lliures en aquest rang",
     "proposedMinutes": "{{minutes}}m proposats",
-    "aiPrefsApplied": "Preferències d'IA aplicades",
+    "aiPrefsApplied": "Suggeriments d'IA aplicats",
     "aiSuggests": "Suggeriment d'IA",
     "explainAndAdvise": "Explicar i aconsellar",
     "signInForAdvice": "Inicia sessió per rebre consells d'IA",
@@ -71,7 +71,7 @@
     "adviceError": "Consells d'IA no disponibles sense connexió o en aquest compte.",
     "batchTag": "agrupar #{{tag}}",
     "splitChip": "Part {{index}}/{{total}}",
-    "notesAi": "Planificat amb suggeriments d'IA (repartiment determinista)",
+    "notesAi": "Planificat amb suggeriments d'IA",
     "notesAuto": "Planificat automàticament des de Tasques",
     "couldNotFit": "No hi han cabut",
     "unplacedBlocked": "depèn d'una altra tasca",
@@ -86,18 +86,24 @@
       "spillover": "Mogut més endavant: els dies anteriors estaven plens",
       "after-due": "Després de la data límit: els forats anteriors estaven plens",
       "blocked": "Esperant una altra tasca"
+    },
+    "prefs": {
+      "prefer-mornings": "millor al matí",
+      "prefer-afternoons": "millor a la tarda",
+      "protect-fenced-hours": "només en hores tancades",
+      "defer-low-priority": "el menys important, després"
     }
   },
   "chat": {
     "title": "Xat de planificació",
-    "welcome": "Et puc suggerir com planificar; mai escric al teu calendari. Demana'm proposar un horari o analitzar una tasca.",
+    "welcome": "Et puc suggerir com organitzar el dia o convertir una frase en tasca. Què has de fer?",
     "error": "Xat no disponible. La planificació local continua funcionant des de Tasques → Planificar.",
-    "denied": "El xat de planificació és només per a adults. Els comptes de menors fan servir l'analitzador local i la planificació determinista sense models d'IA.",
-    "banner": "La IA suggereix · el sistema decideix. Eines: {{tools}}. Sense escriptura al calendari.",
+    "denied": "El xat de planificació no està disponible en aquest compte. Pots planificar igualment des de Tasques → Planificar.",
+    "banner": "Només suggereixo. El teu calendari canvia quan tu acceptes.",
     "proposeTitle": "Suggeriment: proposar horari",
-    "proposeBody": "Obre el full de revisió amb les teves preferències; no es desa res fins que premis Acceptar.",
+    "proposeBody": "Obre el pla amb aquestes preferències. No es desa res fins que acceptis.",
     "parseTitle": "Text de tasca suggerit",
-    "parseHint": "Enganxa-ho a Tasques per analitzar-ho en local (o consultar la IA allà). No es crea automàticament.",
+    "parseHint": "Enganxa-ho a Tasques per afegir-la.",
     "placeholder": "Demana un pla…",
     "signInPlaceholder": "Inicia sessió per xatejar"
   },
@@ -108,7 +114,7 @@
     "signInNotice": "Inicia sessió per vincular un calendari: les connexions es desen al teu compte, no en aquest dispositiu.",
     "loadError": "No s'han pogut carregar les connexions",
     "ageBlocked": "Vincular un calendari extern no està disponible en aquest compte. Fenced manté els horaris dels comptes de menors només dins de Fenced. Pots exportar un fitxer .ics a Exportar calendari.",
-    "notConfigured": "Google Calendar encara no està configurat en aquest servidor. Demana a un administrador que configuri GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET i CALENDAR_TOKEN_KEY.",
+    "notConfigured": "La sincronització amb Google Calendar encara no està disponible. Mentrestant pots exportar el teu calendari.",
     "neverSynced": "Mai sincronitzat",
     "lastSynced": "Última sincronització: {{time}}",
     "primaryCalendar": "Calendari principal",
@@ -206,5 +212,6 @@
       "sharingUnavailableTitle": "Compartir no disponible",
       "sharingUnavailableBody": "El fitxer s'ha desat a {{uri}}, però aquest dispositiu no té menú per compartir."
     }
-  }
+  },
+  "fencedBandA11y": "{{label}}, tancat de {{start}} a {{end}}"
 }

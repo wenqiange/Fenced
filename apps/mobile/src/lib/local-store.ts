@@ -129,9 +129,7 @@ export interface UserSettings {
   customShieldMessage?: string;
   notifications: {
     sessionReminders: boolean;
-    streakAlerts: boolean;
     scheduledHoursAlerts: boolean;
-    dailySummary: boolean;
   };
 }
 
@@ -211,6 +209,8 @@ export interface LocalExam {
   subject: string;
   examDate: string;
   topics: string[];
+  /** Tasks created with the plan; deleting the exam removes the open ones. */
+  taskIds?: string[];
   createdAt: string;
 }
 
@@ -256,9 +256,7 @@ const defaultSettings: UserSettings = {
   customShieldMessage: "",
   notifications: {
     sessionReminders: true,
-    streakAlerts: false,
     scheduledHoursAlerts: true,
-    dailySummary: false,
   },
 };
 
@@ -597,9 +595,20 @@ export function updateTask(id: string, patch: TaskPatch) {
   enqueue("task", id, "upsert", task.remoteId);
 }
 
-export function deleteTask(id: string) {
+/** What a deletion removed, enough for `restoreTask` to undo it. */
+export interface DeletedTask {
+  task: LocalTask;
+  events: LocalCalendarEvent[];
+  dependentIds: string[];
+  keystone: boolean;
+}
+
+/** Deletes a task together with the calendar blocks planned for it. */
+export function deleteTask(id: string): DeletedTask | null {
   const task = getTaskById(id);
-  if (!task) return;
+  if (!task) return null;
+  const events = state.calendarEvents.filter((e) => e.linkedTaskId === id && e.source !== "google");
+  const keystone = state.dayPlan?.keystoneTaskIds.includes(id) ?? false;
   const dependents = state.tasks.filter((t) => t.blockedByTaskIds.includes(id));
   commit({
     ...state,
@@ -614,9 +623,49 @@ export function deleteTask(id: string) {
       ...state.dayPlan,
       keystoneTaskIds: state.dayPlan.keystoneTaskIds.filter((k) => k !== id),
     },
+    calendarEvents: state.calendarEvents.filter((e) => !events.includes(e)),
   });
   enqueue("task", id, "delete", task.remoteId);
+  for (const e of events) enqueue("calendarEvent", e.id, "delete", e.remoteId);
   for (const d of dependents) enqueue("task", d.id, "upsert", d.remoteId);
+  return { task, events, dependentIds: dependents.map((d) => d.id), keystone };
+}
+
+/** Undoes `deleteTask`. Rows get new ids: the old ones may already be tombstoned on the server. */
+export function restoreTask({ task, events, dependentIds, keystone }: DeletedTask) {
+  const now = nowIso();
+  const restored: LocalTask = { ...task, id: localId("task"), remoteId: null, updatedAt: now };
+  const blocks = events.map((e) => ({
+    ...e,
+    id: localId("evt"),
+    remoteId: null,
+    linkedTaskId: restored.id,
+    updatedAt: now,
+  }));
+  commit({
+    ...state,
+    tasks: [
+      restored,
+      ...state.tasks.map((t) =>
+        dependentIds.includes(t.id)
+          ? { ...t, blockedByTaskIds: [...t.blockedByTaskIds, restored.id], updatedAt: now }
+          : t,
+      ),
+    ],
+    dayPlan:
+      keystone && state.dayPlan
+        ? { ...state.dayPlan, keystoneTaskIds: [...state.dayPlan.keystoneTaskIds, restored.id] }
+        : state.dayPlan,
+    calendarEvents: [...state.calendarEvents, ...blocks].sort(byStart),
+    exams: state.exams.map((e) =>
+      e.taskIds?.includes(task.id)
+        ? { ...e, taskIds: e.taskIds.map((id) => (id === task.id ? restored.id : id)) }
+        : e,
+    ),
+  });
+  enqueue("task", restored.id, "upsert", null);
+  for (const e of blocks) enqueue("calendarEvent", e.id, "upsert", null);
+  for (const t of state.tasks) if (dependentIds.includes(t.id)) enqueue("task", t.id, "upsert", t.remoteId);
 }
 
 /**
@@ -1160,18 +1209,24 @@ export function freezeStreakDay(dayKey: string): boolean {
 
 // ─── Exam Mode ───────────────────────────────────────────────────────────────
 
-export function addExam(input: { subject: string; examDate: string; topics: string[] }): LocalExam {
+export function addExam(input: Pick<LocalExam, "subject" | "examDate" | "topics" | "taskIds">): LocalExam {
   const exam: LocalExam = {
     id: localId("exam"),
     subject: input.subject.trim(),
     examDate: input.examDate,
     topics: input.topics,
+    taskIds: input.taskIds,
     createdAt: nowIso(),
   };
   commit({ ...state, exams: [exam, ...state.exams] });
   return exam;
 }
 
+/** Removes the exam with its unfinished tasks and their study blocks; finished work stays. */
 export function deleteExam(id: string) {
+  const exam = state.exams.find((e) => e.id === id);
+  for (const taskId of exam?.taskIds ?? []) {
+    if (getTaskById(taskId)?.completed === false) deleteTask(taskId);
+  }
   commit({ ...state, exams: state.exams.filter((e) => e.id !== id) });
 }

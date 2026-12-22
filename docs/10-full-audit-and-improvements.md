@@ -47,7 +47,7 @@ The following were re-verified directly against source on 2026-11-04 by reading 
 - **Escalation hardening** — `apps/api/src/trpc/routers/user.ts`: both `ensureProfile` and `updateAgeBand` block upward band changes (`isEscalation()`) unless `activeConsent()` returns a verified, unrevoked consent row; otherwise throws `BAD_REQUEST`.
 - **Consent lifecycle correctness** — `apps/api/src/consent.ts`: `isConsentActive()` requires `grantedAt && !revokedAt` on the **most recent** event (`ORDER BY createdAt DESC LIMIT 1`), so a guardian revocation is honoured immediately.
 - **VPC webhook** — `apps/api/src/app.ts` implements `POST /webhooks/vpc` with HMAC-SHA256 signature verification (`crypto.timingSafeEqual`), a 5-minute replay window, and `vendorRef` deduplication via a unique DB index. Covered by `apps/api/src/__tests__/vpc-webhook.test.ts`.
-- **Cron security** — `verifyCronAuth()` in `app.ts` returns HTTP 503 when `CRON_SECRET` is unset and does a constant-time comparison otherwise. `render.yaml` declares three `type: cron` services (`fenced-cron-streak-rollover`, `fenced-cron-retention`, `fenced-cron-calendar-sync`) wired to the same secret.
+- **Cron security** — `verifyCronAuth()` in `app.ts` returns HTTP 503 when `CRON_SECRET` is unset and does a constant-time comparison otherwise. `.github/workflows/cron.yml` calls the three jobs on a schedule with the same secret (free, unlike Render cron services).
 - **PII-before-consent guard** — `ensureProfile` discards `displayName`/`email` server-side (`needsGuardianConsent ? "You" / null`) until consent is active, regardless of what the client sends.
 
 ### 1.2 Local-First Sync Outbox & Merge Engine
@@ -242,7 +242,7 @@ All 17 quick-win items were re-verified by reading the referenced source files d
 
 - [x] **R1: Minor Flag & Policy Tri-State** — `isMinor()` + `NEVER_FOR_MINOR` confirmed.
 - [x] **R2: VPC Vendor Webhook** — `POST /webhooks/vpc` confirmed with HMAC + replay + dedup.
-- [x] **R3: Retention Automation & Cron Definitions** — `render.yaml` cron services + `verifyCronAuth` confirmed.
+- [x] **R3: Retention Automation & Cron Definitions** — `.github/workflows/cron.yml` + `verifyCronAuth` confirmed.
 - [x] **R4: Root SessionRuntime** — `session-runtime.tsx` mounted at `app/_layout.tsx` root confirmed.
 - [ ] **R5: SQLite Storage Migration** — **confirmed still open** (§2.2). Local storage is still a single AsyncStorage JSON blob.
 - [ ] **R6: Sync Protocol Keyset & Versions** — **confirmed still open** (§2.3). No `version`/`deleted_at` columns exist; pagination is still offset-based.

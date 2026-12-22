@@ -18,6 +18,7 @@ import {
 import { hydrateAppState } from "../src/lib/local-store";
 import { SyncBootstrap } from "../src/lib/sync/bootstrap";
 import { SessionRuntime } from "../src/lib/session-runtime";
+import { NotificationRuntime } from "../src/lib/notification-runtime";
 import {
   ThemeProvider,
   useThemeColors,
@@ -86,58 +87,61 @@ function ThemedRoot() {
     <Bootstrap>
       <SyncBootstrap />
       <SessionRuntime />
+      <NotificationRuntime />
       <StatusBar style={t.statusBar} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          // Without this, push/modal transitions flash the default white.
-          contentStyle: { backgroundColor: t.bg },
-        }}
-      >
-        <Stack.Screen name="index" />
-        <Stack.Screen name="sso-callback" />
-        <Stack.Screen name="(onboarding)" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="task/[id]" options={{ presentation: "modal" }} />
-        <Stack.Screen
-          name="time-block"
-          options={{
-            presentation: "modal",
-            animation: "slide_from_bottom",
+      <View style={{ flex: 1 }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            // Without this, push/modal transitions flash the default white.
+            contentStyle: { backgroundColor: t.bg },
           }}
-        />
-        <Stack.Screen
-          name="planning-chat"
-          options={{
-            presentation: "modal",
-            animation: "slide_from_bottom",
-          }}
-        />
-        <Stack.Screen
-          name="session-sheet"
-          options={{
-            presentation: "modal",
-            animation: "slide_from_bottom",
-          }}
-        />
-        <Stack.Screen name="fence-hub" options={{ presentation: "modal" }} />
-        <Stack.Screen name="profile/circles" />
-        <Stack.Screen name="circle/[id]" />
-        <Stack.Screen
-          name="tutorial"
-          options={{
-            presentation: "fullScreenModal",
-            animation: "slide_from_bottom",
-          }}
-        />
-        <Stack.Screen
-          name="session"
-          options={{
-            presentation: "fullScreenModal",
-            animation: "fade",
-          }}
-        />
-      </Stack>
+        >
+          <Stack.Screen name="index" />
+          <Stack.Screen name="sso-callback" />
+          <Stack.Screen name="(onboarding)" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="task/[id]" options={{ presentation: "modal" }} />
+          <Stack.Screen
+            name="time-block"
+            options={{
+              presentation: "modal",
+              animation: "slide_from_bottom",
+            }}
+          />
+          <Stack.Screen
+            name="planning-chat"
+            options={{
+              presentation: "modal",
+              animation: "slide_from_bottom",
+            }}
+          />
+          <Stack.Screen
+            name="session-sheet"
+            options={{
+              presentation: "modal",
+              animation: "slide_from_bottom",
+            }}
+          />
+          <Stack.Screen name="fence-hub" options={{ presentation: "modal" }} />
+          <Stack.Screen name="profile/circles" />
+          <Stack.Screen name="circle/[id]" />
+          <Stack.Screen
+            name="tutorial"
+            options={{
+              presentation: "fullScreenModal",
+              animation: "slide_from_bottom",
+            }}
+          />
+          <Stack.Screen
+            name="session"
+            options={{
+              presentation: "fullScreenModal",
+              animation: "fade",
+            }}
+          />
+        </Stack>
+      </View>
       <ActiveSessionBanner />
     </Bootstrap>
   );

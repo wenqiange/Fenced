@@ -9,36 +9,45 @@ import { useNow } from "../../hooks/use-now";
 import { useTranslation } from "../../lib/i18n";
 import { formatClock, remainingMs } from "../../lib/session-engine";
 import { sessionLabel } from "../../lib/session-label";
+import { isTutorialDemo } from "../../lib/tutorial-state";
 import { useThemeColors } from "../../lib/theme";
 import { AnimatedPressable, Txt } from "../ui";
 
 /**
  * If the app was backgrounded or restarted mid-session, this pill brings the
  * user straight back. Time is wall-clock, so it is exact after any restart.
+ * A session that ends while another screen is open leaves a link to its summary.
+ * It sits below the screens, not over them, so it never hides a button.
  */
 export function ActiveSessionBanner() {
   const t = useThemeColors();
   const { t: tr } = useTranslation("session");
   const insets = useSafeAreaInsets();
   const session = useAppSelector((s) => s.activeSession);
+  const finished = useAppSelector((s) => s.unacknowledgedCompletedSession);
   const path = usePathname();
-  const hidden = !session || path === "/session" || path === "/tutorial" || path.startsWith("/(onboarding)");
-  const now = useNow(1000, !hidden);
-  if (hidden || !session) return null;
+  const done = !session && finished && !isTutorialDemo(finished) ? finished : null;
+  const hidden = (!session && !done) || path === "/session" || path === "/tutorial" || path.startsWith("/(onboarding)");
+  const now = useNow(1000, !hidden && !!session);
+  if (hidden) return null;
 
-  const left = remainingMs(session, now);
-  const phase = tr(session.phase === "break" ? "live.break" : "live.focusing");
+  const clock = session ? formatClock(remainingMs(session, now)) : null;
+  const phase = tr(session?.phase === "break" ? "live.break" : "live.focusing");
+  const title = session
+    ? session.taskId
+      ? session.presetLabel
+      : sessionLabel(session.presetLabel)
+    : tr("live.finishedBanner");
 
   return (
     <Animated.View
       entering={FadeInDown.duration(220)}
       exiting={FadeOutDown.duration(160)}
-      pointerEvents="box-none"
-      style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 72 }}
+      style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 8, backgroundColor: t.bg }}
     >
       <AnimatedPressable
         onPress={() => router.push("/session")}
-        accessibilityLabel={tr("live.bannerA11y", { phase, time: formatClock(left) })}
+        accessibilityLabel={clock ? tr("live.bannerA11y", { phase, time: clock }) : title}
         haptic="selection"
         style={{
           flexDirection: "row",
@@ -55,15 +64,17 @@ export function ActiveSessionBanner() {
           elevation: 6,
         }}
       >
-        <Ionicons name={session.phase === "break" ? "cafe-outline" : "lock-closed"} size={18} color={t.onPrimary} />
+        <Ionicons name={!session ? "checkmark-circle" : session.phase === "break" ? "cafe-outline" : "lock-closed"} size={18} color={t.onPrimary} />
         <View style={{ flex: 1 }}>
           <Txt variant="headline" tone="onPrimary" numberOfLines={1}>
-            {session.taskId ? session.presetLabel : sessionLabel(session.presetLabel)}
+            {title}
           </Txt>
         </View>
-        <Txt variant="headline" tone="onPrimary" numeric>
-          {formatClock(left)}
-        </Txt>
+        {clock && (
+          <Txt variant="headline" tone="onPrimary" numeric>
+            {clock}
+          </Txt>
+        )}
         <Ionicons name="chevron-forward" size={18} color={t.onPrimary} />
       </AnimatedPressable>
     </Animated.View>

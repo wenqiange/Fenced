@@ -1,4 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Alarms are lost on reboot; the receiver sets them again. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+  <!-- Lets the app picker list what has a launcher icon, without QUERY_ALL_PACKAGES. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.HOME" />
+    </intent>
+  </queries>
+
   <application>
     <service
       android:name=".FenceMonitorService"
@@ -6,8 +21,17 @@
       android:foregroundServiceType="specialUse">
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="User-initiated focus session monitor that checks foreground app via UsageStatsManager every 800ms and shows an opaque shield overlay for user-selected distracting apps." />
+        android:value="Monitor for a focus session the user starts or a blocking schedule the user sets. It checks foreground app via UsageStatsManager every 800ms and shows an opaque shield overlay for user-selected distracting apps." />
     </service>
+
+    <receiver
+      android:name=".FenceAlarmReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
 
     <activity
       android:name=".FenceOverlayActivity"

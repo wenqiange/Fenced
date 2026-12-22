@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="fenced_channel">Sessió de concentració en marxa</string>
+  <string name="fenced_notification">Les apps que has triat estan en pausa fins que acabi.</string>
+  <string name="fenced_paused">Aquesta app està en pausa durant la teva sessió de concentració.</string>
+  <string name="fenced_return">Tornar a concentrar-me</string>
+  <string name="fenced_picker_title">Apps que vols bloquejar</string>
+</resources>

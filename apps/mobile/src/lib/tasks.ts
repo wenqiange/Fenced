@@ -13,13 +13,13 @@ export function overdueTasks(tasks: readonly LocalTask[], now: Date = new Date()
 
 /**
  * Move a task's due date to `dayOffset` days from today, keeping its time of
- * day. A task without a date is anchored at 17:00 — the app's planning hour.
+ * day. A task without a date gets the day only (23:59, see `isDateOnly`).
  */
 export function rescheduleOffset(task: Pick<LocalTask, "dueAt">, dayOffset: number, now: Date = new Date()): string {
   const base = task.dueAt ? new Date(task.dueAt) : null;
   const d = new Date(now);
   d.setDate(d.getDate() + dayOffset);
-  d.setHours(base?.getHours() ?? 17, base?.getMinutes() ?? 0, 0, 0);
+  d.setHours(base?.getHours() ?? 23, base?.getMinutes() ?? 59, 0, 0);
   return d.toISOString();
 }
 

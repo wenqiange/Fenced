@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeOut, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,14 +24,20 @@ import { Txt } from "./Txt";
 
 type ToastTone = "default" | "success" | "error";
 
+interface ToastAction {
+  label: string;
+  onPress: () => void;
+}
+
 interface ToastItem {
   id: number;
   text: string;
   tone: ToastTone;
+  action?: ToastAction;
 }
 
 interface ToastApi {
-  show: (text: string, tone?: ToastTone) => void;
+  show: (text: string, tone?: ToastTone, action?: ToastAction) => void;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -44,31 +50,38 @@ export function useToast(): ToastApi {
 }
 
 const TOAST_MS = 3500;
+/** Longer when there is something to press (Undo). */
+const ACTION_TOAST_MS = 7000;
 const MAX_VISIBLE = 2;
 
 export function ToastHost({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
 
-  const show = useCallback((text: string, tone: ToastTone = "default") => {
+  const dismiss = useCallback(
+    (id: number) => setItems((current) => current.filter((item) => item.id !== id)),
+    [],
+  );
+
+  const show = useCallback((text: string, tone: ToastTone = "default", action?: ToastAction) => {
     const id = ++nextId.current;
-    setItems((current) => [...current.slice(-(MAX_VISIBLE - 1)), { id, text, tone }]);
-    setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), TOAST_MS);
+    setItems((current) => [...current.slice(-(MAX_VISIBLE - 1)), { id, text, tone, action }]);
+    setTimeout(() => dismiss(id), action ? ACTION_TOAST_MS : TOAST_MS);
     // aria-live covers web and Android; iOS needs an explicit announcement.
     if (Platform.OS === "ios") void AccessibilityInfo.announceForAccessibility(text);
-  }, []);
+  }, [dismiss]);
 
   const api = useMemo(() => ({ show }), [show]);
 
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <ToastOverlay items={items} />
+      <ToastOverlay items={items} onDismiss={dismiss} />
     </ToastContext.Provider>
   );
 }
 
-function ToastOverlay({ items }: { items: ToastItem[] }) {
+function ToastOverlay({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: number) => void }) {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const s = useThemedStyles(toastStyles);
@@ -88,6 +101,20 @@ function ToastOverlay({ items }: { items: ToastItem[] }) {
           >
             <ToastIcon item={item} />
             <ToastText item={item} />
+            {item.action && (
+              <Pressable
+                onPress={() => {
+                  item.action?.onPress();
+                  onDismiss(item.id);
+                }}
+                accessibilityRole="button"
+                hitSlop={12}
+              >
+                <Txt variant="callout" tone="accent" weight="700">
+                  {item.action.label}
+                </Txt>
+              </Pressable>
+            )}
           </Animated.View>
         ))}
       </View>

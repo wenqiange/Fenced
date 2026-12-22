@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   Pressable,
 } from "react-native";
+import { Text } from "../../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -64,10 +64,7 @@ export default function AgeBandScreen() {
             {tr("ageBand.currentBand", { band: tr(`ageBandNames.${currentBand}`).toUpperCase() })}
           </Text>
           <Text style={styles.bandSub}>
-            {tr("ageBand.meta", {
-              method: onboarding.assuranceMethod ?? tr("ageBand.neutralGate"),
-              jurisdiction,
-            })}
+            {tr("ageBand.meta", { jurisdiction })}
           </Text>
         </View>
 

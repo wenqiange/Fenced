@@ -25,5 +25,10 @@
     "rooms": "Salas",
     "you": "Tú",
     "startFocusA11y": "Empezar sesión de foco"
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "body": "Puede que el enlace sea antiguo o esté mal escrito.",
+    "cta": "Ir a Hoy"
   }
 }

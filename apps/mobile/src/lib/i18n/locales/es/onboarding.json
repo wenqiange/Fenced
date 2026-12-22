@@ -25,8 +25,8 @@
     "selected": "Seleccionado"
   },
   "guardian": {
-    "kicker": "Tu valla, tu teléfono",
-    "title": "Todo funciona aquí mismo, en este teléfono",
+    "kicker": "Tu valla, tu dispositivo",
+    "title": "Todo funciona aquí mismo, en este dispositivo",
     "body": "Las sesiones, las tareas y tu racha se quedan en este dispositivo. Para hacer copias de seguridad y sincronizar con otros dispositivos, antes tiene que dar permiso tu padre, madre o tutor legal.",
     "mode": "Modo en el dispositivo",
     "noAccount": "No hace falta cuenta",
@@ -34,9 +34,9 @@
     "aiOff": "Las funciones de IA y las analíticas siguen desactivadas",
     "email": "Correo de tu padre, madre o tutor (opcional)",
     "emailA11y": "Correo de tu padre, madre o tutor, opcional",
-    "emailNote": "Se guarda solo en este teléfono. Puedes enviar la solicitud más adelante desde «Tú › Consentimiento parental»: es lo único que se enviaría, y solo cuando tú quieras.",
-    "save": "Guardar y continuar en este teléfono",
-    "continue": "Continuar en este teléfono"
+    "emailNote": "Se guarda solo en este dispositivo. Puedes enviar la solicitud más adelante desde «Tú › Consentimiento parental»: es lo único que se enviaría, y solo cuando tú quieras.",
+    "save": "Guardar y continuar en este dispositivo",
+    "continue": "Continuar en este dispositivo"
   },
   "intent": {
     "kicker": "Configuración",
@@ -75,11 +75,11 @@
     "kicker": "Cómo funciona el bloqueo de apps",
     "title": "Un permiso para bloquear las apps que te distraen.",
     "ios": "Fenced usa Tiempo de uso de Apple para tapar las apps que te distraen mientras te concentras. No podemos ver qué haces en ellas: Apple no nos lo dice.",
-    "android": "Android necesita que actives el acceso a datos de uso para que Fenced sepa cuándo se abre una app bloqueada. Te llevamos hasta allí: busca Fenced en la lista y activa el interruptor.",
+    "android": "Android necesita dos permisos: acceso a datos de uso, para saber cuándo se abre una app bloqueada, y mostrar sobre otras apps, para taparla. Te llevamos a cada ajuste: activa Fenced, vuelve aquí y pulsa de nuevo.",
     "demoCaption": "Mientras te concentras, tu valla se va construyendo estaca a estaca.",
     "next": "A continuación verás una pantalla del sistema",
     "nextIos": "Autorización de Tiempo de uso",
-    "nextAndroid": "Ajustes de acceso a datos de uso",
+    "nextAndroid": "Ajustes de Android, dos permisos",
     "sandbox": "Modo de prueba: esta versión no bloquea ninguna app. Puedes ver y simular la pantalla de bloqueo dentro de Fenced.",
     "grant": "Activar bloqueo de apps",
     "skip": "Omitir por ahora: modo de práctica"
@@ -111,7 +111,7 @@
     "practiceBody": "Es una práctica: las apps aún no se bloquean, pero verás el temporizador y cómo avanza tu sesión.",
     "body": "Tus apps bloqueadas quedan en pausa durante 5 minutos mientras corre tu primera sesión.",
     "practice": "Modo de práctica",
-    "slide": "Desliza para empezar 5 minutos",
+    "slide": "Desliza: 5 minutos",
     "slideMinutes": "Desliza para empezar {{minutes}} minutos",
     "continueSetup": "Seguir con la configuración",
     "notNow": "Ahora no"

@@ -841,16 +841,20 @@ const createStyles = (t: ThemeColors) =>
     },
     interactiveCardHeader: {
       flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 6,
       alignItems: "center",
       justifyContent: "space-between",
       marginBottom: 12,
     },
     rowAlign: {
       flexDirection: "row",
+      flexShrink: 1,
       alignItems: "center",
       gap: 6,
     },
     cardHeaderTitle: {
+      flexShrink: 1,
       fontWeight: "700",
     },
     fenceContainer: {
@@ -935,6 +939,8 @@ const createStyles = (t: ThemeColors) =>
     },
     scheduleRow: {
       flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 6,
       alignItems: "center",
       justifyContent: "space-between",
       paddingVertical: 10,
@@ -942,10 +948,12 @@ const createStyles = (t: ThemeColors) =>
       borderColor: t.borderSubtle,
     },
     schedulePeriod: {
+      flexShrink: 1,
       gap: 2,
     },
     shieldIndicator: {
       flexDirection: "row",
+      flexShrink: 1,
       alignItems: "center",
       gap: 6,
       paddingHorizontal: 10,

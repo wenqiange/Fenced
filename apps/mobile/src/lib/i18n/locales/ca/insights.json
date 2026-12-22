@@ -59,8 +59,8 @@
     "error": "Resum no disponible ara: les dades de dalt continuen sent la teva referència."
   },
   "notice": {
-    "ios": "No podem veure què fas a les teves apps. Apple no ens ho diu. Els intents bloquejats es compten en aquest telèfon.",
-    "other": "Els noms de les apps dels intents bloquejats es desen només en aquest telèfon."
+    "ios": "No podem veure què fas a les teves apps. Apple no ens ho diu. Els intents bloquejats es compten en aquest dispositiu.",
+    "other": "Els noms de les apps dels intents bloquejats es desen només en aquest dispositiu."
   },
   "recent": {
     "title": "Sessions recents",

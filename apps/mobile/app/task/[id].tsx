@@ -4,17 +4,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import type { Priority } from "@fenced/core";
-import { calculateLoadScore, planDeadlineGravity } from "@fenced/core";
-import { describeRrule } from "@fenced/nlp";
+import { calculateLoadScore, daytimeGaps, planDeadlineGravity } from "@fenced/core";
+import { describeRrule, endOfDueDay } from "@fenced/nlp";
 import { HIT_TARGET, radii } from "@fenced/ui";
-import { AnimatedPressable, Button, Chip, ConfirmDialog, IconButton, InfoTip, ProgressBar, SectionHeader, Txt } from "../../src/components/ui";
+import { AnimatedPressable, Button, Chip, ConfirmDialog, IconButton, InfoTip, ProgressBar, SectionHeader, Txt, useToast } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { activeLanguage, useTranslation } from "../../src/lib/i18n";
-import { formatDateTime, formatTime } from "../../src/lib/i18n/format";
+import { formatDateTime, formatDue, formatTime } from "../../src/lib/i18n/format";
 import { localId } from "../../src/lib/ids";
-import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, deleteCalendarEvent, type LocalTask } from "../../src/lib/local-store";
+import { addProject, deleteTask, toggleTask, updateTask, addCalendarEvents, deleteCalendarEvent, restoreTask, type LocalTask } from "../../src/lib/local-store";
 import { isFloatingRecurring, rescheduleWithNudge } from "../../src/lib/tasks";
+import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 const PRIORITIES: Priority[] = ["none", "low", "medium", "high", "urgent"];
@@ -29,7 +30,7 @@ const TIMES: [number, number][] = [
 function dayFrom(base: Date | null, offset: number): Date {
   const d = new Date();
   d.setDate(d.getDate() + offset);
-  d.setHours(base?.getHours() ?? 17, base?.getMinutes() ?? 0, 0, 0);
+  d.setHours(base?.getHours() ?? 23, base?.getMinutes() ?? 59, 0, 0);
   return d;
 }
 
@@ -61,6 +62,7 @@ export default function TaskDetailScreen() {
   const s = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const tasks = useAppSelector((st) => st.tasks);
+  const toast = useToast();
   const projects = useAppSelector((st) => st.projects);
   const events = useAppSelector((st) => st.calendarEvents);
   const task = tasks.find((x) => x.id === id);
@@ -79,7 +81,7 @@ export default function TaskDetailScreen() {
   // Alert.alert does not render on web, so planning feedback lives in the
   // screen itself: pending state, a result card with Undo, and inline errors.
   const [planning, setPlanning] = useState(false);
-  const [planResult, setPlanResult] = useState<{ ids: string[]; line: string } | null>(null);
+  const [planResult, setPlanResult] = useState<{ ids: string[]; firstDay: string; line: string } | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
@@ -105,26 +107,14 @@ export default function TaskDetailScreen() {
     // One frame of pending state, then the (synchronous) planning work.
     setTimeout(() => {
       try {
-        const sortedEvents = [...events]
-          .filter((e) => new Date(e.endAt).getTime() > now.getTime() && new Date(e.startAt).getTime() < dueAtDate.getTime())
-          .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
-
-        const freeGaps: { startAt: Date; endAt: Date }[] = [];
-        let cursor = new Date(now.getTime() + 5 * 60_000);
-
-        for (const ev of sortedEvents) {
-          const evStart = new Date(ev.startAt);
-          const evEnd = new Date(ev.endAt);
-          if (evStart.getTime() > cursor.getTime()) {
-            freeGaps.push({ startAt: new Date(cursor), endAt: new Date(evStart) });
-          }
-          if (evEnd.getTime() > cursor.getTime()) {
-            cursor = new Date(evEnd);
-          }
-        }
-        if (cursor.getTime() < dueAtDate.getTime()) {
-          freeGaps.push({ startAt: new Date(cursor), endAt: new Date(dueAtDate) });
-        }
+        const freeGaps = daytimeGaps({
+          from: new Date(now.getTime() + 5 * 60_000),
+          // An hour of margin: the last block should not end on the deadline itself.
+          to: new Date(dueAtDate.getTime() - 60 * 60_000),
+          busy: events
+            .filter((e) => !e.allDay)
+            .map((e) => ({ startAt: new Date(e.startAt), endAt: new Date(e.endAt) })),
+        });
 
         const placements = planDeadlineGravity({
           taskDueAt: dueAtDate,
@@ -157,8 +147,9 @@ export default function TaskDetailScreen() {
           formatDateTime(new Date(iso), { weekday: "short" });
         setPlanResult({
           ids: created.map((e) => e.id),
-          // The planner caps one block per gap, so a long estimate can land
-          // partially scheduled — say so instead of implying the whole task fits.
+          firstDay: dateKey(new Date(created[0].startAt)),
+          // A long estimate can land partially scheduled when free time runs
+          // out — say so instead of implying the whole task fits.
           line:
             tr("gravity.created", {
               count: created.length,
@@ -233,7 +224,7 @@ export default function TaskDetailScreen() {
   const doneCount = task.checklist.filter((c) => c.done).length;
 
   return (
-    <SafeAreaView style={s.container}>
+    <SafeAreaView style={s.container} role="dialog" aria-label={task.title} accessibilityViewIsModal>
       <View style={s.header}>
         <IconButton icon="chevron-down" label={tr("common:close")} onPress={() => { saveText(); close(); }} color={t.textMuted} />
         <Txt variant="headline">{tr("header")}</Txt>
@@ -327,7 +318,7 @@ export default function TaskDetailScreen() {
 
           <SectionHeader title={tr("due.title")} />
           <Txt variant="headline" numeric style={{ marginBottom: 8 }}>
-            {due ? formatDateTime(due, { weekday: "long", month: "short", day: "numeric" }) : tr("due.none")}
+            {due ? formatDue(due, { weekday: "long", month: "short", day: "numeric" }) : tr("due.none")}
           </Txt>
           <View style={s.chips}>
             {showToday && <Chip label={tr("common:today")} onPress={() => patch({ dueAt: rescheduleWithNudge(task, 0) })} />}
@@ -344,12 +335,13 @@ export default function TaskDetailScreen() {
               {TIMES.map(([h, m]) => {
                 const d = new Date(due);
                 d.setHours(h, m, 0, 0);
+                const selected = due.getHours() === h && due.getMinutes() === m;
                 return (
                   <Chip
                     key={h}
                     label={formatTime(d)}
-                    selected={due.getHours() === h && due.getMinutes() === m}
-                    onPress={() => patch({ dueAt: d.toISOString() })}
+                    selected={selected}
+                    onPress={() => patch({ dueAt: (selected ? endOfDueDay(due) : d).toISOString() })}
                   />
                 );
               })}
@@ -385,7 +377,7 @@ export default function TaskDetailScreen() {
                     {planResult.line}
                   </Txt>
                   <View style={s.planActions}>
-                    <Button label={tr("gravity.view")} kind="secondary" icon="calendar-outline" onPress={() => router.push("/(tabs)/calendar")} />
+                    <Button label={tr("gravity.view")} kind="secondary" icon="calendar-outline" onPress={() => router.navigate({ pathname: "/(tabs)/calendar", params: { date: planResult.firstDay } })} />
                     <Button label={tr("common:undo")} kind="ghost" onPress={undoPlan} />
                   </View>
                 </View>
@@ -557,9 +549,15 @@ export default function TaskDetailScreen() {
         message={tr("deleteBody")}
         confirmLabel={tr("common:delete")}
         onConfirm={() => {
-          deleteTask(task.id);
+          const removed = deleteTask(task.id);
           setConfirmingDelete(false);
           close();
+          if (removed) {
+            toast.show(tr("deletedToast"), "default", {
+              label: tr("common:undo"),
+              onPress: () => restoreTask(removed),
+            });
+          }
         }}
       />
     </SafeAreaView>

@@ -58,7 +58,7 @@
     }
   },
   "gate": {
-    "slide": "Desliza para empezar la sesión",
+    "slide": "Desliza para empezar",
     "latched": "Sesión iniciada",
     "hint": "Empieza tu sesión de foco y bloquea las apps elegidas",
     "start": "Empezar sesión de foco"
@@ -95,7 +95,11 @@
     "leaveTitle": "¿Salir antes de tiempo?",
     "leaveBody": "Tu avance hasta ahora se guarda: sin castigos, y conservas el 70% de crédito de constancia.",
     "keepFocusing": "Seguir concentrado",
-    "bannerA11y": "{{phase}}, queda {{time}}. Volver a la sesión"
+    "bannerA11y": "{{phase}}, queda {{time}}. Volver a la sesión",
+    "focusUntilPractice": "Foco hasta {{time}} · sin bloqueo de apps",
+    "breakUntilPractice": "Descanso hasta {{time}}",
+    "parkTag": "aparcado",
+    "finishedBanner": "Sesión completada · ver resumen"
   },
   "shield": {
     "sandboxBadge": "Modo de prueba · simulado",
@@ -122,7 +126,9 @@
     "inertiaTitle": "¡Inercia rota! 🪵",
     "inertiaBody": "Has superado lo más difícil: empezar. ¿Aprovechas el impulso para un bloque profundo de 25 minutos?",
     "keepMomentum": "Seguir · bloque de 25 min",
-    "markDone": "Marcar «{{title}}» como hecha"
+    "markDone": "Marcar «{{title}}» como hecha",
+    "parked_one": "{{count}} idea aparcada",
+    "parked_other": "{{count}} ideas aparcadas"
   },
   "breather": {
     "title": "Tu espera",
@@ -133,7 +139,7 @@
     "breatheIn": "Inhala",
     "hold": "Mantén",
     "breatheOut": "Exhala",
-    "prompt": "¿Qué te está distrayendo? Solo para ti: no sale de este teléfono.",
+    "prompt": "¿Qué te está distrayendo? Solo para ti: no sale de este dispositivo.",
     "reasons": {
       "urgent": "Algo urgente",
       "bored": "Aburrimiento",

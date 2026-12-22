@@ -32,9 +32,7 @@ export function localIdOf(collection: Collection, remoteId: string | null | unde
 
 /** Server id of the fence a session/hour uses; the default when unset. */
 export function remoteFenceId(localFenceId: string | null): string {
-  const fence = localFenceId
-    ? getAppState().fences.find((f) => f.id === localFenceId)
-    : getDefaultFence();
+  const fence = getAppState().fences.find((f) => f.id === localFenceId) ?? getDefaultFence();
   if (!fence) throw new DependencyPending("default fence");
   if (!fence.remoteId) throw new DependencyPending(`fence "${fence.name}"`);
   return fence.remoteId;

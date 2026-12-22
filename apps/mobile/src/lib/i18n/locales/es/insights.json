@@ -59,8 +59,8 @@
     "error": "Resumen no disponible ahora: los datos de arriba siguen siendo tu referencia."
   },
   "notice": {
-    "ios": "No podemos ver qué haces en tus apps. Apple no nos lo dice. Los intentos bloqueados se cuentan en este teléfono.",
-    "other": "Los nombres de las apps de los intentos bloqueados se guardan solo en este teléfono."
+    "ios": "No podemos ver qué haces en tus apps. Apple no nos lo dice. Los intentos bloqueados se cuentan en este dispositivo.",
+    "other": "Los nombres de las apps de los intentos bloqueados se guardan solo en este dispositivo."
   },
   "recent": {
     "title": "Sesiones recientes",

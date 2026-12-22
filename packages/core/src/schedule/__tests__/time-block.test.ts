@@ -69,6 +69,24 @@ describe("@fenced/core - proposeTimeBlocks", () => {
     assert.equal(result.blocks[0]!.minutes, 45);
   });
 
+  it("never overlaps blocks when two windows are identical", () => {
+    const window = { startAt: new Date(2026, 7, 3, 14, 0), endAt: new Date(2026, 7, 3, 14, 25) };
+    const result = proposeTimeBlocks({
+      day,
+      tasks: [
+        task({ id: "a", title: "Essay", estimateMinutes: 25 }),
+        task({ id: "b", title: "Maths", estimateMinutes: 25 }),
+      ],
+      busy: [],
+      windows: [window, { ...window }],
+      earliest: new Date(2026, 7, 3, 8, 0),
+    });
+
+    assert.equal(result.blocks.length, 1);
+    assert.equal(result.unplaced.length, 1);
+    assert.equal(result.freeMinutes, 25);
+  });
+
   it("splits a long task across multiple short gaps", () => {
     // Four free 40-minute gaps inside a fenced morning, with 5m buffer between placements.
     const result = proposeTimeBlocks({

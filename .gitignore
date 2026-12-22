@@ -17,3 +17,5 @@ apps/mobile/android
 .graphifyignore
 _to_delete/
 .neon
+native/*/android/build
+native/*/android/.cxx

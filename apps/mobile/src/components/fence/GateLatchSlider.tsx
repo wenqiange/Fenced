@@ -128,8 +128,8 @@ export function GateLatchSlider({
         <Animated.View
           style={[{ position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: t.pineGlow, borderRadius: radii.lg }, fill]}
         />
-        <Animated.View style={[{ position: "absolute", left: 0, right: 0, alignItems: "center" }, hint]} pointerEvents="none">
-          <Txt variant="headline" tone="muted">
+        <Animated.View style={[{ position: "absolute", left: KNOB + PAD * 2, right: 24, alignItems: "center" }, hint]} pointerEvents="none">
+          <Txt variant="headline" tone="muted" numberOfLines={1} adjustsFontSizeToFit>
             {slideLabel}
           </Txt>
         </Animated.View>

@@ -1,6 +1,6 @@
 /** @type {import('@bacons/apple-targets/app.plugin').ConfigFunction} */
 module.exports = (config) => ({
-  type: "shield-configuration",
+  type: "shield-config",
   name: "FencedShieldConfiguration",
   bundleIdentifier: ".ShieldConfiguration",
   deploymentTarget: "16.0",

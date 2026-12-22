@@ -25,5 +25,10 @@
     "rooms": "Sales",
     "you": "Tu",
     "startFocusA11y": "Començar sessió de concentració"
+  },
+  "notFound": {
+    "title": "Aquesta pàgina no existeix",
+    "body": "Potser l'enllaç és antic o està mal escrit.",
+    "cta": "Anar a Avui"
   }
 }

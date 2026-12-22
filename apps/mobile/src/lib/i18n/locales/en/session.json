@@ -58,7 +58,7 @@
     }
   },
   "gate": {
-    "slide": "Slide to start session",
+    "slide": "Slide to start",
     "latched": "Session started",
     "hint": "Starts your focus session and blocks distracting apps",
     "start": "Start focus session"
@@ -95,7 +95,11 @@
     "leaveTitle": "End session early?",
     "leaveBody": "Your progress so far is saved — no penalties, and you still keep 70% consistency credit.",
     "keepFocusing": "Keep focusing",
-    "bannerA11y": "{{phase}}, {{time}} left. Return to session"
+    "bannerA11y": "{{phase}}, {{time}} left. Return to session",
+    "focusUntilPractice": "Focus until {{time}} · without app blocking",
+    "breakUntilPractice": "Break until {{time}}",
+    "parkTag": "parked",
+    "finishedBanner": "Session complete · see summary"
   },
   "shield": {
     "sandboxBadge": "Practice mode · simulated",
@@ -122,7 +126,9 @@
     "inertiaTitle": "Inertia broken! 🪵",
     "inertiaBody": "You overcame the friction of starting. Want to roll this momentum into a 25-minute deep block?",
     "keepMomentum": "Keep momentum · 25 min block",
-    "markDone": "Mark \"{{title}}\" done"
+    "markDone": "Mark \"{{title}}\" done",
+    "parked_one": "{{count}} parked thought",
+    "parked_other": "{{count}} parked thoughts"
   },
   "breather": {
     "title": "Your delay",
@@ -133,7 +139,7 @@
     "breatheIn": "Breathe in",
     "hold": "Hold",
     "breatheOut": "Breathe out",
-    "prompt": "What's pulling you away? Just for you — it stays on this phone.",
+    "prompt": "What's pulling you away? Just for you — it stays on this device.",
     "reasons": {
       "urgent": "Something urgent",
       "bored": "Bored",

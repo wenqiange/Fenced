@@ -4,11 +4,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { radii } from "@fenced/ui";
-import { Badge, Button, FenceCard, IconButton, SectionHeader, Txt, useToast } from "../src/components/ui";
+import { Badge, Button, ConfirmDialog, FenceCard, IconButton, SectionHeader, Txt, useToast } from "../src/components/ui";
 import { useAppSelector } from "../src/hooks/use-app-state";
 import { useBilling } from "../src/hooks/use-billing";
-import { buildExamStudyPlan, parseExamTopics } from "../src/lib/exam-mode";
+import { buildExamStudyPlan, isFutureDateKey, parseExamTopics } from "../src/lib/exam-mode";
 import { useTranslation } from "../src/lib/i18n";
+import { formatDate, formatDateTime } from "../src/lib/i18n/format";
 import { addCalendarEvents, addExam, addTask, deleteExam } from "../src/lib/local-store";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 
@@ -27,19 +28,29 @@ export default function ExamModeScreen() {
   const { t: tr } = useTranslation(["settings", "common"]);
   const toast = useToast();
   const exams = useAppSelector((st) => st.exams);
+  const events = useAppSelector((st) => st.calendarEvents);
   const { needsPro } = useBilling();
 
   const [subject, setSubject] = useState("");
   const [examDate, setExamDate] = useState(defaultExamDate);
-  const [topicsRaw, setTopicsRaw] = useState("Tema 1, Tema 2, Tema 3");
+  const [topicsRaw, setTopicsRaw] = useState("");
 
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const dateOk = isFutureDateKey(examDate.trim());
   const topics = useMemo(() => parseExamTopics(topicsRaw), [topicsRaw]);
   const preview = useMemo(
     () =>
-      subject.trim() && /^\d{4}-\d{2}-\d{2}$/.test(examDate)
-        ? buildExamStudyPlan({ subject, examDate, topics })
+      subject.trim() && dateOk
+        ? buildExamStudyPlan({
+            subject,
+            examDate: examDate.trim(),
+            topics,
+            busy: events.filter((e) => !e.allDay),
+            reviewLabel: tr("examMode.kindReview"),
+          })
         : null,
-    [subject, examDate, topics],
+    [subject, examDate, dateOk, topics, events, tr],
   );
 
   function createExamPlan() {
@@ -49,29 +60,33 @@ export default function ExamModeScreen() {
       router.push("/profile/pro");
       return;
     }
+    const taskByTopic = new Map(
+      topics.map((topic) => [
+        topic,
+        addTask({
+          title: `${preview.subject}: ${topic}`,
+          dueAt: new Date(`${preview.examDate}T09:00:00`).toISOString(),
+          estimateMinutes: 45,
+          priority: "high",
+          tags: [tr("examMode.tag")],
+          rrule: null,
+        }).id,
+      ]),
+    );
     addExam({
       subject: preview.subject,
       examDate: preview.examDate,
       topics,
+      taskIds: [...taskByTopic.values()],
     });
-    for (const topic of topics) {
-      addTask({
-        title: `${preview.subject}: ${topic}`,
-        dueAt: new Date(`${preview.examDate}T09:00:00`).toISOString(),
-        estimateMinutes: 45,
-        priority: "high",
-        tags: ["exam"],
-        rrule: null,
-      });
-    }
     addCalendarEvents(
       preview.blocks.map((b) => ({
         title: b.title,
         startAt: b.startAt,
         endAt: b.endAt,
-        linkedTaskId: null,
+        linkedTaskId: taskByTopic.get(b.topic) ?? null,
         source: "time-block" as const,
-        notes: `${tr("examMode.title")} · ${b.kind}`,
+        notes: `${tr("examMode.title")} · ${tr(b.kind === "study" ? "examMode.kindStudy" : "examMode.kindReview")}`,
       })),
     );
     toast.show(tr("examMode.createdToast", { count: preview.blocks.length }));
@@ -112,8 +127,14 @@ export default function ExamModeScreen() {
             onChangeText={setExamDate}
             placeholder="YYYY-MM-DD"
             placeholderTextColor={t.textMuted}
+            accessibilityLabel={tr("examMode.dateLabel")}
             style={s.input}
           />
+          {!dateOk && (
+            <Txt variant="caption" tone="error" style={{ marginTop: 6 }}>
+              {tr("examMode.dateInvalid")}
+            </Txt>
+          )}
 
           <Txt variant="label" tone="muted" style={s.label}>
             {tr("examMode.topicsLabel")}
@@ -127,20 +148,32 @@ export default function ExamModeScreen() {
             style={[s.input, { minHeight: 72 }]}
           />
 
+          {preview && topics.length > 0 && preview.blocks.length === 0 && (
+            <Txt variant="caption" tone="error" style={{ marginTop: 10 }}>
+              {tr("examMode.noRoom")}
+            </Txt>
+          )}
+
           {preview && preview.blocks.length > 0 && (
             <View style={s.previewBox}>
               <Txt variant="headline">
                 {tr("examMode.previewSummary", {
-                  blocks: preview.blocks.length,
+                  count: preview.blocks.length,
                   days: preview.daysUntilExam,
                   hours: Math.max(1, Math.round(preview.totalMinutes / 60)),
                 })}
               </Txt>
               {preview.blocks.slice(0, 6).map((b) => (
                 <Txt key={b.id} variant="caption" tone="muted" style={{ marginTop: 4 }}>
-                  {b.dateKey} · {b.title} ({b.minutes}m)
+                  {formatDateTime(new Date(b.startAt), { weekday: "short", day: "numeric", month: "short" })} ·{" "}
+                  {b.title} ({b.minutes}m)
                 </Txt>
               ))}
+              {preview.blocks.length > 6 && (
+                <Txt variant="caption" tone="muted" style={{ marginTop: 4 }}>
+                  {tr("examMode.previewMore", { count: preview.blocks.length - 6 })}
+                </Txt>
+              )}
             </View>
           )}
 
@@ -167,11 +200,17 @@ export default function ExamModeScreen() {
                     <View style={{ flex: 1 }}>
                       <Txt variant="headline">{ex.subject}</Txt>
                       <Txt variant="caption" tone="muted">
-                        {ex.examDate} · {ex.topics.length} {tr("examMode.topicsCount")}
+                        {formatDate(new Date(`${ex.examDate}T00:00:00`), { day: "numeric", month: "long", year: "numeric" })} ·{" "}
+                        {tr("examMode.topicsCount", { count: ex.topics.length })}
                       </Txt>
                     </View>
                     <Badge label={tr("examMode.daysLeft", { count: daysLeft })} tone="accent" />
-                    <Pressable onPress={() => deleteExam(ex.id)} hitSlop={8} accessibilityLabel={tr("common:delete")}>
+                    <Pressable
+                      onPress={() => setDeletingId(ex.id)}
+                      hitSlop={12}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${tr("common:delete")}: ${ex.subject}`}
+                    >
                       <Ionicons name="trash-outline" size={18} color={t.textMuted} />
                     </Pressable>
                   </View>
@@ -181,6 +220,17 @@ export default function ExamModeScreen() {
           </>
         )}
       </ScrollView>
+      <ConfirmDialog
+        visible={deletingId !== null}
+        onClose={() => setDeletingId(null)}
+        title={tr("examMode.deleteTitle")}
+        message={tr("examMode.deleteBody")}
+        confirmLabel={tr("common:delete")}
+        onConfirm={() => {
+          if (deletingId) deleteExam(deletingId);
+          setDeletingId(null);
+        }}
+      />
     </SafeAreaView>
   );
 }

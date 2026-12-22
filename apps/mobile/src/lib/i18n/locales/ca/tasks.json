@@ -4,7 +4,7 @@
   "goBack": "Tornar",
   "delete": "Eliminar la tasca",
   "deleteTitle": "Vols eliminar aquesta tasca?",
-  "deleteBody": "S'elimina de tots els teus dispositius.",
+  "deleteBody": "També s'eliminen els seus blocs del calendari, a tots els teus dispositius.",
   "reopen": "Reobrir la tasca",
   "complete": "Completar la tasca",
   "title": "Títol",
@@ -40,7 +40,7 @@
     "planning": "Repartint blocs de concentració abans de la data límit…",
     "needs": "Afegeix una data límit i una estimació per planificar enrere.",
     "past": "La data límit ja ha passat: canvia primer la data.",
-    "noGaps": "No hi ha forats lliures al calendari abans de la data límit. Allibera una mica de temps primer.",
+    "noGaps": "No hi ha forats lliures entre les 9:00 i les 21:00 abans de la data límit. Allibera una mica de temps primer.",
     "failed": "No s'ha pogut planificar: revisa el calendari i torna-ho a provar.",
     "created_one": "{{count}} bloc de concentració creat · {{from}} – {{to}}",
     "created_other": "{{count}} blocs de concentració creats · {{from}} – {{to}}",
@@ -83,7 +83,10 @@
     "allDoneCta": "Afegir una tasca",
     "noMatchesTitle": "Cap tasca coincideix amb els filtres",
     "noMatchesBody": "Treu la cerca, l'etiqueta o el filtre per veure la resta de tasques.",
-    "noMatchesCta": "Netejar filtres"
+    "noMatchesCta": "Netejar filtres",
+    "noneDoneTitle": "Encara no n'has acabat cap",
+    "noneDoneBody": "Aquí apareixeran les tasques que completis.",
+    "noneDoneCta": "Veure pendents"
   },
   "sections": {
     "overdue": "Endarrerides",
@@ -132,5 +135,6 @@
       "moveRightA11y": "Moure {{title}} a la columna següent"
     }
   },
-  "fenceTime": "Començar sessió de concentració per a aquesta tasca"
+  "fenceTime": "Començar sessió de concentració per a aquesta tasca",
+  "deletedToast": "Tasca eliminada"
 }

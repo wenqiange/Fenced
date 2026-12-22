@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="fenced_channel">Focus session in progress</string>
+  <string name="fenced_notification">The apps you chose are paused until it ends.</string>
+  <string name="fenced_paused">This app is paused during your focus session.</string>
+  <string name="fenced_return">Return to focus</string>
+  <string name="fenced_picker_title">Apps to block</string>
+</resources>

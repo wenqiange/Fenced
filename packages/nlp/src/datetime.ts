@@ -5,6 +5,7 @@ import {
   nextMonday,
   setHours,
   setMinutes,
+  startOfDay,
   parse,
   type Day,
 } from "date-fns";
@@ -52,6 +53,7 @@ const TIME_BARE_HOUR_H_RE = /\b(\d{1,2}):([0-5]\d)\s*h\b(?![\p{L}])/iu;
 const TIME_BARE_HOUR_RE = /\b(?:at|a\s+las?|a\s+les?|@)\s+(\d{1,2})\b(?!\s*[:.]\d)/i;
 
 interface DateWords {
+  yesterday: RegExp;
   today: RegExp;
   tomorrow: RegExp;
   dayAfterTomorrow: RegExp;
@@ -72,6 +74,7 @@ function word(pattern: string): RegExp {
 }
 
 function dateWords(w: {
+  yesterday: string;
   today: string;
   tomorrow: string;
   dayAfterTomorrow: string;
@@ -80,6 +83,7 @@ function dateWords(w: {
   months: string;
 }): DateWords {
   return {
+    yesterday: word(w.yesterday),
     today: word(w.today),
     tomorrow: word(w.tomorrow),
     dayAfterTomorrow: word(w.dayAfterTomorrow),
@@ -95,6 +99,7 @@ function dateWords(w: {
 
 const DATE_WORDS: Record<DateLocale, DateWords> = {
   en: dateWords({
+    yesterday: "yesterday",
     today: "today",
     tomorrow: "tomorrow",
     dayAfterTomorrow: "(?:the\\s+)?day\\s+after\\s+tomorrow",
@@ -104,6 +109,7 @@ const DATE_WORDS: Record<DateLocale, DateWords> = {
       "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?",
   }),
   es: dateWords({
+    yesterday: "ayer",
     today: "hoy",
     // "la mañana", "cada mañana" and "esta mañana" are the morning, not tomorrow.
     tomorrow: "(?<!\\b(?:la|cada|esta)\\s+)ma[ñn]ana",
@@ -114,6 +120,7 @@ const DATE_WORDS: Record<DateLocale, DateWords> = {
     months: "enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre",
   }),
   ca: dateWords({
+    yesterday: "ahir",
     today: "avui",
     tomorrow: "dem[àa]",
     dayAfterTomorrow: "passat\\s+dem[àa]|dem[àa]\\s+passat",
@@ -169,6 +176,44 @@ const COUNT_WORDS: Record<string, number> = {
 const IN_DAYS_RE = word(
   `(?:in|en|dentro\\s+de|de\\s+aquí|d['’]aquí(?:\\s+a)?)\\s+(?:(\\d{1,4}|${Object.keys(COUNT_WORDS).join("|")})\\s+(?:days|d[íi]as|dies)|(1)\\s+(?:day|d[íi]a))`,
 );
+
+// "in 2 hours", "en 30 minutos", "d'aquí a dues hores". Like IN_DAYS_RE, digits or plural words only.
+const IN_TIME_RE = word(
+  `(?:in|en|dentro\\s+de|de\\s+aquí\\s+a|d['’]aquí(?:\\s+a)?)\\s+(\\d{1,3}|dues|${Object.keys(COUNT_WORDS).join("|")})\\s*(?:(hours|horas|hores|h)|(minutes|minutos|minuts|mins?))`,
+);
+const ONE_HOUR_RE = word("(?:in|en|dentro\\s+de)\\s+1\\s+(?:hour|hora)");
+const TONIGHT_RE = word("tonight|esta\\s+noche|aquesta\\s+nit|this\\s+evening|aquest\\s+vespre");
+
+/** An instant relative to now: "in 2 hours". */
+export function extractRelativeTime(input: string, ref: Date): { date: Date; match: string } | null {
+  const one = ONE_HOUR_RE.exec(input);
+  if (one) return { date: new Date(ref.getTime() + 3_600_000), match: one[0] };
+  const m = IN_TIME_RE.exec(input);
+  if (!m) return null;
+  const raw = m[1].toLowerCase();
+  const count = raw === "dues" ? 2 : (COUNT_WORDS[raw] ?? parseInt(raw, 10));
+  return { date: new Date(ref.getTime() + count * (m[2] ? 3_600_000 : 60_000)), match: m[0] };
+}
+
+export function extractTonight(input: string): string | null {
+  return TONIGHT_RE.exec(input)?.[0] ?? null;
+}
+
+/**
+ * A due date typed without an hour is stored as the last minute of its day, so
+ * "due today" is not overdue at once. `isDateOnly` lets the UI leave the hour out.
+ * shortcut: a real 23:59 deadline also shows no hour, add a date-only column if that matters.
+ */
+export function endOfDueDay(date: Date): Date {
+  const d = new Date(date);
+  d.setHours(23, 59, 0, 0);
+  return d;
+}
+
+export function isDateOnly(date: Date | string): boolean {
+  const d = new Date(date);
+  return d.getHours() === 23 && d.getMinutes() === 59;
+}
 
 export interface ExtractedTime {
   hours: number;
@@ -310,6 +355,7 @@ function findDate(input: string, ref: Date, locale: DateLocale): FoundDate | nul
   let m: RegExpExecArray | null;
 
   for (const words of languages) {
+    if ((m = words.yesterday.exec(input))) return found(m, addDays(ref, -1));
     if ((m = words.today.exec(input))) return found(m, ref);
     // Before "tomorrow", which every "day after tomorrow" contains.
     if ((m = words.dayAfterTomorrow.exec(input))) return found(m, addDays(ref, 2));
@@ -323,39 +369,19 @@ function findDate(input: string, ref: Date, locale: DateLocale): FoundDate | nul
     // is a week away, as "monday" always was. Like "mañana", it never means today,
     // which has its own word ("hoy").
     for (const [i, day] of words.days.entries()) {
-      if ((m = day.exec(input))) return found(m, nextDay(ref, ((i + 1) % 7) as Day));
+      if (!(m = day.exec(input))) continue;
+      // "lunes 28/12", "monday, 28 december": the explicit date wins and both leave the title.
+      const end = m.index + m[0].length;
+      const explicit = findExplicitDate(input.slice(end), ref, locale);
+      if (explicit && /^[\s,]*(?:el\s+|on\s+|the\s+)?$/i.test(input.slice(end, end + explicit.index))) {
+        return { ...explicit, match: input.slice(m.index, end + explicit.index + explicit.match.length), index: m.index };
+      }
+      return found(m, nextDay(ref, ((i + 1) % 7) as Day));
     }
   }
 
-  for (const words of languages) {
-    if ((m = words.monthDay.exec(input))) return found(m, monthDayDate(m[1], parseInt(m[2], 10), ref));
-    if ((m = words.dayMonth.exec(input))) return found(m, monthDayDate(m[2], parseInt(m[1], 10), ref));
-  }
-
-  // "7/30" (US: month/day) or "30/7" (ES/CA: day/month) depending on locale.
-  const slashRe = /\b(\d{1,2})\/(\d{1,2})\b/;
-  const slashMatch = slashRe.exec(input);
-  if (slashMatch) {
-    const first = parseInt(slashMatch[1], 10);
-    const second = parseInt(slashMatch[2], 10);
-    // ES/CA read d/m; default (en and anything else) stays m/d for backward compatibility.
-    const [month, day] = locale === "es" || locale === "ca" ? [second - 1, first] : [first - 1, second];
-    const d = new Date(ref.getFullYear(), month, day);
-    if (d < ref) d.setFullYear(d.getFullYear() + 1);
-    return { date: d, match: slashMatch[0], monthOnly: false, index: slashMatch.index };
-  }
-
-  // "2026-07-30"
-  const isoRe = /\b(\d{4})-(\d{2})-(\d{2})\b/;
-  const isoMatch = isoRe.exec(input);
-  if (isoMatch) {
-    return {
-      date: parse(isoMatch[0], "yyyy-MM-dd", ref),
-      match: isoMatch[0],
-      monthOnly: false,
-      index: isoMatch.index,
-    };
-  }
+  const explicit = findExplicitDate(input, ref, locale);
+  if (explicit) return explicit;
 
   // A bare month name, e.g. "until June" — resolves to the end of that month.
   for (const words of languages) {
@@ -370,9 +396,52 @@ function findDate(input: string, ref: Date, locale: DateLocale): FoundDate | nul
   return null;
 }
 
-function monthDayDate(monthWord: string, day: number, ref: Date): Date {
-  const month = MONTH_INDEX[monthWord.toLowerCase()]!;
+/** A date written with its day number: "3 march", "march 3", "3/11", "2026-07-30". */
+function findExplicitDate(input: string, ref: Date, locale: DateLocale): FoundDate | null {
+  let m: RegExpExecArray | null;
+  for (const language of LANGUAGE_CHAIN[locale]) {
+    const words = DATE_WORDS[language];
+    if ((m = words.monthDay.exec(input))) return found(m, monthDayDate(m[1], parseInt(m[2], 10), ref));
+    if ((m = words.dayMonth.exec(input))) return found(m, monthDayDate(m[2], parseInt(m[1], 10), ref));
+  }
+
+  // "7/30" (US: month/day) or "30/7" (ES/CA: day/month) depending on locale.
+  const slashRe = /\b(\d{1,2})\/(\d{1,2})\b/;
+  const slashMatch = slashRe.exec(input);
+  if (slashMatch) {
+    const first = parseInt(slashMatch[1], 10);
+    const second = parseInt(slashMatch[2], 10);
+    // ES/CA read d/m; default (en and anything else) stays m/d for backward compatibility.
+    let [month, day] = locale === "es" || locale === "ca" ? [second, first] : [first, second];
+    // "28/12" can only be read one way round, whatever the language.
+    if (month > 12) [month, day] = [day, month];
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return { date: upcoming(month - 1, day, ref), match: slashMatch[0], monthOnly: false, index: slashMatch.index };
+    }
+  }
+
+  // "2026-07-30"
+  const isoRe = /\b(\d{4})-(\d{2})-(\d{2})\b/;
+  const isoMatch = isoRe.exec(input);
+  if (isoMatch) {
+    return {
+      date: parse(isoMatch[0], "yyyy-MM-dd", ref),
+      match: isoMatch[0],
+      monthOnly: false,
+      index: isoMatch.index,
+    };
+  }
+
+  return null;
+}
+
+/** This year's date, or next year's once the day is over (today itself is still upcoming). */
+function upcoming(month: number, day: number, ref: Date): Date {
   const d = new Date(ref.getFullYear(), month, day);
-  if (d < ref) d.setFullYear(d.getFullYear() + 1);
+  if (d < startOfDay(ref)) d.setFullYear(d.getFullYear() + 1);
   return d;
+}
+
+function monthDayDate(monthWord: string, day: number, ref: Date): Date {
+  return upcoming(MONTH_INDEX[monthWord.toLowerCase()]!, day, ref);
 }

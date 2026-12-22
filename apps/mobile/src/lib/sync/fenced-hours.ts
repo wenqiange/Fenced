@@ -1,4 +1,10 @@
-import { applySyncedState, getAppState, setRemoteId, type FencedHourSchedule } from "../local-store";
+import {
+  applySyncedState,
+  getAppState,
+  getDefaultFence,
+  setRemoteId,
+  type FencedHourSchedule,
+} from "../local-store";
 import {
   deleteRemote,
   findLocal,
@@ -8,7 +14,7 @@ import {
   type Client,
   type PushHandler,
 } from "./common";
-import { mergeRemote } from "./merge";
+import { dropTwins, mergeRemote } from "./merge";
 import { enqueue, hasPendingUpsert, pendingCreateMap, pendingDeleteRemoteIds } from "./outbox";
 
 interface RemoteFencedHour {
@@ -81,6 +87,22 @@ export async function pullFencedHours(client: Client): Promise<void> {
       updatedAt: toIso(r.updatedAt)!,
     }),
   });
-  applySyncedState({ fencedHours: rows });
-  for (const h of pushBack) enqueue("fencedHour", h.id, "upsert", h.remoteId);
+  const fenceOf = (h: FencedHourSchedule) =>
+    getAppState().fences.some((f) => f.id === h.fenceId) ? h.fenceId : (getDefaultFence()?.id ?? null);
+  const kept = dropTwins(rows, (h) =>
+    JSON.stringify([
+      h.label,
+      fenceOf(h),
+      [...h.daysOfWeek].sort(),
+      h.startTime,
+      h.endTime,
+      h.strictDelayMinutes,
+      h.enabled,
+      [...h.skippedDates].sort(),
+    ]),
+  );
+  applySyncedState({ fencedHours: kept });
+  // An identical schedule adds nothing, so its twin goes from the server too.
+  for (const h of rows) if (h.remoteId && !kept.includes(h)) enqueue("fencedHour", h.id, "delete", h.remoteId);
+  for (const h of pushBack) if (kept.includes(h)) enqueue("fencedHour", h.id, "upsert", h.remoteId);
 }

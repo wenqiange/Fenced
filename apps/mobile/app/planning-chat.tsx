@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TextInput,
   Pressable,
@@ -10,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { Text } from "../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -17,7 +17,7 @@ import type { PlanningChatReply } from "@fenced/ai/client";
 import { PLANNING_TOOL_ALLOWLIST } from "@fenced/ai/client";
 import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
-import { canUseLlmUi } from "../src/lib/ai-access";
+import { useAiUi } from "../src/hooks/use-ai";
 import { useTranslation } from "../src/lib/i18n";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../src/lib/theme";
 
@@ -34,7 +34,7 @@ export default function PlanningChatScreen() {
   const styles = useThemedStyles(createStyles);
   const auth = useAuth();
   const api = useApi();
-  const llmOk = canUseLlmUi("llm-planning-chat");
+  const llmOk = useAiUi("llm-planning-chat");
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "assistant",
@@ -118,7 +118,7 @@ export default function PlanningChatScreen() {
       </View>
 
       <Text style={styles.banner}>
-        {tr("chat.banner", { tools: PLANNING_TOOL_ALLOWLIST.join(", ") })}
+        {tr("chat.banner")}
       </Text>
 
       <ScrollView contentContainerStyle={styles.scroll}>

@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput } from "react-native";
+import { View, StyleSheet, ScrollView, Pressable, TextInput } from "react-native";
+import { Text } from "../../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { FencedBlocking } from "@fenced/blocking";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
 import { pushOnboardingProfile } from "../../src/lib/sync/profile";
@@ -57,7 +59,7 @@ export default function ProfileDetailsScreen() {
           <Text style={styles.profileMeta}>
             {auth.isSignedIn
               ? auth.mode === "neon"
-                ? tr("details.signedInNeon")
+                ? tr("details.signedIn")
                 : tr("details.devUser")
               : tr("details.notSignedIn")}
           </Text>
@@ -87,8 +89,8 @@ export default function ProfileDetailsScreen() {
           <Text style={styles.sectionTitle}>{tr("details.accountInfoSection")}</Text>
           <View style={styles.list}>
             <View style={[styles.row, styles.rowBorder]}>
-              <Text style={styles.label}>{tr("details.authProvider")}</Text>
-              <Text style={styles.val}>{auth.mode === "neon" ? "Neon Auth" : tr("details.devAuth")}</Text>
+              <Text style={styles.label}>{tr("details.email")}</Text>
+              <Text style={styles.val}>{auth.user?.email ?? "—"}</Text>
             </View>
             <View style={[styles.row, styles.rowBorder]}>
               <Text style={styles.label}>{tr("details.ageBand")}</Text>
@@ -99,8 +101,8 @@ export default function ProfileDetailsScreen() {
               <Text style={styles.val}>{tr(onboarding.completed ? "details.statusComplete" : "details.statusInProgress")}</Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>{tr("details.practiceMode")}</Text>
-              <Text style={styles.val}>{tr(onboarding.practiceMode ? "details.enabled" : "details.disabled")}</Text>
+              <Text style={styles.label}>{tr("details.blocking")}</Text>
+              <Text style={styles.val}>{tr(onboarding.practiceMode || FencedBlocking.isSandbox() ? "details.blockingOff" : "details.blockingOn")}</Text>
             </View>
           </View>
         </View>

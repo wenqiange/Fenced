@@ -82,6 +82,28 @@ export function remainingMs(s: ActiveSession, now: Date): number {
   return Math.max(0, new Date(s.endsAt).getTime() - now.getTime());
 }
 
+/**
+ * Every focus block still to come (the current one included) as flat
+ * [start, end, …] epoch milliseconds, for the platform shield to follow alone.
+ */
+export function shieldWindows(s: ActiveSession): number[] {
+  const windows: number[] = [];
+  let cycle = s.cycleIndex;
+  let start = new Date(s.phaseStartedAt).getTime();
+  let end = new Date(s.endsAt).getTime();
+  if (s.phase === "break") {
+    cycle += 1;
+    start = end;
+    end = start + s.durationMinutes * MIN;
+  }
+  for (; cycle < s.totalCycles; cycle++) {
+    windows.push(start, end);
+    start = end + s.breakMinutes * MIN;
+    end = start + s.durationMinutes * MIN;
+  }
+  return windows;
+}
+
 /** 0..1 progress through the current phase. */
 export function phaseProgress(s: ActiveSession, now: Date): number {
   const start = new Date(s.phaseStartedAt).getTime();

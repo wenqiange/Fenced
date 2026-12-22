@@ -1,5 +1,15 @@
+import { addDays } from "date-fns";
 import type { Priority } from "@fenced/core";
-import { applyTime, extractDate, extractTime, type DateLocale } from "./datetime";
+import {
+  applyTime,
+  endOfDueDay,
+  extractDate,
+  extractRelativeTime,
+  extractTime,
+  extractTonight,
+  type DateLocale,
+} from "./datetime";
+import { nextOccurrence } from "./next-occurrence";
 import { extractRecurrence } from "./recurrence";
 import type { Ambiguity, ParsedRecurrence, ParsedTask } from "./types";
 
@@ -96,9 +106,23 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
 
   // Time extraction runs before estimate so "a les 17h" / "at 5pm" is not eaten as an estimate
   let dueAt: Date | null = null;
-  const timeResult = extractTime(remaining);
+  const relative = extractRelativeTime(remaining, ref);
+  if (relative) {
+    dueAt = relative.date;
+    remaining = remaining.replace(relative.match, " ");
+  }
+  const timeResult = relative ? null : extractTime(remaining);
   if (timeResult) {
     remaining = remaining.replace(timeResult.match, " ");
+  }
+  const tonight = relative ? null : extractTonight(remaining);
+  if (tonight) {
+    remaining = remaining.replace(tonight, " ");
+    dueAt = applyTime(ref, 21, 0);
+    if (timeResult?.meridiemAssumed) {
+      if (timeResult.hours < 12) timeResult.hours += 12;
+      timeResult.meridiemAssumed = false;
+    }
   }
 
   let estimateMinutes: number | null = null;
@@ -135,14 +159,15 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
     }
   }
 
-  const dateResult = extractDate(remaining, ref, locale);
+  const dateResult = dueAt ? null : extractDate(remaining, ref, locale);
   if (dateResult) {
-    dueAt = dateResult.date;
+    dueAt = endOfDueDay(dateResult.date);
     remaining = remaining.replace(dateResult.match, "");
   }
 
   if (timeResult) {
-    dueAt = applyTime(dueAt ?? ref, timeResult.hours, timeResult.minutes);
+    const start = applyTime(dueAt ?? ref, timeResult.hours, timeResult.minutes);
+    dueAt = !dueAt && recurrence ? firstOccurrence(recurrence, start, ref) : start;
     if (timeResult.meridiemAssumed) {
       const hour12 = timeResult.hours > 12 ? timeResult.hours - 12 : timeResult.hours;
       const rawText = timeResult.match.trim();
@@ -185,6 +210,17 @@ export function parseTaskInput(input: string, referenceDate?: Date, locale: Date
     ambiguities,
     isAmbiguous: ambiguities.length > 0,
   };
+}
+
+/** "every monday 10:00" typed on a Thursday starts next Monday, not today. */
+function firstOccurrence(recurrence: ParsedRecurrence, today: Date, ref: Date): Date {
+  if (recurrence.byDay.length === 0 && recurrence.byMonthDay.length === 0) {
+    return today > ref ? today : addDays(today, 1);
+  }
+  // The interval counts from the first occurrence, so it plays no part in finding it.
+  const rule = recurrence.rrule.replace(/;INTERVAL=\d+/, "");
+  const from = addDays(today, today > ref ? -1 : 0);
+  return nextOccurrence(rule, from, from) ?? today;
 }
 
 /**

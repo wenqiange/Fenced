@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import Animated, { FadeIn, FadeInUp } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
+import { parseTaskInput } from "@fenced/nlp";
 import { FencedBlocking, sandboxAppsFor, type SandboxApp } from "@fenced/blocking";
 import { radii } from "@fenced/ui";
 import { FenceAssemblyView, type FenceState } from "../src/components/fence";
@@ -15,7 +16,7 @@ import { useNow } from "../src/hooks/use-now";
 import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
 import { hapticPanelComplete, hapticPicketDrop, hapticRelease } from "../src/lib/haptics";
-import { useTranslation } from "../src/lib/i18n";
+import { activeLanguage, useTranslation } from "../src/lib/i18n";
 import { formatTimeWithArticle } from "../src/lib/i18n/format";
 import {
   addTask,
@@ -154,7 +155,8 @@ function SessionBody() {
       FencedBlocking.onShieldHit((e) => {
         const cur = getAppState().activeSession;
         if (!cur) return;
-        setActiveSession({ ...cur, shieldHits: cur.shieldHits + 1 });
+        // A simulated attempt is a demo: it must not reach the statistics.
+        if (!e.simulated) setActiveSession({ ...cur, shieldHits: cur.shieldHits + 1 });
         setShield({ appName: e.appName });
       }),
     [],
@@ -272,6 +274,7 @@ function SessionBody() {
   const until = formatTimeWithArticle(new Date(session.endsAt));
   const fenceState: FenceState = onBreak ? "complete" : "building";
   const sandbox = FencedBlocking.isSandbox();
+  const blocking = !sandbox && !session.practice;
   const passes = passesLeft(now);
 
   return (
@@ -321,7 +324,7 @@ function SessionBody() {
           {formatClock(left)}
         </Txt>
         <Txt variant="callout" tone="muted" align="center" numeric>
-          {onBreak ? tr("live.breakUntil", { time: until }) : tr("live.focusUntil", { time: until })}
+          {onBreak ? tr(blocking ? "live.breakUntil" : "live.breakUntilPractice", { time: until }) : tr(blocking ? "live.focusUntil" : "live.focusUntilPractice", { time: until })}
           {!muted && focusSound !== "silence" ? ` · ${tr(`sounds.${focusSound}.label`)}` : ""}
         </Txt>
 
@@ -376,7 +379,6 @@ function SessionBody() {
               </Txt>
             </AnimatedPressable>
           )}
-          <View style={{ flex: 1 }} />
           <AnimatedPressable onPress={openLeave} accessibilityLabel={tr("live.leaveEarly")} style={s.quiet}>
             <Txt variant="callout" tone="muted">
               {session.strictDelayMinutes > 0
@@ -411,13 +413,14 @@ function SessionBody() {
             label={tr("live.parkCta")}
             onPress={() => {
               if (parkedThought.trim()) {
+                const parsed = parseTaskInput(parkedThought.trim(), undefined, activeLanguage());
                 addTask({
-                  title: parkedThought.trim(),
-                  priority: "none",
-                  tags: ["parked"],
-                  dueAt: null,
-                  estimateMinutes: null,
-                  rrule: null,
+                  title: parsed.title || parkedThought.trim(),
+                  priority: parsed.priority,
+                  tags: [...new Set([...parsed.tags, tr("live.parkTag")])],
+                  dueAt: parsed.dueAt ? parsed.dueAt.toISOString() : null,
+                  estimateMinutes: parsed.estimateMinutes,
+                  rrule: parsed.rrule,
                 });
                 hapticPicketDrop();
                 setParkedList((prev) => [...prev, parkedThought.trim()]);
@@ -511,7 +514,7 @@ function SessionSummary({
               }}
             >
               <Txt variant="label" tone="accent">
-                #parked ({parkedThoughts.length})
+                {tr("summary.parked", { count: parkedThoughts.length })}
               </Txt>
               {parkedThoughts.map((thought, idx) => (
                 <Txt key={`${idx}-${thought}`} variant="callout" numberOfLines={2}>
@@ -531,8 +534,10 @@ function SessionSummary({
 
           <View style={s.stats}>
             <Stat value={focusedLabel} label={tr("summary.focused")} />
-            <Stat value={String(hits)} label={tr("summary.hits", { count: hits })} />
-            <Stat value={`~${hits * MINUTES_PER_INTERCEPT}m`} label={tr("summary.reclaimed")} />
+            {!entry.practice && !FencedBlocking.isSandbox() && (
+              <Stat value={String(hits)} label={tr("summary.hits", { count: hits })} />
+            )}
+            {hits > 0 && <Stat value={`~${hits * MINUTES_PER_INTERCEPT}m`} label={tr("summary.reclaimed")} />}
           </View>
           {hits > 0 && (
             <Txt variant="caption" tone="muted" align="center">
@@ -617,7 +622,7 @@ const styles = (t: ThemeColors) =>
       backgroundColor: t.breachSoft,
     },
     bottom: { paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
-    bottomRow: { flexDirection: "row", alignItems: "center" },
+    bottomRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 12 },
     quiet: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
     summaryScroll: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 16 },
     summaryFooter: { paddingHorizontal: 24, paddingVertical: 12, borderTopWidth: 1, borderColor: t.borderSubtle },

@@ -1,10 +1,12 @@
-import { Platform, View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import { Platform, View, StyleSheet, Pressable, ScrollView } from "react-native";
+import { Text } from "../../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { FencedBlocking } from "@fenced/blocking";
 import { FenceDemo } from "../../src/components/fence";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
+import { ensureDefaultFence, updateFence } from "../../src/lib/local-store";
 import { resolveNextDeferredRoute } from "../../src/lib/onboarding-flow";
 import {
   getOnboardingState,
@@ -23,8 +25,13 @@ export default function ExplainerScreen() {
 
   async function grant() {
     const status = await FencedBlocking.requestAuthorization();
-    const categories = getOnboardingState().categories;
-    await FencedBlocking.presentAppPicker(categories);
+    // Android just opened Settings, for the first of two switches. Stay here so
+    // the button is still there for the next one, or to move on.
+    if (caps.platform === "android" && !caps.practiceOnly && status !== "approved") return;
+    if (caps.platform === "ios" && status === "approved") {
+      const fence = ensureDefaultFence(getOnboardingState().categories);
+      updateFence(fence.id, await FencedBlocking.presentAppPicker(fence));
+    }
 
     const practice = status !== "approved" || caps.practiceOnly;
     setPracticeMode(practice);

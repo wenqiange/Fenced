@@ -123,7 +123,7 @@ and after any manual sync.
    - `APP_OAUTH_RETURN_URL` — must match the app's `openAuthSessionAsync` return
      URL. Expo Go needs the `exp://…/--/calendar-connected` form.
 5. Apply the schema: `pnpm -C apps/api db:push`
-6. Schedule `POST /api/cron/calendar-sync` (Bearer `CRON_SECRET`) — hourly is fine.
+6. Schedule `POST /api/cron/calendar-sync` (Bearer `CRON_SECRET`) — `.github/workflows/cron.yml` already does.
 
 **Verification lead time.** Calendar scopes are *sensitive*, so Google requires
 OAuth verification plus brand review before the consent screen leaves testing

@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateLoadScore,
+  daytimeGaps,
   planDeadlineGravity,
   computeEnergyCurve,
   rebuildDay,
@@ -56,6 +57,37 @@ describe("@fenced/core - Moat Features F1 to F8", () => {
     assert.equal(placements[0].durationMinutes + placements[1].durationMinutes, 90);
     // The later block has higher gravitational pull
     assert.ok(placements[1].gravitationalPull >= placements[0].gravitationalPull);
+  });
+
+  it("F2: daytimeGaps skips nights and busy time", () => {
+    const gaps = daytimeGaps({
+      from: new Date(2026, 2, 10, 20, 0),
+      to: new Date(2026, 2, 11, 23, 0),
+      busy: [{ startAt: new Date(2026, 2, 11, 12, 0), endAt: new Date(2026, 2, 11, 13, 0) }],
+    });
+    assert.deepEqual(
+      gaps.map((g) => [g.startAt.getDate(), g.startAt.getHours(), g.endAt.getHours()]),
+      [
+        [10, 20, 21],
+        [11, 9, 12],
+        [11, 13, 21],
+      ],
+    );
+  });
+
+  it("F2: a single long gap takes several blocks with breaks", () => {
+    const now = new Date(2026, 2, 10, 9, 0);
+    const placements = planDeadlineGravity({
+      taskDueAt: new Date(2026, 2, 10, 18, 0),
+      estimateMinutes: 130,
+      now,
+      freeGaps: [{ startAt: now, endAt: new Date(2026, 2, 10, 17, 0) }],
+    });
+    assert.equal(placements.reduce((sum, p) => sum + p.durationMinutes, 0), 130);
+    assert.ok(placements.length >= 3);
+    for (let i = 1; i < placements.length; i++) {
+      assert.ok(placements[i].startAt.getTime() - placements[i - 1].endAt.getTime() >= 15 * 60_000);
+    }
   });
 
   it("F5: computeEnergyCurve and rebuildDay place tasks in peak biological windows", () => {

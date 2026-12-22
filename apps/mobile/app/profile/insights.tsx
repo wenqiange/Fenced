@@ -13,7 +13,7 @@ import { useAppSelector } from "../../src/hooks/use-app-state";
 import { useProgress } from "../../src/hooks/use-progress";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
-import { canUseLlmUi } from "../../src/lib/ai-access";
+import { useAiUi } from "../../src/hooks/use-ai";
 import { getInsightsEmptyState } from "../../src/lib/empty-states";
 import { useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatHour, formatHourWithArticle } from "../../src/lib/i18n/format";
@@ -58,7 +58,7 @@ export default function InsightsScreen() {
     [history]
   );
   const api = useApi();
-  const llmOk = canUseLlmUi("llm-weekly-coach");
+  const llmOk = useAiUi("llm-weekly-coach");
   const [brief, setBrief] = useState<WeeklyCoachBrief | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

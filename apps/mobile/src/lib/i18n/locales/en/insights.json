@@ -59,8 +59,8 @@
     "error": "Coach unavailable — the numbers above are still the source of truth."
   },
   "notice": {
-    "ios": "We can't see what you do in your apps. Apple doesn't tell us. Blocked attempts are counted on this phone.",
-    "other": "App names for blocked attempts are stored on this phone only."
+    "ios": "We can't see what you do in your apps. Apple doesn't tell us. Blocked attempts are counted on this device.",
+    "other": "App names for blocked attempts are stored on this device only."
   },
   "recent": {
     "title": "Recent sessions",

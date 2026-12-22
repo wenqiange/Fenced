@@ -162,3 +162,16 @@ export async function fetchAllCursorPages<T, C>(
   }
   return { rows: out, truncated: true };
 }
+
+/**
+ * Keeps one of each set of identical rows. The server's wins over a local-only
+ * one, then the lowest id, so every device keeps the same row.
+ */
+export function dropTwins<T extends { remoteId: string | null }>(rows: T[], keyOf: (row: T) => string): T[] {
+  const kept = new Map<string, T>();
+  for (const row of rows) {
+    const other = kept.get(keyOf(row));
+    if (!other || (row.remoteId && (!other.remoteId || row.remoteId < other.remoteId))) kept.set(keyOf(row), row);
+  }
+  return rows.filter((row) => kept.get(keyOf(row)) === row);
+}

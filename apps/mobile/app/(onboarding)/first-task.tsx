@@ -8,7 +8,7 @@ import { HIT_TARGET, radii } from "@fenced/ui";
 import { AnimatedPressable, Button, Chip, FenceCard, Txt } from "../../src/components/ui";
 import { hapticSelection, hapticTaskCheck } from "../../src/lib/haptics";
 import { useLanguage, useTranslation } from "../../src/lib/i18n";
-import { formatDateTime } from "../../src/lib/i18n/format";
+import { formatDue } from "../../src/lib/i18n/format";
 import { addTask, getTaskById, updateTask } from "../../src/lib/local-store";
 import { getOnboardingState, setFirstTaskId } from "../../src/lib/onboarding-state";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -123,7 +123,7 @@ export default function FirstTaskScreen() {
                 {parsed.dueAt && (
                   <Meta
                     icon="calendar-outline"
-                    text={formatDateTime(parsed.dueAt, { month: "short", day: "numeric" })}
+                    text={formatDue(parsed.dueAt, { month: "short", day: "numeric" })}
                   />
                 )}
                 {parsed.estimateMinutes != null && (

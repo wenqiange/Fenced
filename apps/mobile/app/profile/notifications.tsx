@@ -1,11 +1,14 @@
-import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Switch } from "react-native";
+import React, { useEffect, useState } from "react";
+import { AppState, Linking, Platform, View, StyleSheet, ScrollView, Pressable, Switch } from "react-native";
+import { Text } from "../../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useAppState } from "../../src/hooks/use-app-state";
 import { useTranslation } from "../../src/lib/i18n";
 import { updateUserSettings } from "../../src/lib/local-store";
+import { rescheduleNotices } from "../../src/lib/notification-runtime";
+import { notifierPermission, requestNotifierPermission, type NotifierPermission } from "../../src/lib/notifier";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
 
 export default function NotificationsScreen() {
@@ -15,13 +18,31 @@ export default function NotificationsScreen() {
   const { state } = useAppState();
   const notifs = state.settings.notifications;
 
-  const toggleSetting = (key: keyof typeof notifs) => {
-    updateUserSettings({
-      notifications: {
-        ...notifs,
-        [key]: !notifs[key],
-      },
-    });
+  const [permission, setPermission] = useState<NotifierPermission | null>(null);
+  const granted = permission === "granted";
+  const blocked = permission === "denied" || permission === "unsupported";
+
+  useEffect(() => {
+    const refresh = () => void notifierPermission().then(setPermission);
+    refresh();
+    // The user may come back from the system settings with it changed.
+    const sub = AppState.addEventListener("change", (s) => s === "active" && refresh());
+    return () => sub.remove();
+  }, []);
+
+  const setSetting = async (key: keyof typeof notifs, on: boolean) => {
+    if (on && !granted) {
+      const next = await requestNotifierPermission();
+      setPermission(next);
+      if (next !== "granted") return;
+      // Without permission both switches read as off, so only this one turns on.
+      updateUserSettings({
+        notifications: { sessionReminders: false, scheduledHoursAlerts: false, [key]: true },
+      });
+      rescheduleNotices();
+      return;
+    }
+    updateUserSettings({ notifications: { ...notifs, [key]: on } });
   };
 
   return (
@@ -46,6 +67,20 @@ export default function NotificationsScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{tr("notifications.section")}</Text>
+          {permission && (!granted || Platform.OS === "web") && (
+            <Text style={styles.notice}>
+              {tr(`notifications.permission.${granted ? "tabOpen" : permission}`)}
+            </Text>
+          )}
+          {permission === "denied" && Platform.OS !== "web" && (
+            <Pressable
+              style={styles.settingsLink}
+              onPress={() => void Linking.openSettings()}
+              accessibilityRole="button"
+            >
+              <Text style={styles.settingsText}>{tr("notifications.openSettings")}</Text>
+            </Pressable>
+          )}
           <View style={styles.list}>
             <View style={[styles.row, styles.rowBorder]}>
               <View style={{ flex: 1 }}>
@@ -53,47 +88,28 @@ export default function NotificationsScreen() {
                 <Text style={styles.rowSub}>{tr("notifications.sessionRemindersSub")}</Text>
               </View>
               <Switch
-                value={notifs.sessionReminders}
-                onValueChange={() => toggleSetting("sessionReminders")}
-                trackColor={{ false: t.border, true: t.primary }}
-              />
-            </View>
-
-            <View style={[styles.row, styles.rowBorder]}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>{tr("notifications.streakTitle")}</Text>
-                <Text style={styles.rowSub}>{tr("notifications.streakSub")}</Text>
-              </View>
-              <Switch
-                value={notifs.streakAlerts}
-                onValueChange={() => toggleSetting("streakAlerts")}
-                trackColor={{ false: t.border, true: t.primary }}
-              />
-            </View>
-
-            <View style={[styles.row, styles.rowBorder]}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>{tr("notifications.scheduledTitle")}</Text>
-                <Text style={styles.rowSub}>{tr("notifications.scheduledSub")}</Text>
-              </View>
-              <Switch
-                value={notifs.scheduledHoursAlerts}
-                onValueChange={() => toggleSetting("scheduledHoursAlerts")}
+                value={granted && notifs.sessionReminders}
+                disabled={blocked}
+                onValueChange={(on) => void setSetting("sessionReminders", on)}
+                accessibilityLabel={tr("notifications.sessionRemindersTitle")}
                 trackColor={{ false: t.border, true: t.primary }}
               />
             </View>
 
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>{tr("notifications.dailySummaryTitle")}</Text>
-                <Text style={styles.rowSub}>{tr("notifications.dailySummarySub")}</Text>
+                <Text style={styles.rowTitle}>{tr("notifications.scheduledTitle")}</Text>
+                <Text style={styles.rowSub}>{tr("notifications.scheduledSub")}</Text>
               </View>
               <Switch
-                value={notifs.dailySummary}
-                onValueChange={() => toggleSetting("dailySummary")}
+                value={granted && notifs.scheduledHoursAlerts}
+                disabled={blocked}
+                onValueChange={(on) => void setSetting("scheduledHoursAlerts", on)}
+                accessibilityLabel={tr("notifications.scheduledTitle")}
                 trackColor={{ false: t.border, true: t.primary }}
               />
             </View>
+
           </View>
         </View>
       </ScrollView>
@@ -142,6 +158,9 @@ const createStyles = (t: ThemeColors) =>
       textTransform: "uppercase",
       letterSpacing: 0.5,
     },
+    notice: { fontSize: 13, color: t.textMuted, marginBottom: 12, lineHeight: 18 },
+    settingsLink: { minHeight: 44, justifyContent: "center", marginBottom: 8 },
+    settingsText: { fontSize: 15, fontWeight: "600", color: t.accent },
     list: {
       backgroundColor: t.surface,
       borderRadius: 12,

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { isDateOnly } from "@fenced/nlp";
 import { Ionicons } from "@expo/vector-icons";
 import { radii } from "@fenced/ui";
 import { EventSheet, type EventDraft } from "../../src/components/calendar/EventSheet";
@@ -13,7 +14,7 @@ import { cellAtPoint, layoutDay, monthMatrix } from "../../src/lib/calendar-grid
 import { getCalendarEmptyState } from "../../src/lib/empty-states";
 import { useLanguage, useTranslation } from "../../src/lib/i18n";
 import { formatDate, formatTime, formatTimeWithArticle, formatWeekdayInitial } from "../../src/lib/i18n/format";
-import { getFencedHoursForToday, parseHour, updateTask, type LocalCalendarEvent } from "../../src/lib/local-store";
+import { getFencedHoursForToday, parseHour, updateTask, type LocalCalendarEvent, type LocalTask } from "../../src/lib/local-store";
 import { fencedHourDisplayLabel } from "../../src/lib/session-label";
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -34,6 +35,9 @@ function startOfWeek(d: Date): Date {
   return x;
 }
 
+const dueOn = (tasks: LocalTask[], day: Date) =>
+  tasks.filter((x) => !x.completed && x.dueAt && sameDay(new Date(x.dueAt), day));
+
 export default function CalendarScreen() {
   useLanguage(); // this tab stays mounted while the language changes
   const { t: tr } = useTranslation(["calendar", "common"]);
@@ -42,6 +46,17 @@ export default function CalendarScreen() {
   const [mode, setMode] = useState<ViewMode>("day");
   const [selected, setSelected] = useState(() => new Date());
   const [draft, setDraft] = useState<EventDraft | null>(null);
+  // Opened from a plan (task sheet, auto-schedule): show the day it was placed on.
+  const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
+  useEffect(() => {
+    if (!dateParam) return;
+    const target = new Date(`${dateParam}T00:00:00`);
+    if (!Number.isNaN(target.getTime())) {
+      setSelected(target);
+      setMode("day");
+    }
+    router.setParams({ date: undefined });
+  }, [dateParam]);
   const events = useAppSelector((st) => st.calendarEvents);
   const tasks = useAppSelector((st) => st.tasks);
   const fencedHours = useAppSelector((st) => st.fencedHours);
@@ -58,32 +73,36 @@ export default function CalendarScreen() {
   const isToday = sameDay(selected, now);
   const dayEvents = useMemo(() => events.filter((e) => sameDay(new Date(e.startAt), selected) && !e.allDay), [events, selected]);
   const allDay = useMemo(() => events.filter((e) => sameDay(new Date(e.startAt), selected) && e.allDay), [events, selected]);
-  const due = useMemo(() => tasks.filter((x) => !x.completed && x.dueAt && sameDay(new Date(x.dueAt), selected)), [tasks, selected]);
+  const due = useMemo(() => dueOn(tasks, selected), [tasks, selected]);
   const placed = useMemo(
     () => layoutDay(dayEvents.map((e) => ({ id: e.id, start: new Date(e.startAt), end: new Date(e.endAt), event: e })), selected),
     [dayEvents, selected],
   );
   const fenced = useMemo(() => getFencedHoursForToday(selected), [fencedHours, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const weekEventCount = useMemo(() => {
+  // Everything the week list shows, so it never says "nothing planned" above real rows.
+  const weekItemCount = useMemo(() => {
     const start = startOfWeek(selected);
-    const keys = new Set<string>();
+    let count = 0;
     for (let i = 0; i < 7; i++) {
       const d = new Date(start);
       d.setDate(d.getDate() + i);
-      keys.add(dateKey(d));
+      count +=
+        events.filter((e) => sameDay(new Date(e.startAt), d)).length +
+        dueOn(tasks, d).length +
+        getFencedHoursForToday(d).length;
     }
-    return events.filter((e) => keys.has(dateKey(new Date(e.startAt)))).length;
-  }, [events, selected]);
+    return count;
+  }, [events, tasks, fencedHours, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const monthEventCount = useMemo(() => {
-    const year = selected.getFullYear();
-    const month = selected.getMonth();
-    return events.filter((e) => {
-      const d = new Date(e.startAt);
-      return d.getFullYear() === year && d.getMonth() === month;
-    }).length;
-  }, [events, selected]);
+  const monthItemCount = useMemo(() => {
+    const month = dateKey(selected).slice(0, 7);
+    const inMonth = (iso: string) => dateKey(new Date(iso)).startsWith(month);
+    return (
+      events.filter((e) => inMonth(e.startAt)).length +
+      tasks.filter((x) => !x.completed && x.dueAt && inMonth(x.dueAt)).length
+    );
+  }, [events, tasks, selected]);
 
   const calendarEmpty = useMemo(
     () =>
@@ -92,9 +111,9 @@ export default function CalendarScreen() {
         dayEventCount: dayEvents.length,
         dayAllDayCount: allDay.length,
         dayFencedCount: fenced.length,
-        periodEventCount: mode === "week" ? weekEventCount : monthEventCount,
+        periodEventCount: mode === "week" ? weekItemCount : monthItemCount,
       }),
-    [mode, dayEvents.length, allDay.length, fenced.length, weekEventCount, monthEventCount],
+    [mode, dayEvents.length, allDay.length, fenced.length, weekItemCount, monthItemCount],
   );
 
   const openNewFocusBlock = () => {
@@ -103,10 +122,11 @@ export default function CalendarScreen() {
     setDraft({ mode: "create", start: d });
   };
 
-  // Open the day view around "now" (or 8am on other days).
+  // Open the day view around "now" (other days: around the first event, or 8am).
   useEffect(() => {
     if (mode !== "day") return;
-    const h = isToday ? Math.max(0, now.getHours() - 1) : 8;
+    const first = placed.length ? Math.floor(Math.min(...placed.map((p) => p.top)) / 60) : 8;
+    const h = isToday ? Math.max(0, now.getHours() - 1) : first;
     requestAnimationFrame(() => scroll.current?.scrollTo({ y: h * HOUR_H, animated: false }));
   }, [mode, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -225,6 +245,7 @@ export default function CalendarScreen() {
                   <Ionicons name="checkbox-outline" size={12} color={t.onAccentSoft} />
                   <Txt variant="caption" numberOfLines={1} style={{ color: t.onAccentSoft }}>
                     {x.title}
+                    {isDateOnly(x.dueAt!) ? "" : ` · ${formatTime(new Date(x.dueAt!))}`}
                   </Txt>
                 </AnimatedPressable>
               ))}
@@ -267,10 +288,15 @@ export default function CalendarScreen() {
                 const top = (parseHour(f.startTime) / 60) * HOUR_H;
                 const height = Math.max(HOUR_H / 2, ((parseHour(f.endTime) - parseHour(f.startTime)) / 60) * HOUR_H);
                 return (
-                  <View key={f.id} pointerEvents="none" style={[s.fenced, { top, height }]}>
-                    <Ionicons name="shield-outline" size={11} color={t.accent} />
-                    <Txt variant="micro" tone="accent" numberOfLines={1}>
-                      {fencedHourDisplayLabel(f.label)}
+                  <View
+                    key={f.id}
+                    pointerEvents="none"
+                    accessibilityLabel={tr("fencedBandA11y", { label: fencedHourDisplayLabel(f.label), start: f.startTime, end: f.endTime })}
+                    style={[s.fenced, { top, height }]}
+                  >
+                    <Ionicons name="shield-outline" size={12} color={t.accent} />
+                    <Txt variant="micro" tone="accent" numeric numberOfLines={1} style={{ flex: 1 }}>
+                      {fencedHourDisplayLabel(f.label)} · {f.startTime}–{f.endTime}
                     </Txt>
                   </View>
                 );
@@ -335,6 +361,7 @@ export default function CalendarScreen() {
           selected={selected}
           onSelect={setSelected}
           events={events}
+          tasks={tasks}
           onOpen={(e) => setDraft({ mode: "edit", event: e })}
           empty={calendarEmpty === "week-empty"}
           onPlanBlock={openNewFocusBlock}
@@ -426,6 +453,7 @@ function WeekView({
   selected,
   onSelect,
   events,
+  tasks,
   onOpen,
   empty,
   onPlanBlock,
@@ -433,6 +461,7 @@ function WeekView({
   selected: Date;
   onSelect: (d: Date) => void;
   events: LocalCalendarEvent[];
+  tasks: LocalTask[];
   onOpen: (e: LocalCalendarEvent) => void;
   empty: boolean;
   onPlanBlock: () => void;
@@ -464,6 +493,8 @@ function WeekView({
       )}
       {days.map((d) => {
         const list = events.filter((e) => sameDay(new Date(e.startAt), d));
+        const due = dueOn(tasks, d);
+        const fenced = getFencedHoursForToday(d);
         const isSel = sameDay(d, selected);
         return (
           <View key={dateKey(d)} style={s.weekRow}>
@@ -476,7 +507,24 @@ function WeekView({
               </Txt>
             </Pressable>
             <View style={{ flex: 1, gap: 6, paddingVertical: 4 }}>
-              {list.length === 0 ? (
+              {fenced.map((f) => (
+                <View key={f.id} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Ionicons name="shield-outline" size={12} color={t.accent} />
+                  <Txt variant="micro" tone="accent" numeric numberOfLines={1} style={{ flex: 1 }}>
+                    {fencedHourDisplayLabel(f.label)} · {f.startTime}–{f.endTime}
+                  </Txt>
+                </View>
+              ))}
+              {due.map((x) => (
+                <AnimatedPressable key={x.id} onPress={() => router.push(`/task/${x.id}`)} style={[s.stripItem, { maxWidth: "100%", backgroundColor: t.accentSoft }]}>
+                  <Ionicons name="checkbox-outline" size={12} color={t.onAccentSoft} />
+                  <Txt variant="caption" numberOfLines={1} style={{ flex: 1, color: t.onAccentSoft }}>
+                    {x.title}
+                    {isDateOnly(x.dueAt!) ? "" : ` · ${formatTime(new Date(x.dueAt!))}`}
+                  </Txt>
+                </AnimatedPressable>
+              ))}
+              {list.length + due.length + fenced.length === 0 ? (
                 <Txt variant="caption" tone="muted" style={{ paddingTop: 10 }}>
                   —
                 </Txt>
@@ -524,12 +572,18 @@ const createStyles = (t: ThemeColors) =>
     hourLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: t.border },
     fenced: {
       position: "absolute",
-      left: GUTTER - 4,
-      width: 4,
-      borderRadius: 2,
-      backgroundColor: t.pineGlow,
-      flexDirection: "column",
-      overflow: "visible",
+      left: GUTTER,
+      right: 8,
+      borderRadius: radii.sm,
+      borderLeftWidth: 3,
+      borderLeftColor: t.pineGlow,
+      backgroundColor: t.accentTint,
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 4,
+      paddingHorizontal: 6,
+      paddingTop: 4,
+      overflow: "hidden",
     },
     event: {
       flex: 1,

@@ -12,7 +12,7 @@ import {
   isAiEnabled,
 } from "@fenced/ai";
 import type { AgeBand } from "@fenced/core";
-import { router, authedProcedure } from "../init";
+import { router, authedProcedure, publicProcedure } from "../init";
 import { getAiRuntime } from "../../ai-runtime";
 import { enforceAiQuota } from "../../ai-quota";
 
@@ -45,6 +45,9 @@ function ageBandFromCtx(ageBand: string | undefined): AgeBand | null {
 }
 
 export const aiRouter = router({
+  /** Lets the client hide AI buttons on servers without a provider key. */
+  status: publicProcedure.query(() => ({ enabled: getAiRuntime() !== null })),
+
   /** Adult-only NLP fallback. Returns ParsedTask-shaped JSON; never writes tasks. */
   parseTask: authedProcedure
     .input(

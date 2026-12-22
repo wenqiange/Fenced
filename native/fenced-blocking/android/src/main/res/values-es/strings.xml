@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="fenced_channel">Sesión de foco en marcha</string>
+  <string name="fenced_notification">Las apps que elegiste están en pausa hasta que termine.</string>
+  <string name="fenced_paused">Esta app está en pausa durante tu sesión de foco.</string>
+  <string name="fenced_return">Volver a concentrarme</string>
+  <string name="fenced_picker_title">Apps que quieres bloquear</string>
+</resources>

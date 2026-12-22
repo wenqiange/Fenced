@@ -1,15 +1,28 @@
 import { useEffect, useRef } from "react";
-import { AppState, type AppStateStatus } from "react-native";
-import { evaluateClassMode } from "@fenced/core";
+import { AppState, Platform, type AppStateStatus } from "react-native";
 import { FencedBlocking } from "@fenced/blocking";
-import { getAppState, setActiveSession } from "./local-store";
+import { getAppState, isAppStateHydrated, setActiveSession } from "./local-store";
 import { advance, isShieldPaused } from "./session-engine";
-import { finishSession, resumeShield, setBreakShield } from "./session-actions";
+import { finishSession, resumeShield, setBreakShield, shieldSelectionFor } from "./session-actions";
 import { shouldCompleteFirstSession } from "./onboarding-flow";
-import { getOnboardingState, markFirstSessionCompleted } from "./onboarding-state";
+import { getOnboardingState, isOnboardingHydrated, markFirstSessionCompleted, setPracticeMode } from "./onboarding-state";
 import { isTutorialMiniSession } from "./tutorial-state";
 import { hapticPanelComplete } from "./haptics";
 import { playSfx } from "./sound-engine";
+import { standingShield } from "./standing-shield";
+
+/**
+ * Permissions are switched on and off in system Settings, outside the app, so
+ * whether sessions really block is re-read each time the app comes back.
+ */
+async function refreshPracticeMode() {
+  if (FencedBlocking.isSandbox()) return;
+  const status = await FencedBlocking.getAuthorizationStatus();
+  // iOS reports notDetermined for a moment after launch.
+  if (Platform.OS === "ios" && status === "notDetermined") return;
+  const practice = status !== "approved";
+  if (isOnboardingHydrated() && getOnboardingState().practiceMode !== practice) setPracticeMode(practice);
+}
 
 /**
  * Headless root runtime managing session lifecycle and wall-clock state.
@@ -20,36 +33,30 @@ import { playSfx } from "./sound-engine";
  */
 export function SessionRuntime() {
   const lastState = useRef<AppStateStatus>(AppState.currentState);
-  const classShieldArmed = useRef(false);
+  /** What the platform was last told to follow while no session runs; null = unknown. */
+  const standing = useRef<string | null>(null);
 
   useEffect(() => {
-    function classModeTick() {
-      const schedule = getAppState().classSchedule;
-      if (!schedule?.enabled) {
-        if (classShieldArmed.current) {
-          classShieldArmed.current = false;
-          void FencedBlocking.clearShield();
-        }
-        return;
-      }
-      const status = evaluateClassMode(schedule, new Date());
-      if (status.shieldShouldArm && !classShieldArmed.current) {
-        classShieldArmed.current = true;
-        void FencedBlocking.applyShield();
-      } else if (!status.shieldShouldArm && classShieldArmed.current) {
-        classShieldArmed.current = false;
-        void FencedBlocking.clearShield();
-      }
+    /** Hands scheduled blocks and Class Mode to the platform, which follows them with the app closed. */
+    function standingTick() {
+      const next = standingShield(getAppState(), new Date());
+      const selection = shieldSelectionFor(next?.fenceId ?? null);
+      const key = next ? JSON.stringify([selection, next.windows]) : "";
+      if (key === standing.current) return;
+      standing.current = key;
+      void (next ? FencedBlocking.applyShield(selection, next.windows) : FencedBlocking.clearShield());
     }
 
     function tick() {
+      // Before the store loads, "no session" would lower a running shield.
+      if (!isAppStateHydrated()) return;
       const cur = getAppState().activeSession;
-      // Class Mode only governs the shield when no explicit focus session is
-      // running — a manually started session always takes priority.
+      // A manually started session always takes priority over the schedule.
       if (!cur) {
-        classModeTick();
+        standingTick();
         return;
       }
+      standing.current = null;
       const now = new Date();
 
       // Check if emergency pass expired while shield was paused
@@ -80,8 +87,12 @@ export function SessionRuntime() {
 
     const subscription = AppState.addEventListener("change", (nextState) => {
       if (lastState.current.match(/inactive|background/) && nextState === "active") {
-        // App returned to foreground: immediately reconcile wall-clock state
+        // App returned to foreground: immediately reconcile wall-clock state.
+        // Permissions may have been granted meanwhile, so arm the schedule again.
+        standing.current = null;
         tick();
+        void refreshPracticeMode();
+        void FencedBlocking.drainShieldHits();
       }
       lastState.current = nextState;
     });

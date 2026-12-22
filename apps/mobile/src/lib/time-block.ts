@@ -4,7 +4,6 @@ import {
   type AgeBand,
   type AutoScheduleResult,
   type BusyInterval,
-  type PlacementReason,
   type ProposedBlock,
   type ProposeTimeBlocksResult,
   type SchedulableTask,
@@ -55,9 +54,11 @@ export function fencedHoursAsWindows(day: Date): BusyInterval[] {
 }
 
 export function busyEventsForDay(day: Date): BusyInterval[] {
-  const key = localDateKey(day);
+  const from = atMinutes(day, 0);
+  const to = atMinutes(day, 24 * 60);
   return getAppState()
-    .calendarEvents.filter((e) => localDateKey(new Date(e.startAt)) === key)
+    // An all-day event (a holiday, a birthday) does not take up the hours.
+    .calendarEvents.filter((e) => !e.allDay && new Date(e.startAt) < to && new Date(e.endAt) > from)
     .map((e) => ({
       startAt: new Date(e.startAt),
       endAt: new Date(e.endAt),
@@ -136,15 +137,18 @@ export function proposeSchedule(
       day.getMonth() === now.getMonth() &&
       day.getDate() === now.getDate();
 
-    let windows = fencedHoursAsWindows(day);
-    if (knobs.protectFencedHours && windows.length === 0) {
-      // No fenced hours — fall through to day window; packer still runs.
-      windows = [];
+    // Every free hour of the day counts; Fenced Hours extend it (evenings, early mornings).
+    const windows = fencedHoursAsWindows(day);
+    if (!knobs.protectFencedHours || windows.length === 0) {
+      windows.push({
+        startAt: atMinutes(day, (knobs.dayStartHour ?? 9) * 60),
+        endAt: atMinutes(day, (knobs.dayEndHour ?? 18) * 60),
+      });
     }
 
     return {
       day,
-      windows: windows.length > 0 ? windows : undefined,
+      windows,
       busy: busyEventsForDay(day),
       earliest: sameDay ? now : undefined,
     };
@@ -181,8 +185,6 @@ export function proposeSchedule(
     completedTaskIds,
     bufferMinutes: 5,
     minBlockMinutes: 15,
-    dayStartHour: knobs.dayStartHour ?? 9,
-    dayEndHour: knobs.dayEndHour ?? 18,
     maxDailyMinutes,
   });
 }
@@ -221,30 +223,18 @@ export function summarizeForReplanAdvice(
     freeMinutes: result.days.reduce((s, d) => s + d.freeMinutes, 0),
     usedMinutes: result.days.reduce((s, d) => s + d.usedMinutes, 0),
     reasonCounts,
-    unplaced: result.unplaced.map((u) => ({
-      title: u.title,
+    // The API rejects the whole request above these limits (ReplanSummaryInputSchema).
+    unplaced: result.unplaced.slice(0, 30).map((u) => ({
+      title: u.title.slice(0, 80),
       unmetMinutes: u.unmetMinutes,
       reason: u.reason,
     })),
-    tags: [...tags].slice(0, 20),
+    tags: [...tags].map((tag) => tag.slice(0, 40)).slice(0, 20),
   };
 }
 
 export function formatBlockRange(block: Pick<ProposedBlock, "startAt" | "endAt">): string {
   return `${formatTime(block.startAt)} – ${formatTime(block.endAt)}`;
-}
-
-export function describePlacementReason(reason: PlacementReason): string | null {
-  switch (reason) {
-    case "spillover":
-      return "Moved later — earlier days were full";
-    case "after-due":
-      return "After the due date — earlier gaps were full";
-    case "blocked":
-      return "Waiting on another task";
-    default:
-      return null;
-  }
 }
 
 export function groupBlocksByDay(blocks: ScheduledBlock[]): Array<{

@@ -308,16 +308,27 @@ function findBestGap(
   return bestFit >= 0 ? bestFit : largest;
 }
 
+/** Clips to the day and merges overlaps, so two identical windows are one gap. */
 function clampIntervals(intervals: BusyInterval[], day: Date): BusyInterval[] {
   const dayStart = day.getTime();
   const dayEnd = dayStart + 24 * 60 * 60 * 1000;
-  return intervals
+  const clipped = intervals
     .map((interval) => ({
       startAt: new Date(Math.max(interval.startAt.getTime(), dayStart)),
       endAt: new Date(Math.min(interval.endAt.getTime(), dayEnd)),
     }))
     .filter((interval) => interval.endAt.getTime() > interval.startAt.getTime())
     .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+  const merged: BusyInterval[] = [];
+  for (const interval of clipped) {
+    const last = merged[merged.length - 1];
+    if (last && interval.startAt <= last.endAt) {
+      if (interval.endAt > last.endAt) last.endAt = interval.endAt;
+    } else {
+      merged.push(interval);
+    }
+  }
+  return merged;
 }
 
 function startOfLocalDay(d: Date): Date {

@@ -21,56 +21,81 @@ function expectDue(input: string, title: string, expected: string | null, ref = 
 
 describe("@fenced/nlp - Spanish, Catalan and English dates", () => {
   it("parses today and tomorrow", () => {
-    expectDue("comprar pan hoy", "comprar pan", "2-12 10:00");
-    expectDue("comprar pa avui", "comprar pa", "2-12 10:00");
-    expectDue("comprar pan mañana", "comprar pan", "2-13 10:00");
-    expectDue("comprar pa demà", "comprar pa", "2-13 10:00");
-    expectDue("buy bread tomorrow", "buy bread", "2-13 10:00");
+    expectDue("comprar pan hoy", "comprar pan", "2-12 23:59");
+    expectDue("comprar pa avui", "comprar pa", "2-12 23:59");
+    expectDue("comprar pan mañana", "comprar pan", "2-13 23:59");
+    expectDue("comprar pa demà", "comprar pa", "2-13 23:59");
+    expectDue("buy bread tomorrow", "buy bread", "2-13 23:59");
   });
 
   it("parses the day after tomorrow", () => {
-    expectDue("llamar a Ana pasado mañana", "llamar a Ana", "2-14 10:00");
-    expectDue("trucar a l'Anna passat demà", "trucar a l'Anna", "2-14 10:00");
-    expectDue("trucar a l'Anna demà passat", "trucar a l'Anna", "2-14 10:00");
-    expectDue("call Ana the day after tomorrow", "call Ana", "2-14 10:00");
+    expectDue("llamar a Ana pasado mañana", "llamar a Ana", "2-14 23:59");
+    expectDue("trucar a l'Anna passat demà", "trucar a l'Anna", "2-14 23:59");
+    expectDue("trucar a l'Anna demà passat", "trucar a l'Anna", "2-14 23:59");
+    expectDue("call Ana the day after tomorrow", "call Ana", "2-14 23:59");
   });
 
   it("strips a capitalized date, as phone keyboards write the first word", () => {
-    expectDue("Pasado mañana llamar", "llamar", "2-14 10:00");
-    expectDue("Demà trucar", "trucar", "2-13 10:00");
-    expectDue("Tomorrow submit PR", "submit PR", "2-13 10:00");
+    expectDue("Pasado mañana llamar", "llamar", "2-14 23:59");
+    expectDue("Demà trucar", "trucar", "2-13 23:59");
+    expectDue("Tomorrow submit PR", "submit PR", "2-13 23:59");
   });
 
   it("parses a weekday as its next occurrence", () => {
-    expectDue("dentista el lunes", "dentista", "2-16 10:00");
-    expectDue("dentista para el miércoles", "dentista", "2-18 10:00");
-    expectDue("dentista dilluns", "dentista", "2-16 10:00");
-    expectDue("informe per dimecres", "informe", "2-18 10:00");
-    expectDue("dentist on monday", "dentist", "2-16 10:00");
+    expectDue("dentista el lunes", "dentista", "2-16 23:59");
+    expectDue("dentista para el miércoles", "dentista", "2-18 23:59");
+    expectDue("dentista dilluns", "dentista", "2-16 23:59");
+    expectDue("informe per dimecres", "informe", "2-18 23:59");
+    expectDue("dentist on monday", "dentist", "2-16 23:59");
   });
 
   it("reads a weekday named on that same weekday as next week's", () => {
-    expectDue("dentista el lunes", "dentista", "2-23 10:00", MONDAY);
-    expectDue("dentista dilluns", "dentista", "2-23 10:00", MONDAY);
-    expectDue("dentist on monday", "dentist", "2-23 10:00", MONDAY);
-    expectDue("dentista el martes", "dentista", "2-17 10:00", MONDAY);
+    expectDue("dentista el lunes", "dentista", "2-23 23:59", MONDAY);
+    expectDue("dentista dilluns", "dentista", "2-23 23:59", MONDAY);
+    expectDue("dentist on monday", "dentist", "2-23 23:59", MONDAY);
+    expectDue("dentista el martes", "dentista", "2-17 23:59", MONDAY);
   });
 
   it("parses relative days", () => {
-    expectDue("entregar en 2 días", "entregar", "2-14 10:00");
-    expectDue("lliurar en 2 dies", "lliurar", "2-14 10:00");
-    expectDue("lliurar d'aquí a tres dies", "lliurar", "2-15 10:00");
-    expectDue("entregar en 1 día", "entregar", "2-13 10:00");
-    expectDue("submit in 2 days", "submit", "2-14 10:00");
+    expectDue("entregar en 2 días", "entregar", "2-14 23:59");
+    expectDue("lliurar en 2 dies", "lliurar", "2-14 23:59");
+    expectDue("lliurar d'aquí a tres dies", "lliurar", "2-15 23:59");
+    expectDue("entregar en 1 día", "entregar", "2-13 23:59");
+    expectDue("submit in 2 days", "submit", "2-14 23:59");
     expectDue("leer el libro en un día", "leer el libro en un día", null);
   });
 
   it("parses months by their full names", () => {
-    expectDue("pagar el 15 de agosto", "pagar", "8-15 0:00");
-    expectDue("pagar el 15 de diciembre", "pagar", "12-15 0:00");
-    expectDue("pagar el 3 de març", "pagar", "3-3 0:00");
-    expectDue("pagar el 3 d'abril", "pagar", "4-3 0:00");
-    expectDue("pay on 3 september", "pay", "9-3 0:00");
+    expectDue("pagar el 15 de agosto", "pagar", "8-15 23:59");
+    expectDue("pagar el 15 de diciembre", "pagar", "12-15 23:59");
+    expectDue("pagar el 3 de març", "pagar", "3-3 23:59");
+    expectDue("pagar el 3 d'abril", "pagar", "4-3 23:59");
+    expectDue("pay on 3 september", "pay", "9-3 23:59");
+  });
+
+  it("reads yesterday, a weekday next to its date, tonight and hours from now", () => {
+    expectDue("pagar ayer", "pagar", "2-11 23:59");
+    expectDue("pagar ahir", "pagar", "2-11 23:59");
+    expectDue("pay yesterday", "pay", "2-11 23:59");
+    expectDue("dentista lunes 28/12", "dentista", "12-28 23:59");
+    expectDue("dentista el lunes 28 de diciembre a las 17", "dentista", "12-28 17:00");
+    expectDue("cenar esta noche", "cenar", "2-12 21:00");
+    expectDue("sopar aquesta nit a les 10", "sopar", "2-12 22:00");
+    expectDue("call Ana in 2 hours", "call Ana", "2-12 12:00");
+    expectDue("llamar en 30 minutos", "llamar", "2-12 10:30");
+    expectDue("trucar d'aquí a dues hores", "trucar", "2-12 12:00");
+  });
+
+  it("keeps today's own date in this year", () => {
+    assert.equal(parseTaskInput("pagar 12/2", THURSDAY, "es").dueAt?.getFullYear(), 2026);
+  });
+
+  it("starts a series on its next occurrence", () => {
+    expectDue("yoga cada lunes 10:00", "yoga", "2-16 10:00");
+    expectDue("yoga cada jueves 18:00", "yoga", "2-12 18:00");
+    expectDue("yoga cada jueves 9:00", "yoga", "2-19 9:00");
+    expectDue("regar cada día 9:00", "regar", "2-13 9:00");
+    expectDue("retro every 2 weeks on monday 10:00", "retro", "2-16 10:00");
   });
 
   it("does not take the morning for tomorrow", () => {
@@ -86,14 +111,14 @@ describe("@fenced/nlp - Language resolution", () => {
   };
 
   it("tries the app language's words before the others", () => {
-    assert.deepEqual(parse("ver Today Show mañana", "es"), ["ver Today Show", "2-13 10:00"]);
-    assert.deepEqual(parse("veure Today Show demà", "ca"), ["veure Today Show", "2-13 10:00"]);
-    assert.deepEqual(parse("read Hoy magazine tomorrow", "en"), ["read Hoy magazine", "2-13 10:00"]);
+    assert.deepEqual(parse("ver Today Show mañana", "es"), ["ver Today Show", "2-13 23:59"]);
+    assert.deepEqual(parse("veure Today Show demà", "ca"), ["veure Today Show", "2-13 23:59"]);
+    assert.deepEqual(parse("read Hoy magazine tomorrow", "en"), ["read Hoy magazine", "2-13 23:59"]);
   });
 
   it("falls back from Catalan to Spanish before English, and from Spanish to Catalan", () => {
-    assert.deepEqual(parse("Today Show mañana", "ca"), ["Today Show", "2-13 10:00"]);
-    assert.deepEqual(parse("Today Show demà", "es"), ["Today Show", "2-13 10:00"]);
+    assert.deepEqual(parse("Today Show mañana", "ca"), ["Today Show", "2-13 23:59"]);
+    assert.deepEqual(parse("Today Show demà", "es"), ["Today Show", "2-13 23:59"]);
   });
 
   it("reads a numeric end date in the app language's order", () => {

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Fenced",
     "slug": "fenced",
-    "version": "0.0.1",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "fenced",
@@ -37,7 +37,7 @@
       ]
     },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "sitemap": false }],
       "expo-font",
       "expo-secure-store",
       "@bacons/apple-targets",

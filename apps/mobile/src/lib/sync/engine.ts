@@ -109,7 +109,7 @@ function armRetryTimer() {
 
 /**
  * Full sync: parents are pulled first so a fresh device adopts the server's
- * default fence instead of minting a duplicate, then local changes go up,
+ * default fence and schedule instead of minting duplicates, then local changes go up,
  * then everything else comes down.
  */
 export async function fullSync(): Promise<void> {
@@ -125,10 +125,10 @@ export async function fullSync(): Promise<void> {
   };
   await step("fences", pullFences);
   await step("projects", pullProjects);
+  await step("fencedHours", pullFencedHours);
   await flushOutbox();
   await step("tasks", pullTasks);
   await step("calendar", pullCalendarEvents);
-  await step("fencedHours", pullFencedHours);
   await step("sessions", pullSessions);
   // Pulls may have queued newer-local rows to push back.
   await flushOutbox();

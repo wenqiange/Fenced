@@ -25,5 +25,10 @@
     "rooms": "Rooms",
     "you": "You",
     "startFocusA11y": "Start a focus session"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "body": "The link may be old or mistyped.",
+    "cta": "Go to Today"
   }
 }

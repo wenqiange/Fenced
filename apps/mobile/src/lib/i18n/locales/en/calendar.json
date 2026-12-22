@@ -55,14 +55,14 @@
     "tryWeekCta": "Try next 7 days",
     "openCalendarCta": "Open Calendar",
     "title": "Auto-schedule",
-    "lede": "Deterministic plan — no model places blocks. AI may only suggest preferences; you still review and accept.",
+    "lede": "Fenced fits your tasks into the free time in your calendar. Nothing is saved until you accept.",
     "horizonToday": "Today",
     "horizonWeek": "Next 7 days",
     "summary_one": "{{count}} block · {{minutes}}m selected",
     "summary_other": "{{count}} blocks · {{minutes}}m selected",
     "freeInRange": "{{minutes}}m free in range",
     "proposedMinutes": "{{minutes}}m proposed",
-    "aiPrefsApplied": "AI prefs applied",
+    "aiPrefsApplied": "AI suggestions applied",
     "aiSuggests": "AI suggests",
     "explainAndAdvise": "Explain & advise",
     "signInForAdvice": "Sign in for AI advice",
@@ -71,7 +71,7 @@
     "adviceError": "AI advice unavailable offline or for this account.",
     "batchTag": "batch #{{tag}}",
     "splitChip": "Split {{index}}/{{total}}",
-    "notesAi": "Scheduled with AI advice (deterministic packer)",
+    "notesAi": "Planned with AI suggestions",
     "notesAuto": "Auto-scheduled from Tasks",
     "couldNotFit": "Could not fit",
     "unplacedBlocked": "blocked by another task",
@@ -86,18 +86,24 @@
       "spillover": "Moved later — earlier days were full",
       "after-due": "After the due date — earlier gaps were full",
       "blocked": "Waiting on another task"
+    },
+    "prefs": {
+      "prefer-mornings": "mornings first",
+      "prefer-afternoons": "afternoons first",
+      "protect-fenced-hours": "only in fenced hours",
+      "defer-low-priority": "low priority later"
     }
   },
   "chat": {
     "title": "Planning chat",
-    "welcome": "I can suggest how to plan — I never write your calendar. Ask me to propose a schedule or parse a task.",
+    "welcome": "I can suggest how to plan your day or turn a sentence into a task. What do you need to get done?",
     "error": "Chat unavailable. Local schedule still works from Tasks → Schedule.",
-    "denied": "Planning chat is adult-only. Minors keep the local parser and deterministic scheduler with no model involved.",
-    "banner": "AI suggests · system decides. Tools: {{tools}}. No calendar writes.",
+    "denied": "The planning chat is not available on this account. You can still plan from Tasks → Schedule.",
+    "banner": "I only suggest. Your calendar changes when you accept.",
     "proposeTitle": "Suggested: propose schedule",
-    "proposeBody": "Opens the deterministic review sheet with soft preferences — nothing is written until you Accept.",
+    "proposeBody": "Opens the plan with these preferences. Nothing is saved until you accept.",
     "parseTitle": "Suggested task text",
-    "parseHint": "Paste into Tasks to parse locally (or Ask AI there). Not auto-created.",
+    "parseHint": "Paste it into Tasks to add it.",
     "placeholder": "Ask for a plan…",
     "signInPlaceholder": "Sign in to chat"
   },
@@ -108,7 +114,7 @@
     "signInNotice": "Sign in to link a calendar — connections are stored on your account, not on this device.",
     "loadError": "Could not load connections",
     "ageBlocked": "Linking an outside calendar is not available on this account. Fenced keeps younger accounts' schedules on Fenced only. You can still export an .ics file from Export calendar.",
-    "notConfigured": "Google Calendar is not configured on this server yet. Ask an admin to set GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET and CALENDAR_TOKEN_KEY.",
+    "notConfigured": "Google Calendar sync is not available yet. You can export your calendar in the meantime.",
     "neverSynced": "Never synced",
     "lastSynced": "Last synced {{time}}",
     "primaryCalendar": "Primary calendar",
@@ -206,5 +212,6 @@
       "sharingUnavailableTitle": "Sharing unavailable",
       "sharingUnavailableBody": "The file was saved to {{uri}}, but this device has no share sheet."
     }
-  }
+  },
+  "fencedBandA11y": "{{label}}, fenced from {{start}} to {{end}}"
 }

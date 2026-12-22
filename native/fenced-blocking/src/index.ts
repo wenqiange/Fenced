@@ -54,14 +54,21 @@ export interface NativeFencedBlocking {
   /** Android only: opens Settings › Usage access. */
   openUsageAccessSettings?(): Promise<void>;
   /** iOS: FamilyActivityPicker. Android: in-app list of launchable packages. */
-  presentAppPicker(preselectedCategories: string[]): Promise<ShieldSelection>;
-  /** iOS: ManagedSettingsStore.shield = selection. Android: start monitor. */
-  applyShield(selection: ShieldSelection): Promise<{ applied: boolean }>;
+  presentAppPicker(preselectedCategories: string[], selectedApps: string[]): Promise<ShieldSelection>;
+  /**
+   * iOS: ManagedSettingsStore.shield = selection. Android: start monitor.
+   * `windows` is a flat [start, end, …] list of epoch milliseconds, one pair per
+   * focus block. The platform follows it alone: JS is suspended or dead while
+   * the user is in another app, and an unended shield would never come down.
+   */
+  applyShield(selection: ShieldSelection, windows: number[]): Promise<{ applied: boolean }>;
   clearShield(): Promise<void>;
   /** Emergency pass: lift the shield, re-apply automatically after N s. */
   pauseShield?(seconds: number): Promise<void>;
   /** Syncs the user's custom shield quote to iOS App Group / Android SharedPreferences. */
   setCustomShieldMessage?(message: string): Promise<void>;
+  /** iOS: hits recorded by the shield extension while the app was closed. */
+  drainShieldHits?(): Promise<number>;
   addListener?(event: "onShieldHit", cb: (e: ShieldHitEvent) => void): { remove(): void };
 }
 
@@ -72,6 +79,8 @@ export interface SandboxApp {
   name: string;
   /** Ionicons glyph; the app renders it. */
   icon: string;
+  /** Android package names; an app missing on the phone is simply never seen. */
+  android?: string[];
 }
 
 export interface SandboxCategory {
@@ -88,11 +97,11 @@ export const SANDBOX_CATALOG: SandboxCategory[] = [
     label: "Social",
     icon: "people-outline",
     apps: [
-      { id: "instagram", name: "Instagram", icon: "logo-instagram" },
-      { id: "facebook", name: "Facebook", icon: "logo-facebook" },
-      { id: "x", name: "X", icon: "logo-twitter" },
-      { id: "snapchat", name: "Snapchat", icon: "logo-snapchat" },
-      { id: "reddit", name: "Reddit", icon: "logo-reddit" },
+      { id: "instagram", name: "Instagram", icon: "logo-instagram", android: ["com.instagram.android"] },
+      { id: "facebook", name: "Facebook", icon: "logo-facebook", android: ["com.facebook.katana", "com.facebook.lite"] },
+      { id: "x", name: "X", icon: "logo-twitter", android: ["com.twitter.android"] },
+      { id: "snapchat", name: "Snapchat", icon: "logo-snapchat", android: ["com.snapchat.android"] },
+      { id: "reddit", name: "Reddit", icon: "logo-reddit", android: ["com.reddit.frontpage"] },
     ],
   },
   {
@@ -100,9 +109,9 @@ export const SANDBOX_CATALOG: SandboxCategory[] = [
     label: "Short-form Video",
     icon: "play-circle-outline",
     apps: [
-      { id: "tiktok", name: "TikTok", icon: "logo-tiktok" },
-      { id: "youtube", name: "YouTube", icon: "logo-youtube" },
-      { id: "twitch", name: "Twitch", icon: "logo-twitch" },
+      { id: "tiktok", name: "TikTok", icon: "logo-tiktok", android: ["com.zhiliaoapp.musically", "com.ss.android.ugc.trill"] },
+      { id: "youtube", name: "YouTube", icon: "logo-youtube", android: ["com.google.android.youtube"] },
+      { id: "twitch", name: "Twitch", icon: "logo-twitch", android: ["tv.twitch.android.app"] },
     ],
   },
   {
@@ -110,9 +119,9 @@ export const SANDBOX_CATALOG: SandboxCategory[] = [
     label: "Games",
     icon: "game-controller-outline",
     apps: [
-      { id: "clash", name: "Clash Royale", icon: "game-controller-outline" },
-      { id: "candy", name: "Candy Crush", icon: "game-controller-outline" },
-      { id: "roblox", name: "Roblox", icon: "cube-outline" },
+      { id: "clash", name: "Clash Royale", icon: "game-controller-outline", android: ["com.supercell.clashroyale"] },
+      { id: "candy", name: "Candy Crush", icon: "game-controller-outline", android: ["com.king.candycrushsaga"] },
+      { id: "roblox", name: "Roblox", icon: "cube-outline", android: ["com.roblox.client"] },
     ],
   },
   {
@@ -120,9 +129,9 @@ export const SANDBOX_CATALOG: SandboxCategory[] = [
     label: "Messaging",
     icon: "chatbubbles-outline",
     apps: [
-      { id: "whatsapp", name: "WhatsApp", icon: "logo-whatsapp" },
-      { id: "discord", name: "Discord", icon: "logo-discord" },
-      { id: "telegram", name: "Telegram", icon: "paper-plane-outline" },
+      { id: "whatsapp", name: "WhatsApp", icon: "logo-whatsapp", android: ["com.whatsapp"] },
+      { id: "discord", name: "Discord", icon: "logo-discord", android: ["com.discord"] },
+      { id: "telegram", name: "Telegram", icon: "paper-plane-outline", android: ["org.telegram.messenger"] },
     ],
   },
   {
@@ -130,8 +139,8 @@ export const SANDBOX_CATALOG: SandboxCategory[] = [
     label: "News",
     icon: "newspaper-outline",
     apps: [
-      { id: "news", name: "News", icon: "newspaper-outline" },
-      { id: "flipboard", name: "Flipboard", icon: "book-outline" },
+      { id: "news", name: "News", icon: "newspaper-outline", android: ["com.google.android.apps.magazines"] },
+      { id: "flipboard", name: "Flipboard", icon: "book-outline", android: ["flipboard.app"] },
     ],
   },
   {
@@ -139,8 +148,8 @@ export const SANDBOX_CATALOG: SandboxCategory[] = [
     label: "Shopping",
     icon: "bag-handle-outline",
     apps: [
-      { id: "amazon", name: "Amazon", icon: "logo-amazon" },
-      { id: "temu", name: "Temu", icon: "pricetag-outline" },
+      { id: "amazon", name: "Amazon", icon: "logo-amazon", android: ["com.amazon.mShop.android.shopping"] },
+      { id: "temu", name: "Temu", icon: "pricetag-outline", android: ["com.einnovation.temu"] },
     ],
   },
   {
@@ -149,7 +158,7 @@ export const SANDBOX_CATALOG: SandboxCategory[] = [
     icon: "globe-outline",
     apps: [
       { id: "safari", name: "Safari", icon: "compass-outline" },
-      { id: "chrome", name: "Chrome", icon: "logo-chrome" },
+      { id: "chrome", name: "Chrome", icon: "logo-chrome", android: ["com.android.chrome"] },
     ],
   },
 ];
@@ -162,6 +171,24 @@ export function sandboxAppsFor(selection: ShieldSelection): SandboxApp[] {
     }
   }
   return out;
+}
+
+const CATALOG_APPS = SANDBOX_CATALOG.flatMap((c) => c.apps);
+
+/** True for our own app ids; anything else names an app on this one device. */
+export function isCatalogApp(token: string): boolean {
+  return CATALOG_APPS.some((a) => a.id === token);
+}
+
+/** Catalog ids and whole categories as the package names Android reports. */
+export function toAndroidPackages(selection: ShieldSelection): string[] {
+  const known = sandboxAppsFor(selection).flatMap((a) => a.android ?? []);
+  return [...new Set([...known, ...selection.appTokens.filter((t) => !isCatalogApp(t))])];
+}
+
+/** The reverse, so an app picked from the phone's list lights up in ours. */
+export function fromAndroidPackages(packages: string[]): string[] {
+  return [...new Set(packages.map((p) => CATALOG_APPS.find((a) => a.android?.includes(p))?.id ?? p))];
 }
 
 // ─── Module ─────────────────────────────────────────────────────────────────
@@ -182,6 +209,7 @@ class FencedBlockingModule {
   private active = false;
   private pausedUntil = 0;
   private selection: ShieldSelection = { appTokens: [], categoryTokens: [] };
+  private windows: number[] = [];
   private listeners = new Set<Listener>();
   private nativeSub: { remove(): void } | null = null;
 
@@ -229,16 +257,31 @@ class FencedBlockingModule {
     await this.native()?.openUsageAccessSettings?.();
   }
 
-  async presentAppPicker(preselectedCategories: string[] = []): Promise<ShieldSelection> {
+  /** Lets the user edit `current` with the platform's own list of apps. */
+  async presentAppPicker(current: ShieldSelection): Promise<ShieldSelection> {
     const n = this.native();
-    this.selection = n
-      ? await n.presentAppPicker(preselectedCategories)
-      : { appTokens: [], categoryTokens: [...preselectedCategories] };
-    return this.selection;
+    if (!n) return current;
+    if (!this.isAndroid()) return n.presentAppPicker(current.categoryTokens, current.appTokens);
+    const own = toAndroidPackages({ appTokens: current.appTokens, categoryTokens: [] });
+    const picked = await n.presentAppPicker(current.categoryTokens, own);
+    return { ...picked, appTokens: fromAndroidPackages(picked.appTokens) };
   }
 
-  async applyShield(selection?: ShieldSelection): Promise<{ applied: boolean; practice: boolean }> {
-    if (selection) this.selection = selection;
+  private isAndroid(): boolean {
+    return getRN()?.Platform?.OS === "android";
+  }
+
+  private raise(n: NativeFencedBlocking): Promise<{ applied: boolean }> {
+    const selection = this.isAndroid()
+      ? { ...this.selection, appTokens: toAndroidPackages(this.selection) }
+      : this.selection;
+    return n.applyShield(selection, this.windows);
+  }
+
+  /** `windows`: see NativeFencedBlocking.applyShield. */
+  async applyShield(selection: ShieldSelection, windows: number[]): Promise<{ applied: boolean; practice: boolean }> {
+    this.selection = selection;
+    this.windows = windows;
     this.active = true;
     this.pausedUntil = 0;
     const n = this.native();
@@ -246,7 +289,7 @@ class FencedBlockingModule {
     if (!this.nativeSub && n.addListener) {
       this.nativeSub = n.addListener("onShieldHit", (e) => this.emit(e));
     }
-    const res = await n.applyShield(this.selection);
+    const res = await this.raise(n);
     return { applied: res.applied, practice: false };
   }
 
@@ -273,13 +316,20 @@ class FencedBlockingModule {
     if (n) {
       await n.clearShield();
       setTimeout(() => {
-        if (this.active) void n.applyShield(this.selection);
+        if (this.active) void this.raise(n);
       }, seconds * 1000);
     }
   }
 
+  /** Delivers hits recorded while the app was closed to `onShieldHit` listeners. */
+  async drainShieldHits(): Promise<void> {
+    await this.native()?.drainShieldHits?.();
+  }
+
   isShieldActive(): boolean {
-    return this.active && Date.now() >= this.pausedUntil;
+    const now = Date.now();
+    const inWindow = this.windows.some((start, i) => i % 2 === 0 && now >= start && now < this.windows[i + 1]);
+    return this.active && inWindow && now >= this.pausedUntil;
   }
 
   getSelection(): ShieldSelection {

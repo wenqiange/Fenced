@@ -16,15 +16,19 @@ import android.os.Looper
 /**
  * START_STICKY specialUse foreground service that polls UsageStatsManager
  * every 800ms during an active focus session (no AccessibilityService).
+ *
+ * It follows the stored focus windows by itself, because the JS that started
+ * the session is suspended or gone while the user is in another app.
  */
 class FenceMonitorService : Service() {
   private val handler = Handler(Looper.getMainLooper())
   private var lastInterceptAt = 0L
+  private var lastQueryAt = 0L
+  private var foregroundPkg: String? = null
 
   private val pollRunnable = object : Runnable {
     override fun run() {
-      checkForegroundApp()
-      handler.postDelayed(this, POLL_INTERVAL_MS)
+      if (checkForegroundApp()) handler.postDelayed(this, POLL_INTERVAL_MS)
     }
   }
 
@@ -34,12 +38,7 @@ class FenceMonitorService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    val prefs = getSharedPreferences(FencedBlockingModule.PREFS_NAME, Context.MODE_PRIVATE)
-    if (!prefs.getBoolean(FencedBlockingModule.KEY_ACTIVE, false)) {
-      stopSelf()
-      return START_NOT_STICKY
-    }
-
+    // First, always: Android kills an app whose foreground service skips this.
     startForeground(NOTIFICATION_ID, buildNotification())
     handler.removeCallbacks(pollRunnable)
     handler.post(pollRunnable)
@@ -53,57 +52,67 @@ class FenceMonitorService : Service() {
 
   override fun onBind(intent: Intent?): IBinder? = null
 
-  private fun checkForegroundApp() {
-    val prefs = getSharedPreferences(FencedBlockingModule.PREFS_NAME, Context.MODE_PRIVATE)
-    if (!prefs.getBoolean(FencedBlockingModule.KEY_ACTIVE, false)) {
-      stopSelf()
-      return
-    }
+  /** Returns false once the session is over and the service has stopped. */
+  private fun checkForegroundApp(): Boolean {
+    val state = ShieldState.read(this)
     val now = System.currentTimeMillis()
-    val pausedUntil = prefs.getLong(FencedBlockingModule.KEY_PAUSED_UNTIL, 0L)
-    if (now < pausedUntil) return
-
-    val blocked = prefs.getStringSet(FencedBlockingModule.KEY_BLOCKED_PACKAGES, emptySet()) ?: emptySet()
-    if (blocked.isEmpty()) return
-
-    val foregroundPkg = currentForegroundPackage(now) ?: return
-    if (foregroundPkg == packageName || foregroundPkg == "com.android.settings") return
-
-    if (blocked.contains(foregroundPkg) && now - lastInterceptAt > INTERCEPT_COOLDOWN_MS) {
-      lastInterceptAt = now
-      val overlay = Intent(this, FenceOverlayActivity::class.java).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        putExtra(FenceOverlayActivity.EXTRA_BLOCKED_PACKAGE, foregroundPkg)
-      }
-      startActivity(overlay)
+    if (!state.active || now >= state.endsAt) {
+      ShieldState.clear(this)
+      stopSelf()
+      return false
     }
+
+    // Between scheduled blocks an alarm waits instead of this service.
+    val next = state.nextStart(now)
+    if (!state.inWindow(now) && next != null && next - now > LONGEST_BREAK_MS) {
+      FenceAlarmReceiver.arm(this)
+      stopSelf()
+      return false
+    }
+
+    trackForeground(now)
+    if (!state.isBlockingAt(now)) return true
+
+    val pkg = foregroundPkg ?: return true
+    if (pkg in state.packages && now - lastInterceptAt > INTERCEPT_COOLDOWN_MS) {
+      lastInterceptAt = now
+      startActivity(
+        Intent(this, FenceOverlayActivity::class.java)
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      )
+      FencedBlockingModule.onHit?.invoke(pkg)
+    }
+    return true
   }
 
-  private fun currentForegroundPackage(now: Long): String? {
-    val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return null
-    val events = usm.queryEvents(now - 5_000L, now)
+  /**
+   * Usage events only report changes, so the last app seen stays the current
+   * one until another opens. The first look goes back far enough to find an
+   * app that was already open when the session started.
+   */
+  private fun trackForeground(now: Long) {
+    val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return
+    val from = if (lastQueryAt == 0L) now - FIRST_LOOKBACK_MS else lastQueryAt - QUERY_OVERLAP_MS
+    val events = usm.queryEvents(from, now)
+    lastQueryAt = now
     val event = UsageEvents.Event()
-    var lastPkg: String? = null
     while (events.hasNextEvent()) {
       events.getNextEvent(event)
-      val isResumed = event.eventType == UsageEvents.Event.ACTIVITY_RESUMED ||
-        @Suppress("DEPRECATION") (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND)
-      if (isResumed) {
-        lastPkg = event.packageName
-      }
+      // Same value as ACTIVITY_RESUMED, and available on every supported version.
+      @Suppress("DEPRECATION")
+      if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) foregroundPkg = event.packageName
     }
-    return lastPkg
   }
 
   private fun ensureNotificationChannel() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val mgr = getSystemService(NotificationManager::class.java)
-      val channel = NotificationChannel(
-        CHANNEL_ID,
-        "Active focus session",
-        NotificationManager.IMPORTANCE_LOW
+      getSystemService(NotificationManager::class.java)?.createNotificationChannel(
+        NotificationChannel(
+          CHANNEL_ID,
+          getString(R.string.fenced_channel),
+          NotificationManager.IMPORTANCE_LOW
+        )
       )
-      mgr?.createNotificationChannel(channel)
     }
   }
 
@@ -115,18 +124,21 @@ class FenceMonitorService : Service() {
       Notification.Builder(this)
     }
     return builder
-      .setContentTitle("Fenced focus active")
-      .setContentText("Distracting apps are shielded during your session.")
+      .setContentTitle(getString(R.string.fenced_channel))
+      .setContentText(getString(R.string.fenced_notification))
       .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
       .setOngoing(true)
       .build()
   }
 
   companion object {
-    const val ACTION_START = "com.fenced.blocking.START"
     private const val CHANNEL_ID = "fenced_monitor_channel"
     private const val NOTIFICATION_ID = 4102
     private const val POLL_INTERVAL_MS = 800L
+    private const val LONGEST_BREAK_MS = 60 * 60 * 1000L
     private const val INTERCEPT_COOLDOWN_MS = 1_500L
+    private const val FIRST_LOOKBACK_MS = 60 * 60 * 1000L
+    /** Events can be written slightly late; re-reading a few is harmless. */
+    private const val QUERY_OVERLAP_MS = 2_000L
   }
 }

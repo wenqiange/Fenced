@@ -4,7 +4,7 @@
   "goBack": "Volver",
   "delete": "Eliminar tarea",
   "deleteTitle": "¿Eliminar esta tarea?",
-  "deleteBody": "Se elimina de todos tus dispositivos.",
+  "deleteBody": "También se eliminan sus bloques del calendario, en todos tus dispositivos.",
   "reopen": "Reabrir tarea",
   "complete": "Completar tarea",
   "title": "Título",
@@ -40,7 +40,7 @@
     "planning": "Repartiendo bloques de foco antes de tu fecha límite…",
     "needs": "Añade una fecha límite y una estimación para planificar hacia atrás.",
     "past": "La fecha límite ya ha pasado: cambia primero la fecha.",
-    "noGaps": "No hay huecos libres en el calendario antes de la fecha límite. Libera algo de tiempo primero.",
+    "noGaps": "No hay huecos libres entre las 9:00 y las 21:00 antes de la fecha límite. Libera algo de tiempo primero.",
     "failed": "No se ha podido planificar: revisa tu calendario e inténtalo de nuevo.",
     "created_one": "{{count}} bloque de concentración creado · {{from}} – {{to}}",
     "created_other": "{{count}} bloques de concentración creados · {{from}} – {{to}}",
@@ -83,7 +83,10 @@
     "allDoneCta": "Añadir una tarea",
     "noMatchesTitle": "Ninguna tarea coincide con los filtros",
     "noMatchesBody": "Quita la búsqueda, la etiqueta o el filtro para ver el resto de tus tareas.",
-    "noMatchesCta": "Limpiar filtros"
+    "noMatchesCta": "Limpiar filtros",
+    "noneDoneTitle": "Aún no has terminado ninguna",
+    "noneDoneBody": "Aquí aparecerán las tareas que completes.",
+    "noneDoneCta": "Ver pendientes"
   },
   "sections": {
     "overdue": "Atrasadas",
@@ -132,5 +135,6 @@
       "moveRightA11y": "Mover {{title}} a la columna siguiente"
     }
   },
-  "fenceTime": "Empezar sesión de foco para esta tarea"
+  "fenceTime": "Empezar sesión de foco para esta tarea",
+  "deletedToast": "Tarea eliminada"
 }

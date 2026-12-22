@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchAllCursorPages, fetchAllPages, fetchAllPagesChecked, mergeRemote } from "../merge";
+import { dropTwins, fetchAllCursorPages, fetchAllPages, fetchAllPagesChecked, mergeRemote } from "../merge";
 
 interface L {
   id: string;
@@ -180,4 +180,14 @@ test("fetchAllCursorPages drains keyset pages and flags truncation at maxPages",
   );
   assert.equal(capped.rows.length, 20);
   assert.equal(capped.truncated, true);
+});
+
+test("dropTwins keeps the server row, then the lowest id, in place", () => {
+  const rows = [
+    { remoteId: null, name: "a" },
+    { remoteId: "r2", name: "a" },
+    { remoteId: "r1", name: "a" },
+    { remoteId: null, name: "b" },
+  ];
+  assert.deepEqual(dropTwins(rows, (r) => r.name), [rows[2], rows[3]]);
 });

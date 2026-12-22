@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useAuth } from "../auth";
 import { useApi } from "../api";
@@ -28,12 +28,6 @@ export function SyncBootstrap() {
   const signedInRef = useRef(auth.isSignedIn);
   signedInRef.current = auth.isSignedIn;
 
-  // Local seeding happens regardless of account state.
-  useEffect(() => {
-    if (!isOnboardingHydrated() || !storeReady || !onboarding.completed) return;
-    seedDefaultFencedHour(onboarding.intent, onboarding.categories);
-  }, [storeReady, onboarding.completed, onboarding.intent, onboarding.categories]);
-
   // A live session with no local answers (cleared storage, a new browser) gets
   // them back from the account; this only reads, so it is fine before `allowed`.
   const restore = storeReady && isOnboardingHydrated() && auth.isSignedIn && !onboarding.ageBand;
@@ -42,6 +36,15 @@ export function SyncBootstrap() {
   }, [restore, api]);
 
   const allowed = storeReady && isOnboardingHydrated() && syncAllowed(auth.isSignedIn);
+  const [pulled, setPulled] = useState(false);
+
+  // An account may already have its default fence and schedule, so with sync on
+  // they are only created once the first pull has had its chance.
+  const canSeed = storeReady && isOnboardingHydrated() && auth.isLoaded && (!allowed || pulled);
+  useEffect(() => {
+    if (!canSeed || !onboarding.completed) return;
+    seedDefaultFencedHour(onboarding.intent, onboarding.categories);
+  }, [canSeed, onboarding.completed, onboarding.intent, onboarding.categories]);
 
   useEffect(() => {
     if (!allowed) {
@@ -57,7 +60,7 @@ export function SyncBootstrap() {
       });
       // The server is the authority on consent; it may have just flipped.
       if (syncAllowed(signedInRef.current)) await fullSync();
-    })();
+    })().finally(() => setPulled(true));
 
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") void fullSync();

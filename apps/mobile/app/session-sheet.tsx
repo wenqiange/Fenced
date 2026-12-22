@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -64,7 +64,7 @@ export default function SessionSheetScreen() {
   const t = useThemeColors();
   const { t: tr } = useTranslation(["session", "common"]);
   const s = useThemedStyles(styles);
-  const params = useLocalSearchParams<{ linkedTaskId?: string; circleId?: string; circleName?: string }>();
+  const params = useLocalSearchParams<{ linkedTaskId?: string; minutes?: string; circleId?: string; circleName?: string }>();
   const onboarding = getOnboardingState();
   const tasks = useAppSelector((st) => st.tasks);
   const fences = useAppSelector((st) => st.fences);
@@ -76,8 +76,12 @@ export default function SessionSheetScreen() {
   // recommendation), not at a generic default.
   const linkedEstimate = params.linkedTaskId ? tasks.find((x) => x.id === params.linkedTaskId)?.estimateMinutes ?? null : null;
   const [mode, setMode] = useState<Mode>("single");
+  // The Today card opens this sheet with the exact length it shows.
+  const askedMinutes = Math.round(Number(params.minutes));
   const [minutes, setMinutes] = useState(
-    linkedEstimate != null && linkedEstimate > 0
+    askedMinutes > 0 && askedMinutes <= 240
+      ? askedMinutes
+      : linkedEstimate != null && linkedEstimate > 0
       ? linkedEstimate
       : SINGLE_DURATIONS.includes(intentDefault)
         ? intentDefault
@@ -110,8 +114,14 @@ export default function SessionSheetScreen() {
     if (minutes > 0 && !base.includes(minutes)) base.push(minutes);
     return base.sort((a, b) => a - b);
   }, [selectedEstimate, minutes]);
-  // Picking a task in the picker snaps the duration to its estimate.
+  // Picking a task in the picker snaps the duration to its estimate; the task
+  // the sheet opened with already set it above.
+  const opened = useRef(false);
   useEffect(() => {
+    if (!opened.current) {
+      opened.current = true;
+      return;
+    }
     if (task?.estimateMinutes) setMinutes(task.estimateMinutes);
   }, [task?.estimateMinutes]);
   const fence = fences.find((f) => f.id === fenceId) ?? fences.find((f) => f.isDefault) ?? fences[0];

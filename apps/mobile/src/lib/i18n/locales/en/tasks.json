@@ -4,7 +4,7 @@
   "goBack": "Go back",
   "delete": "Delete task",
   "deleteTitle": "Delete this task?",
-  "deleteBody": "It's removed from every device.",
+  "deleteBody": "Its calendar blocks are deleted too, on all your devices.",
   "reopen": "Reopen task",
   "complete": "Complete task",
   "title": "Title",
@@ -40,7 +40,7 @@
     "planning": "Scheduling focus blocks before your deadline…",
     "needs": "Add a due date and a time estimate to plan backwards from your deadline.",
     "past": "The deadline is in the past — move the due date first.",
-    "noGaps": "No free calendar gaps before the deadline. Free up calendar time first.",
+    "noGaps": "No free time between 9:00 and 21:00 before the deadline. Free up calendar time first.",
     "failed": "Planning failed — check your calendar and try again.",
     "created_one": "{{count}} focus block created · {{from}} – {{to}}",
     "created_other": "{{count}} focus blocks created · {{from}} – {{to}}",
@@ -83,7 +83,10 @@
     "allDoneCta": "Add a task",
     "noMatchesTitle": "No tasks match these filters",
     "noMatchesBody": "Clear your search, tag, or filter to see the rest of your tasks.",
-    "noMatchesCta": "Clear filters"
+    "noMatchesCta": "Clear filters",
+    "noneDoneTitle": "Nothing finished yet",
+    "noneDoneBody": "Tasks you complete show up here.",
+    "noneDoneCta": "See open tasks"
   },
   "sections": {
     "overdue": "Overdue",
@@ -132,5 +135,6 @@
       "moveRightA11y": "Move {{title}} to next column"
     }
   },
-  "fenceTime": "Start a focus session for this task"
+  "fenceTime": "Start a focus session for this task",
+  "deletedToast": "Task deleted"
 }

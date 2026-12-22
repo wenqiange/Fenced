@@ -1,12 +1,12 @@
 import {
   View,
-  Text,
   StyleSheet,
   Pressable,
   ScrollView,
   Switch,
   ActivityIndicator,
 } from "react-native";
+import { Text } from "../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -15,12 +15,13 @@ import type { ScheduledBlock } from "@fenced/core";
 import type { ReplanAdvice, SoftPreference } from "@fenced/ai/client";
 import { EmptyState } from "../src/components/ui";
 import { useAppState } from "../src/hooks/use-app-state";
+import { useAiUi } from "../src/hooks/use-ai";
 import { useOnboarding } from "../src/hooks/use-onboarding";
 import { useAuth } from "../src/lib/auth";
 import { useApi } from "../src/lib/api";
-import { canUseLlmUi } from "../src/lib/ai-access";
 import { getTimeBlockEmptyState } from "../src/lib/empty-states";
 import { useTranslation } from "../src/lib/i18n";
+import { dateKey } from "../src/lib/stats";
 import { addCalendarEvents } from "../src/lib/local-store";
 import {
   formatBlockRange,
@@ -59,7 +60,7 @@ export default function TimeBlockScreen() {
   const [advice, setAdvice] = useState<ReplanAdvice | null>(null);
   const [adviseLoading, setAdviceLoading] = useState(false);
   const [adviceError, setAdviceError] = useState<string | null>(null);
-  const llmOk = canUseLlmUi("llm-replan-advice");
+  const llmOk = useAiUi("llm-replan-advice");
 
   const proposal = useMemo(
     () =>
@@ -96,7 +97,7 @@ export default function TimeBlockScreen() {
 
   function accept() {
     if (selectedBlocks.length === 0) return;
-    const created = addCalendarEvents(
+    addCalendarEvents(
       selectedBlocks.map((block) => ({
         title: blockTitle(block),
         startAt: block.startAt.toISOString(),
@@ -106,10 +107,11 @@ export default function TimeBlockScreen() {
         notes: softPrefs ? tr("timeBlock.notesAi") : tr("timeBlock.notesAuto"),
       })),
     );
-    // Sync happens through the outbox: created events are already queued.
-    void created;
-    if (router.canGoBack()) router.back();
-    else router.replace("/(tabs)/calendar");
+    // Land on the first day that got a block, not on wherever the calendar was.
+    router.dismissTo({
+      pathname: "/(tabs)/calendar",
+      params: { date: dateKey(selectedBlocks[0].startAt) },
+    });
   }
 
   async function requestAdvice() {
@@ -160,13 +162,13 @@ export default function TimeBlockScreen() {
           <Ionicons name="close" size={26} color={t.textMuted} />
         </Pressable>
         <Text style={styles.headerTitle}>{tr("timeBlock.title")}</Text>
-        <Pressable onPress={() => router.push("/planning-chat")} hitSlop={8} accessibilityLabel={tr("chat.title")}>
-          <Ionicons
-            name="chatbubble-ellipses-outline"
-            size={22}
-            color={llmOk ? t.accent : t.textMuted}
-          />
-        </Pressable>
+        {llmOk ? (
+          <Pressable onPress={() => router.push("/planning-chat")} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("chat.title")}>
+            <Ionicons name="chatbubble-ellipses-outline" size={22} color={t.accent} />
+          </Pressable>
+        ) : (
+          <View style={{ width: 22 }} />
+        )}
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -232,7 +234,7 @@ export default function TimeBlockScreen() {
                 <View style={styles.chipRow}>
                   {advice.softPreferences.map((p, i) => (
                     <Text key={i} style={styles.prefChip}>
-                      {p.kind === "batch-tag" ? tr("timeBlock.batchTag", { tag: p.tag }) : p.kind}
+                      {p.kind === "batch-tag" ? tr("timeBlock.batchTag", { tag: p.tag }) : tr(`timeBlock.prefs.${p.kind}`)}
                     </Text>
                   ))}
                 </View>

@@ -25,8 +25,8 @@
     "selected": "Selected"
   },
   "guardian": {
-    "kicker": "Your fence, your phone",
-    "title": "Everything works right here on this phone",
+    "kicker": "Your fence, your device",
+    "title": "Everything works right here on this device",
     "body": "Sessions, tasks and your streak all stay on this device. Backing up and syncing to other devices needs a parent or guardian to say yes first.",
     "mode": "On-device mode",
     "noAccount": "No account needed",
@@ -34,9 +34,9 @@
     "aiOff": "AI features and analytics stay off",
     "email": "Parent or guardian email (optional)",
     "emailA11y": "Parent or guardian email, optional",
-    "emailNote": "Saved on this phone only. You can send the request later from You › Parental consent — it's the only thing that would ever be sent, and only when you choose to.",
-    "save": "Save and continue on this phone",
-    "continue": "Continue on this phone"
+    "emailNote": "Saved on this device only. You can send the request later from You › Parental consent — it's the only thing that would ever be sent, and only when you choose to.",
+    "save": "Save and continue on this device",
+    "continue": "Continue on this device"
   },
   "intent": {
     "kicker": "Setup",
@@ -75,11 +75,11 @@
     "kicker": "How app blocking works",
     "title": "One permission to block distracting apps.",
     "ios": "Fenced uses Apple's Screen Time to cover distracting apps while you focus. We can't see what you do in them — Apple doesn't tell us.",
-    "android": "Android needs you to switch on Usage Access so Fenced can tell when a blocked app opens. We'll take you there — find Fenced in the list and flip the switch.",
+    "android": "Android needs two permissions: usage access, to know when a blocked app opens, and display over other apps, to cover it. We take you to each setting: switch Fenced on, come back here and tap again.",
     "demoCaption": "While you focus, your fence builds picket by picket.",
     "next": "You'll see a system screen next",
     "nextIos": "Screen Time authorization",
-    "nextAndroid": "Usage access settings",
+    "nextAndroid": "Android settings, two permissions",
     "sandbox": "Practice mode: no apps are blocked on this build. You can preview and simulate the block screen inside Fenced.",
     "grant": "Turn on app blocking",
     "skip": "Skip for now — practice mode"
@@ -111,7 +111,7 @@
     "practiceBody": "Practice run — apps aren't blocked yet. You'll still see the timer and your visual progress grow.",
     "body": "Your blocked apps stay paused for 5 minutes while your first focus session runs.",
     "practice": "Practice mode",
-    "slide": "Slide to start 5 minutes",
+    "slide": "Slide: 5 minutes",
     "slideMinutes": "Slide to start {{minutes}} minutes",
     "continueSetup": "Continue setup",
     "notNow": "Not now"

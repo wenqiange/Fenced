@@ -1,3 +1,4 @@
+import { isDateOnly } from "@fenced/nlp";
 import type { Language } from "./language";
 
 /**
@@ -73,6 +74,11 @@ export function formatDate(d: Date, parts: DateParts): string {
 /** "Dec 21, 5:05 PM", or "Mon 5:05 PM" when only a weekday is asked for. */
 export function formatDateTime(d: Date, parts: DateParts): string {
   return `${formatDate(d, parts)}${parts.day ? "," : ""} ${formatTime(d)}`;
+}
+
+/** Like formatDateTime, without the hour when the task was given only a day. */
+export function formatDue(d: Date, parts: DateParts): string {
+  return isDateOnly(d) ? formatDate(d, parts) : formatDateTime(d, parts);
 }
 
 // Catalan day names all start with "d", so its narrow form is two letters and

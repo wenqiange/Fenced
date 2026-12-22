@@ -43,6 +43,8 @@ export function FencePickerSheet({
   const fences = useAppSelector((s) => s.fences);
   const fenceStyle = useAppSelector((s) => s.settings.fenceStyle);
   const sandbox = FencedBlocking.isSandbox();
+  // On iOS only Apple's own picker can name an app, so our list would do nothing.
+  const ownList = sandbox || FencedBlocking.getCapabilities().platform !== "ios";
   const current = fences.find((f) => f.id === selectedId) ?? fences.find((f) => f.isDefault) ?? fences[0];
   const [expanded, setExpanded] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
@@ -66,8 +68,7 @@ export function FencePickerSheet({
   const chooseNative = async () => {
     if (!current) return;
     await FencedBlocking.requestAuthorization();
-    const sel = await FencedBlocking.presentAppPicker(current.categoryTokens);
-    updateFence(current.id, { appTokens: sel.appTokens, categoryTokens: sel.categoryTokens });
+    updateFence(current.id, await FencedBlocking.presentAppPicker(current));
   };
 
   return (
@@ -116,7 +117,12 @@ export function FencePickerSheet({
             {!sandbox && (
               <Button label={tr("fence.chooseNative")} kind="secondary" icon="apps-outline" onPress={() => void chooseNative()} style={{ marginBottom: 10 }} />
             )}
-            {SANDBOX_CATALOG.map((cat) => {
+            {!ownList && (
+              <Txt variant="caption" tone="muted">
+                {current.appTokens.length ? tr("fence.selectedCount", { count: current.appTokens.length }) : tr("fence.nothing")}
+              </Txt>
+            )}
+            {(ownList ? SANDBOX_CATALOG : []).map((cat) => {
               const on = current.categoryTokens.includes(cat.id);
               const appsOn = cat.apps.filter((a) => current.appTokens.includes(a.id)).length;
               const open = expanded === cat.id;

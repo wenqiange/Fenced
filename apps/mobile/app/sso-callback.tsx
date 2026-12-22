@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { View, ActivityIndicator, StyleSheet, Platform, Text, Pressable } from "react-native";
+import { View, ActivityIndicator, StyleSheet, Platform, Pressable } from "react-native";
+import { Text } from "../src/components/ui/Text";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useAuth } from "../src/lib/auth";

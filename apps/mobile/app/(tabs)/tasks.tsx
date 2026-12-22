@@ -8,16 +8,16 @@ import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { describeRrule, parseTaskInput, type ParsedTask } from "@fenced/nlp";
 import type { AiParsedTask } from "@fenced/ai/client";
 import { HIT_TARGET, radii } from "@fenced/ui";
-import { AnimatedCheck, AnimatedPressable, Badge, Chip, EmptyState, Txt } from "../../src/components/ui";
+import { AnimatedCheck, AnimatedPressable, Badge, Chip, EmptyState, Txt, useToast } from "../../src/components/ui";
 import { useAppSelector } from "../../src/hooks/use-app-state";
+import { useAiUi } from "../../src/hooks/use-ai";
 import { useAuth } from "../../src/lib/auth";
 import { useApi } from "../../src/lib/api";
-import { canUseLlmUi } from "../../src/lib/ai-access";
 import { getTasksEmptyState } from "../../src/lib/empty-states";
 import { hapticTaskCheck } from "../../src/lib/haptics";
 import { useLanguage, useTranslation } from "../../src/lib/i18n";
-import { formatDateTime } from "../../src/lib/i18n/format";
-import { addTask, deleteTask, groupTasks, moveTaskKanbanColumn, toggleTask, type LocalTask } from "../../src/lib/local-store";
+import { formatDue } from "../../src/lib/i18n/format";
+import { addTask, deleteTask, groupTasks, moveTaskKanbanColumn, restoreTask, toggleTask, type LocalTask } from "../../src/lib/local-store";
 import { adjacentKanbanColumn, groupTasksForKanban, KANBAN_COLUMNS } from "../../src/lib/kanban";
 import { dateKey } from "../../src/lib/stats";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "../../src/lib/theme";
@@ -58,7 +58,7 @@ const FILTERS: { id: Filter; icon?: React.ComponentProps<typeof Ionicons>["name"
   { id: "done", icon: "checkmark-done-outline" },
 ];
 
-const fmtDue = (iso: string) => formatDateTime(new Date(iso), { month: "short", day: "numeric" });
+const fmtDue = (iso: string) => formatDue(new Date(iso), { month: "short", day: "numeric" });
 
 export default function TasksScreen() {
   const language = useLanguage(); // this tab stays mounted while the language changes
@@ -80,7 +80,7 @@ export default function TasksScreen() {
   const [aiPreview, setAiPreview] = useState<ParsedTask | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const llmOk = canUseLlmUi("llm-parsing");
+  const llmOk = useAiUi("llm-parsing");
 
   useEffect(() => {
     setAiPreview(null);
@@ -142,9 +142,10 @@ export default function TasksScreen() {
         totalTasks: tasks.length,
         openTasks,
         hasActiveFilters,
+        doneOnly: filter === "done" && !search.trim() && tag === null && projectId === null,
         visibleSectionsCount: sections.length,
       }),
-    [tasks.length, openTasks, hasActiveFilters, sections.length],
+    [tasks.length, openTasks, hasActiveFilters, filter, search, tag, projectId, sections.length],
   );
 
   function clearAllFilters() {
@@ -170,6 +171,8 @@ export default function TasksScreen() {
     });
     setInput("");
     setAiPreview(null);
+    // Several tasks in a row: the add button would otherwise steal the focus.
+    quickAddRef.current?.focus();
   }
 
   async function askAi() {
@@ -360,6 +363,8 @@ export default function TasksScreen() {
                     ? tr("empty.noTasksTitle")
                     : tasksEmpty === "all-done"
                       ? tr("empty.allDoneTitle")
+                      : tasksEmpty === "none-done"
+                      ? tr("empty.noneDoneTitle")
                       : tr("empty.noMatchesTitle")
                 }
                 body={
@@ -367,6 +372,8 @@ export default function TasksScreen() {
                     ? tr("empty.noTasksBody")
                     : tasksEmpty === "all-done"
                       ? tr("empty.allDoneBody")
+                      : tasksEmpty === "none-done"
+                      ? tr("empty.noneDoneBody")
                       : tr("empty.noMatchesBody")
                 }
                 ctaLabel={
@@ -374,11 +381,13 @@ export default function TasksScreen() {
                     ? tr("empty.noTasksCta")
                     : tasksEmpty === "all-done"
                       ? tr("empty.allDoneCta")
+                      : tasksEmpty === "none-done"
+                      ? tr("empty.noneDoneCta")
                       : tr("empty.noMatchesCta")
                 }
-                ctaIcon={tasksEmpty === "no-matches" ? "refresh-outline" : "add-circle-outline"}
+                ctaIcon={tasksEmpty === "no-matches" ? "refresh-outline" : tasksEmpty === "none-done" ? "list-outline" : "add-circle-outline"}
                 onCtaPress={
-                  tasksEmpty === "no-matches"
+                  tasksEmpty === "no-matches" || tasksEmpty === "none-done"
                     ? clearAllFilters
                     : () => quickAddRef.current?.focus()
                 }
@@ -450,6 +459,7 @@ export default function TasksScreen() {
               value={input}
               onChangeText={setInput}
               onSubmitEditing={submitTask}
+              blurOnSubmit={false}
               returnKeyType="done"
               accessibilityLabel={tr("list.quickA11y")}
             />
@@ -488,11 +498,17 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
   const { t: tr } = useTranslation(["tasks", "common"]);
   const t = useThemeColors();
   const s = useThemedStyles(createStyles);
+  const toast = useToast();
   const doneItems = task.checklist.filter((c) => c.done).length;
+  const remove = () => {
+    const removed = deleteTask(task.id);
+    if (!removed) return;
+    toast.show(tr("deletedToast"), "default", { label: tr("common:undo"), onPress: () => restoreTask(removed) });
+  };
 
   const renderDelete = () => (
     <AnimatedPressable
-      onPress={() => deleteTask(task.id)}
+      onPress={remove}
       accessibilityLabel={tr("list.deleteA11y", { title: task.title })}
       style={s.deleteAction}
     >
@@ -510,7 +526,7 @@ const TaskRow = memo(function TaskRow({ task, projectName }: { task: LocalTask; 
           style={s.taskRow}
           accessibilityActions={[{ name: "delete", label: tr("delete") }, { name: "focus", label: tr("list.startFocusAction") }]}
           onAccessibilityAction={(e) => {
-            if (e.nativeEvent.actionName === "delete") deleteTask(task.id);
+            if (e.nativeEvent.actionName === "delete") remove();
             if (e.nativeEvent.actionName === "focus") router.push({ pathname: "/session-sheet", params: { linkedTaskId: task.id } });
           }}
         >

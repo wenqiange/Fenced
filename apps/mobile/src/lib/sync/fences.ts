@@ -1,3 +1,4 @@
+import { isCatalogApp } from "@fenced/blocking";
 import { applySyncedState, getAppState, setRemoteId, type LocalFence, type LocalProject } from "../local-store";
 import { deleteRemote, findLocal, toIso, type Client, type PushHandler } from "./common";
 import { mergeRemote } from "./merge";
@@ -25,7 +26,8 @@ export const pushFence: PushHandler = async (client, op) => {
   if (!fence) return { type: "ok" };
   const body = {
     name: fence.name,
-    appTokens: fence.appTokens,
+    // Which apps are on this phone stays on this phone.
+    appTokens: fence.appTokens.filter(isCatalogApp),
     categoryTokens: fence.categoryTokens,
     isDefault: fence.isDefault,
   };
@@ -51,7 +53,7 @@ export async function pullFences(client: Client): Promise<void> {
       id: existing?.id ?? `fence-remote-${r.id}`,
       remoteId: r.id,
       name: r.name,
-      appTokens: r.appTokens,
+      appTokens: [...r.appTokens, ...(existing?.appTokens ?? []).filter((t) => !isCatalogApp(t))],
       categoryTokens: r.categoryTokens,
       isDefault: r.isDefault,
       updatedAt: toIso(r.updatedAt)!,
@@ -63,7 +65,11 @@ export async function pullFences(client: Client): Promise<void> {
   const deduped = serverDefault
     ? rows.filter((f) => !(f.isDefault && !f.remoteId && f !== serverDefault))
     : rows;
-  applySyncedState({ fences: deduped });
+  // A copy of the default is only hidden, not deleted: a schedule may still
+  // point at it, and falls back to the default, which blocks the same.
+  const main = serverDefault ?? rows.find((f) => f.isDefault);
+  const content = (f: LocalFence) => JSON.stringify([f.name, [...f.appTokens].sort(), [...f.categoryTokens].sort()]);
+  applySyncedState({ fences: deduped.filter((f) => f === main || !main || content(f) !== content(main)) });
   for (const f of pushBack) enqueue("fence", f.id, "upsert", f.remoteId);
 }
 

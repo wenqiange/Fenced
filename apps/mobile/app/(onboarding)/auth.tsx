@@ -1,6 +1,5 @@
 import {
   View,
-  Text,
   StyleSheet,
   Pressable,
   TextInput,
@@ -9,6 +8,7 @@ import {
   Platform,
   ScrollView,
 } from "react-native";
+import { Text } from "../../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";

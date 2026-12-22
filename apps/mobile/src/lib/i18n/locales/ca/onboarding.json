@@ -25,8 +25,8 @@
     "selected": "Seleccionat"
   },
   "guardian": {
-    "kicker": "La teva tanca, el teu telèfon",
-    "title": "Tot funciona aquí mateix, en aquest telèfon",
+    "kicker": "La teva tanca, el teu dispositiu",
+    "title": "Tot funciona aquí mateix, en aquest dispositiu",
     "body": "Les sessions, les tasques i la teva ratxa es queden en aquest dispositiu. Per fer còpies de seguretat i sincronitzar amb altres dispositius, abans hi ha de donar permís el teu pare, mare o tutor legal.",
     "mode": "Mode al dispositiu",
     "noAccount": "No cal cap compte",
@@ -34,9 +34,9 @@
     "aiOff": "Les funcions d'IA i les analítiques continuen desactivades",
     "email": "Correu del teu pare, mare o tutor (opcional)",
     "emailA11y": "Correu del teu pare, mare o tutor, opcional",
-    "emailNote": "Es desa només en aquest telèfon. Pots enviar la sol·licitud més endavant des de «Tu › Consentiment parental»: és l'únic que s'enviaria, i només quan tu vulguis.",
-    "save": "Desar i continuar en aquest telèfon",
-    "continue": "Continuar en aquest telèfon"
+    "emailNote": "Es desa només en aquest dispositiu. Pots enviar la sol·licitud més endavant des de «Tu › Consentiment parental»: és l'únic que s'enviaria, i només quan tu vulguis.",
+    "save": "Desar i continuar en aquest dispositiu",
+    "continue": "Continuar en aquest dispositiu"
   },
   "intent": {
     "kicker": "Configuració",
@@ -75,11 +75,11 @@
     "kicker": "Com funciona el bloqueig d'apps",
     "title": "Un permís per bloquejar les apps que et distreuen.",
     "ios": "Fenced fa servir Temps d'ús d'Apple per tapar les apps que et distreuen mentre et concentres. No podem veure què hi fas: Apple no ens ho diu.",
-    "android": "Android necessita que activis l'accés a dades d'ús perquè Fenced sàpiga quan s'obre una app bloquejada. T'hi portem: busca Fenced a la llista i activa l'interruptor.",
+    "android": "Android necessita dos permisos: accés a dades d'ús, per saber quan s'obre una app bloquejada, i mostrar sobre altres apps, per tapar-la. Et portem a cada ajust: activa Fenced, torna aquí i prem un altre cop.",
     "demoCaption": "Mentre et concentres, la tanca es va construint estaca a estaca.",
     "next": "A continuació veuràs una pantalla del sistema",
     "nextIos": "Autorització de Temps d'ús",
-    "nextAndroid": "Configuració d'accés a dades d'ús",
+    "nextAndroid": "Configuració d'Android, dos permisos",
     "sandbox": "Mode de prova: aquesta versió no bloqueja cap app. Pots veure i simular la pantalla de bloqueig dins de Fenced.",
     "grant": "Activar bloqueig d'apps",
     "skip": "Ometre per ara: mode de pràctica"
@@ -111,7 +111,7 @@
     "practiceBody": "És una pràctica: les apps encara no es bloquegen, però veuràs el temporitzador i com avança la sessió.",
     "body": "Les teves apps bloquejades queden en pausa durant 5 minuts mentre dura la primera sessió.",
     "practice": "Mode de pràctica",
-    "slide": "Llisca per començar 5 minuts",
+    "slide": "Llisca: 5 minuts",
     "slideMinutes": "Llisca per començar {{minutes}} minuts",
     "continueSetup": "Continuar la configuració",
     "notNow": "Ara no"

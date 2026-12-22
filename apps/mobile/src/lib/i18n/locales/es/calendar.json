@@ -55,14 +55,14 @@
     "tryWeekCta": "Probar próximos 7 días",
     "openCalendarCta": "Abrir Calendario",
     "title": "Planificación automática",
-    "lede": "Plan determinista: ningún modelo coloca bloques. La IA solo sugiere preferencias; tú revisas y aceptas.",
+    "lede": "Fenced reparte tus tareas en los huecos libres de tu calendario. No se guarda nada hasta que aceptes.",
     "horizonToday": "Hoy",
     "horizonWeek": "Próximos 7 días",
     "summary_one": "{{count}} bloque · {{minutes}}m seleccionados",
     "summary_other": "{{count}} bloques · {{minutes}}m seleccionados",
     "freeInRange": "{{minutes}}m libres en este rango",
     "proposedMinutes": "{{minutes}}m propuestos",
-    "aiPrefsApplied": "Preferencias de IA aplicadas",
+    "aiPrefsApplied": "Sugerencias de IA aplicadas",
     "aiSuggests": "Sugerencia de IA",
     "explainAndAdvise": "Explicar y aconsejar",
     "signInForAdvice": "Inicia sesión para recibir consejos de IA",
@@ -71,7 +71,7 @@
     "adviceError": "Consejos de IA no disponibles sin conexión o en esta cuenta.",
     "batchTag": "agrupar #{{tag}}",
     "splitChip": "Parte {{index}}/{{total}}",
-    "notesAi": "Planificado con sugerencias de IA (reparto determinista)",
+    "notesAi": "Planificado con sugerencias de IA",
     "notesAuto": "Planificado automáticamente desde Tareas",
     "couldNotFit": "No han cabido",
     "unplacedBlocked": "depende de otra tarea",
@@ -86,18 +86,24 @@
       "spillover": "Movido más adelante: los días anteriores estaban llenos",
       "after-due": "Después de la fecha límite: los huecos anteriores estaban llenos",
       "blocked": "Esperando a otra tarea"
+    },
+    "prefs": {
+      "prefer-mornings": "mejor por la mañana",
+      "prefer-afternoons": "mejor por la tarde",
+      "protect-fenced-hours": "solo en horas valladas",
+      "defer-low-priority": "lo menos importante, después"
     }
   },
   "chat": {
     "title": "Chat de planificación",
-    "welcome": "Puedo sugerirte cómo planificar; nunca escribo en tu calendario. Pídeme proponer un horario o analizar una tarea.",
+    "welcome": "Puedo sugerirte cómo organizar el día o convertir una frase en tarea. ¿Qué tienes que hacer?",
     "error": "Chat no disponible. La planificación local sigue funcionando desde Tareas → Planificar.",
-    "denied": "El chat de planificación es solo para adultos. Las cuentas de menores usan el analizador local y la planificación determinista sin modelos de IA.",
-    "banner": "La IA sugiere · el sistema decide. Herramientas: {{tools}}. Sin escritura en el calendario.",
+    "denied": "El chat de planificación no está disponible en esta cuenta. Puedes planificar igualmente desde Tareas → Planificar.",
+    "banner": "Solo sugiero. Tu calendario cambia cuando tú aceptas.",
     "proposeTitle": "Sugerencia: proponer horario",
-    "proposeBody": "Abre la hoja de revisión con tus preferencias; no se guarda nada hasta que pulses Aceptar.",
+    "proposeBody": "Abre el plan con estas preferencias. No se guarda nada hasta que aceptes.",
     "parseTitle": "Texto de tarea sugerido",
-    "parseHint": "Pégalo en Tareas para analizarlo en local (o consultar a la IA allí). No se crea automáticamente.",
+    "parseHint": "Pégalo en Tareas para añadirla.",
     "placeholder": "Pide un plan…",
     "signInPlaceholder": "Inicia sesión para chatear"
   },
@@ -108,7 +114,7 @@
     "signInNotice": "Inicia sesión para vincular un calendario: las conexiones se guardan en tu cuenta, no en este dispositivo.",
     "loadError": "No se pudieron cargar las conexiones",
     "ageBlocked": "Vincular un calendario externo no está disponible en esta cuenta. Fenced mantiene los horarios de cuentas de menores solo dentro de Fenced. Puedes exportar un archivo .ics en Exportar calendario.",
-    "notConfigured": "Google Calendar aún no está configurado en este servidor. Pide a un administrador que configure GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET y CALENDAR_TOKEN_KEY.",
+    "notConfigured": "La sincronización con Google Calendar aún no está disponible. Mientras tanto puedes exportar tu calendario.",
     "neverSynced": "Nunca sincronizado",
     "lastSynced": "Última sincronización: {{time}}",
     "primaryCalendar": "Calendario principal",
@@ -206,5 +212,6 @@
       "sharingUnavailableTitle": "Compartir no disponible",
       "sharingUnavailableBody": "El archivo se guardó en {{uri}}, pero este dispositivo no tiene menú para compartir."
     }
-  }
+  },
+  "fencedBandA11y": "{{label}}, vallado de {{start}} a {{end}}"
 }

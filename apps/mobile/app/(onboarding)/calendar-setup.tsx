@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -23,6 +24,15 @@ export default function OnboardingCalendarScreen() {
   const api = useApi();
   const onboarding = getOnboardingState();
   const isMinor = onboarding.ageBand === "child" || onboarding.ageBand === "teen";
+  const [canConnect, setCanConnect] = useState(false);
+
+  useEffect(() => {
+    if (isMinor || !auth.isSignedIn) return;
+    api.calendarSync.status.query().then(
+      (s) => setCanConnect(s.googleConfigured && s.allowedForAgeBand),
+      () => {}, // Offline: the user can still connect later from You.
+    );
+  }, [api, auth.isSignedIn, isMinor]);
 
   function finish() {
     completeDeferredSetup();
@@ -82,7 +92,7 @@ export default function OnboardingCalendarScreen() {
       </ScrollView>
 
       <View style={s.footer}>
-        {!isMinor && auth.isSignedIn ? (
+        {canConnect ? (
           <>
             <Button label={tr("calendar.connect")} icon="logo-google" onPress={connectCalendar} />
             <AnimatedPressable onPress={skip} style={s.secondary} accessibilityLabel={tr("calendar.skip")}>

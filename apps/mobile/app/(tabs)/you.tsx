@@ -1,6 +1,8 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, StyleSheet, ScrollView, Pressable } from "react-native";
+import { Text } from "../../src/components/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
 import { router } from "expo-router";
 import { useOnboarding } from "../../src/hooks/use-onboarding";
 import { useAppSelector } from "../../src/hooks/use-app-state";
@@ -40,6 +42,8 @@ function Section({ title, items }: { title: string; items: MenuItem[] }) {
                 router.push(item.route as any);
               }
             }}
+            accessibilityRole="button"
+            accessibilityLabel={item.detail ? `${item.label}. ${item.detail}` : item.label}
           >
             <Ionicons name={item.icon} size={20} color={t.accent} />
             <View style={{ flex: 1 }}>
@@ -248,7 +252,6 @@ export default function YouScreen() {
             <Text style={styles.profileName}>{displayName}</Text>
             <Text style={styles.profileMeta}>
               {signedIn ? tr("you.signedIn") : tr("you.notSignedIn")}
-              {auth.mode === "neon" ? " · Neon Auth" : ` · ${tr("you.devMode")}`}
               {" · "}
               {onboarding.completed ? tr("you.setupComplete") : tr("you.setupInProgress")}
               {onboarding.practiceMode ? ` · ${tr("you.practiceMode")}` : ""}
@@ -266,6 +269,7 @@ export default function YouScreen() {
         {signedIn ? (
           <Pressable
             style={styles.signOut}
+            accessibilityRole="button"
             onPress={() => {
               void auth
                 .signOut()
@@ -278,6 +282,7 @@ export default function YouScreen() {
         ) : (
           <Pressable
             style={styles.signIn}
+            accessibilityRole="button"
             onPress={() => {
               router.push("/(onboarding)/auth");
             }}
@@ -286,7 +291,7 @@ export default function YouScreen() {
           </Pressable>
         )}
 
-        <Text style={styles.version}>Fenced v0.0.1</Text>
+        <Text style={styles.version}>Fenced v{Constants.expoConfig?.version}</Text>
       </ScrollView>
     </SafeAreaView>
   );

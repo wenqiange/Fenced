@@ -1,7 +1,6 @@
 package com.fenced.blocking
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -17,9 +16,7 @@ import android.widget.TextView
 class FenceOverlayActivity : Activity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-
-    val prefs = getSharedPreferences(FencedBlockingModule.PREFS_NAME, Context.MODE_PRIVATE)
-    val customMessage = prefs.getString(FencedBlockingModule.KEY_SHIELD_MESSAGE, "")?.trim().orEmpty()
+    val message = ShieldState.message(this)
 
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
@@ -28,46 +25,39 @@ class FenceOverlayActivity : Activity() {
       setPadding(64, 64, 64, 64)
     }
 
-    val title = TextView(this).apply {
+    root.addView(TextView(this).apply {
       text = "Fenced"
       textSize = 28f
       setTextColor(Color.parseColor("#FAF7F2"))
       gravity = Gravity.CENTER
-    }
+    })
 
-    val subtitle = TextView(this).apply {
-      text = if (customMessage.isNotEmpty()) {
-        "“$customMessage”"
-      } else {
-        "This app is paused during your focus session."
-      }
+    root.addView(TextView(this).apply {
+      text = if (message.isNotEmpty()) "“$message”" else getString(R.string.fenced_paused)
       textSize = 16f
       setTextColor(Color.parseColor("#D9E3DD"))
       gravity = Gravity.CENTER
       setPadding(0, 24, 0, 48)
-    }
+    })
 
-    val returnBtn = Button(this).apply {
-      text = "Return to focus"
+    root.addView(Button(this).apply {
+      setText(R.string.fenced_return)
       setBackgroundColor(Color.parseColor("#FAF7F2"))
       setTextColor(Color.parseColor("#1F3D30"))
-      setOnClickListener {
-        val home = Intent(Intent.ACTION_MAIN).apply {
-          addCategory(Intent.CATEGORY_HOME)
-          flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        startActivity(home)
-        finish()
-      }
-    }
+      setOnClickListener { goHome() }
+    })
 
-    root.addView(title)
-    root.addView(subtitle)
-    root.addView(returnBtn)
     setContentView(root)
   }
 
-  companion object {
-    const val EXTRA_BLOCKED_PACKAGE = "blocked_package"
+  // Back would reveal the blocked app for a moment before the next intercept.
+  @Deprecated("Activity still dispatches back here; this screen has no fragments")
+  override fun onBackPressed() = goHome()
+
+  private fun goHome() {
+    startActivity(
+      Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+    finish()
   }
 }

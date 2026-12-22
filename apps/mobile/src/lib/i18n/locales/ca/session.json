@@ -58,7 +58,7 @@
     }
   },
   "gate": {
-    "slide": "Llisca per començar la sessió",
+    "slide": "Llisca per començar",
     "latched": "Sessió iniciada",
     "hint": "Comença la sessió de concentració i bloqueja les apps triades",
     "start": "Començar sessió de concentració"
@@ -95,7 +95,11 @@
     "leaveTitle": "Vols sortir abans d'hora?",
     "leaveBody": "El teu progrés fins ara es desa: sense càstigs, i conserves el 70% de crèdit de constància.",
     "keepFocusing": "Continuar concentrat",
-    "bannerA11y": "{{phase}}, queda {{time}}. Tornar a la sessió"
+    "bannerA11y": "{{phase}}, queda {{time}}. Tornar a la sessió",
+    "focusUntilPractice": "Concentració fins a {{time}} · sense bloqueig d'apps",
+    "breakUntilPractice": "Descans fins a {{time}}",
+    "parkTag": "aparcat",
+    "finishedBanner": "Sessió completada · veure resum"
   },
   "shield": {
     "sandboxBadge": "Mode de prova · simulat",
@@ -122,7 +126,9 @@
     "inertiaTitle": "Inèrcia trencada! 🪵",
     "inertiaBody": "Has superat el més difícil: començar. Aprofites l'impuls per a un bloc profund de 25 minuts?",
     "keepMomentum": "Continuar · bloc de 25 min",
-    "markDone": "Marcar «{{title}}» com a feta"
+    "markDone": "Marcar «{{title}}» com a feta",
+    "parked_one": "{{count}} idea aparcada",
+    "parked_other": "{{count}} idees aparcades"
   },
   "breather": {
     "title": "La teva espera",
@@ -133,7 +139,7 @@
     "breatheIn": "Inhala",
     "hold": "Mantén",
     "breatheOut": "Exhala",
-    "prompt": "Què t'està distraient? Només per a tu: no surt d'aquest telèfon.",
+    "prompt": "Què t'està distraient? Només per a tu: no surt d'aquest dispositiu.",
     "reasons": {
       "urgent": "Alguna cosa urgent",
       "bored": "Avorriment",
