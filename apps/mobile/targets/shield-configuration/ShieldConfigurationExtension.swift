@@ -7,7 +7,7 @@ private let appGroupId = "group.com.fenced.app"
 private let shieldMessageKey = "fenced.shieldMessage.v1"
 
 /// Subtitle and button in the languages the app speaks.
-private let copy: (paused: String, back: String) = {
+private let strings: (paused: String, back: String) = {
   switch Locale.preferredLanguages.first?.prefix(2) {
   case "es": return ("En pausa durante tu sesión de foco.", "Volver a concentrarme")
   case "ca": return ("En pausa durant la teva sessió de concentració.", "Tornar a concentrar-me")
@@ -25,7 +25,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     let subtitleText = (custom?.isEmpty == false)
       ? "“\(custom!)”"
-      : copy.paused
+      : strings.paused
 
     let pine = UIColor(red: 0.122, green: 0.239, blue: 0.188, alpha: 1.0) // #1F3D30
     let paper = UIColor(red: 0.980, green: 0.969, blue: 0.949, alpha: 1.0) // #FAF7F2
@@ -35,7 +35,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
       backgroundColor: pine,
       title: ShieldConfiguration.Label(text: "Fenced", color: paper),
       subtitle: ShieldConfiguration.Label(text: subtitleText, color: paper.withAlphaComponent(0.85)),
-      primaryButtonLabel: ShieldConfiguration.Label(text: copy.back, color: pine),
+      primaryButtonLabel: ShieldConfiguration.Label(text: strings.back, color: pine),
       primaryButtonBackgroundColor: paper
     )
   }
