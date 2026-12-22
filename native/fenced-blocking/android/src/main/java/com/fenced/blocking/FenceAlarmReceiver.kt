@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 
@@ -25,6 +26,7 @@ class FenceAlarmReceiver : BroadcastReceiver() {
   companion object {
     private const val RETRY_MS = 5 * 60 * 1000L
     private const val PROBE_TIMEOUT_MS = 5_000L
+    private const val PROBE_INTERVAL_MS = 200L
 
     /** Starts the monitor now if a block is running, or sets an alarm for the next one. */
     fun arm(context: Context, done: () -> Unit = {}) {
@@ -75,21 +77,7 @@ class FenceAlarmReceiver : BroadcastReceiver() {
       val main = Handler(Looper.getMainLooper())
       main.post {
         val windows = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        var finished = false
-        var probe: View? = null
-        fun finish() {
-          if (finished) return
-          finished = true
-          if (!tryStart(context)) setAlarm(context, System.currentTimeMillis() + RETRY_MS)
-          probe?.let { runCatching { windows.removeView(it) } }
-          done()
-        }
-        val view = object : View(context) {
-          override fun onWindowVisibilityChanged(visibility: Int) {
-            super.onWindowVisibilityChanged(visibility)
-            if (visibility == VISIBLE) main.post { finish() }
-          }
-        }
+        val probe = View(context)
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
           WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
@@ -97,15 +85,22 @@ class FenceAlarmReceiver : BroadcastReceiver() {
           WindowManager.LayoutParams.TYPE_PHONE
         }
         val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        val added = runCatching {
-          windows.addView(view, WindowManager.LayoutParams(1, 1, type, flags, PixelFormat.TRANSLUCENT))
-        }.isSuccess
-        if (added) {
-          probe = view
-          main.postDelayed({ finish() }, PROBE_TIMEOUT_MS)
-        } else {
-          finish()
+        runCatching {
+          windows.addView(probe, WindowManager.LayoutParams(1, 1, type, flags, PixelFormat.TRANSLUCENT))
         }
+        // Android only counts the pixel once it is drawn, and never says when.
+        val deadline = SystemClock.uptimeMillis() + PROBE_TIMEOUT_MS
+        fun attempt() {
+          val started = tryStart(context)
+          if (!started && SystemClock.uptimeMillis() < deadline) {
+            main.postDelayed({ attempt() }, PROBE_INTERVAL_MS)
+            return
+          }
+          if (!started) setAlarm(context, System.currentTimeMillis() + RETRY_MS)
+          runCatching { windows.removeView(probe) }
+          done()
+        }
+        attempt()
       }
     }
   }

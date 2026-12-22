@@ -18,7 +18,7 @@ fail() {
   exit 1
 }
 resumed() { adb shell dumpsys activity activities | grep -E "(top|m)ResumedActivity"; }
-monitoring() { adb shell dumpsys activity services $PKG | grep "ServiceRecord.*FenceMonitorService" >/dev/null; }
+monitoring() { adb shell dumpsys activity services $PKG | grep "isForeground=true" >/dev/null; }
 wait_for() { # description, seconds, command…
   local what=$1 left=$2
   shift 2
